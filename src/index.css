@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --nexus-accent: #641F35;
+  --nexus-accent-hover: #52182B;
+  --nexus-accent-soft: #8B4052;
+  --nexus-rose: #B77B80;
+  --nexus-ivory: #F7F1E8;
+  --nexus-cream: #FFFDF9;
+  --nexus-sand: #E9D9C7;
+  --nexus-espresso: #332823;
+  --nexus-taupe: #88776E;
+  --nexus-font: 'Manrope', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.dark {
+  --nexus-ivory: #161110;
+  --nexus-cream: #1F1816;
+  --nexus-sand: #352925;
+  --nexus-espresso: #F7F1E8;
+  --nexus-taupe: #B5A49B;
+}
+
+body {
+  font-family: var(--nexus-font);
+  background-color: var(--nexus-ivory);
+  color: var(--nexus-espresso);
+  overflow-x: hidden;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Subtle editorial scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(136, 119, 110, 0.3);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 31, 53, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
