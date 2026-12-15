@@ -77,6 +77,14 @@ const NexusWorkspace: React.FC = () => {
   const { activeSection, setActiveSection, loading, preferences } = useNexus();
   const [notifOpen, setNotifOpen] = useState(false);
   const [showOpening, setShowOpening] = useState(true);
+  const [bootBackgroundReleased, setBootBackgroundReleased] = useState(false);
+
+  const releaseBootBackground = () => {
+    setBootBackgroundReleased(true);
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.add('nexus-ready');
+    }
+  };
 
   const renderSection = () => {
     switch (activeSection) {
@@ -112,7 +120,13 @@ const NexusWorkspace: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex bg-[var(--nexus-bg)] text-[var(--nexus-text)]">
+    <div
+      className={`min-h-screen flex ${
+        bootBackgroundReleased
+          ? 'bg-[var(--nexus-bg)] text-[var(--nexus-text)]'
+          : 'bg-[#421121] text-[#FFFDF9]'
+      }`}
+    >
       <Sidebar />
 
       <div className="flex-1 min-w-0 flex flex-col">
@@ -124,13 +138,17 @@ const NexusWorkspace: React.FC = () => {
           }`}
         >
           {loading ? (
-            <div className="space-y-4">
-              <div className="h-32 rounded-xl bg-[var(--nexus-surface-subtle)]/50 animate-pulse" />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="h-52 rounded-xl bg-[var(--nexus-surface-subtle)]/50 animate-pulse" />
-                <div className="h-52 rounded-xl bg-[var(--nexus-surface-subtle)]/50 animate-pulse" />
+            bootBackgroundReleased ? (
+              <div className="space-y-4">
+                <div className="h-32 rounded-xl bg-[var(--nexus-surface-subtle)]/50 animate-pulse" />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="h-52 rounded-xl bg-[var(--nexus-surface-subtle)]/50 animate-pulse" />
+                  <div className="h-52 rounded-xl bg-[var(--nexus-surface-subtle)]/50 animate-pulse" />
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="min-h-[60vh] bg-[#421121]" aria-hidden="true" />
+            )
           ) : (
             renderSection()
           )}
@@ -147,11 +165,15 @@ const NexusWorkspace: React.FC = () => {
         <OpeningSequence
           userName={preferences.userName}
           onBeforeExit={() => {
+            releaseBootBackground();
             if (activeSection !== 'overview') {
               setActiveSection('overview');
             }
           }}
-          onComplete={() => setShowOpening(false)}
+          onComplete={() => {
+            releaseBootBackground();
+            setShowOpening(false);
+          }}
         />
       )}
     </div>

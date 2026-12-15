@@ -48,6 +48,7 @@ jobs:
 
       - name: Typecheck and build Vite web bundle
         run: |
+          rm -rf dist
           npm run lint
           npm run build
 
@@ -56,7 +57,14 @@ jobs:
           if [ ! -d "android" ]; then
             npx cap add android
           fi
+          rm -rf android/app/src/main/assets/public
           npx cap sync android
+          test -f android/app/src/main/assets/public/index.html
+          cmp -s dist/index.html android/app/src/main/assets/public/index.html
+          for f in dist/assets/*; do
+            base="$(basename "$f")"
+            cmp -s "$f" "android/app/src/main/assets/public/assets/$base"
+          done
 
       - name: Setup Gradle caching
         uses: gradle/actions/setup-gradle@v4
@@ -65,7 +73,7 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew clean assembleDebug --no-daemon --no-build-cache
 
       - name: Upload NEXUS Debug APK artifact
         uses: actions/upload-artifact@v4

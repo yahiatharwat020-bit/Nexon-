@@ -65,17 +65,25 @@
 }
 
 html,
-body {
+body,
+#root {
+  background-color: #421121;
+  min-height: 100%;
   overscroll-behavior-y: contain;
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
   font-family: var(--nexus-font);
-  background-color: var(--nexus-bg);
   color: var(--nexus-text);
   overflow-x: hidden;
   transition: background-color 150ms ease, color 150ms ease;
+}
+
+html.nexus-ready,
+html.nexus-ready body,
+html.nexus-ready #root {
+  background-color: var(--nexus-bg);
 }
 
 .tabular-nums {
