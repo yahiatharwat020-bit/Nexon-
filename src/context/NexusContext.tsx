@@ -13,6 +13,7 @@ import {
   ReminderPreferences,
   SchedulerPreferences,
   UserPreferences,
+  WidgetPreferences,
 } from '../types/nexus';
 import { createId, toDateKey } from '../utils/date';
 import {
@@ -51,6 +52,13 @@ import {
 } from '../utils/focusTimerUtils';
 import { buildSampleDataset } from '../utils/sampleData';
 import {
+  buildAllUpcomingReminders,
+  getDeliveredReminderKeys,
+  markReminderKeyDelivered,
+  ScheduledReminderItem,
+  syncSmartNotifications,
+} from '../utils/smartNotifications';
+import {
   playAlarmPattern,
   startRepeatingAlarm,
   stopActiveAlarm,
@@ -72,6 +80,14 @@ import {
   DEFAULT_COLOR_THEME_ID,
   resolveColorThemeId,
 } from '../utils/themes';
+import {
+  consumeAndroidWidgetLaunchAction,
+  loadWidgetPreferences,
+  saveWidgetPreferences,
+  subscribeWidgetLaunchActions,
+  syncAndroidWidgetSnapshot,
+  WidgetLaunchAction,
+} from '../utils/widgetSync';
 
 export interface ToastMessage {
   id: string;
@@ -136,7 +152,15 @@ interface NexusContextValue {
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
   dismissNotification: (id: string) => void;
+  clearNotificationHistory: () => void;
   pushNotification: (n: Omit<AppNotification, 'id' | 'createdAt' | 'read' | 'dismissed'>) => void;
+  upcomingReminders: ScheduledReminderItem[];
+  smartSyncStatus: { scheduledCount: number; exactAllowed: boolean; permissionGranted: boolean };
+  syncSmartRemindersNow: () => Promise<void>;
+  requestReminderPermissions: () => Promise<boolean>;
+  widgetPrefs: WidgetPreferences;
+  updateWidgetPrefs: (patch: Partial<WidgetPreferences>) => void;
+  syncWidgetNow: () => Promise<boolean>;
   focusTimer: FocusTimerState;
   setFocusTimerConfig: (patch: Partial<FocusTimerState>) => void;
   switchFocusMode: (mode: FocusTimerMode) => void;
@@ -244,6 +268,13 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     useState<ExactAlarmPermissionState>('granted');
 
   const [previewColorTheme, setPreviewColorTheme] = useState<ColorThemeId | null>(null);
+  const [widgetPrefs, setWidgetPrefs] = useState<WidgetPreferences>(() => loadWidgetPreferences());
+  const [upcomingReminders, setUpcomingReminders] = useState<ScheduledReminderItem[]>([]);
+  const [smartSyncStatus, setSmartSyncStatus] = useState<{
+    scheduledCount: number;
+    exactAllowed: boolean;
+    permissionGranted: boolean;
+  }>({ scheduledCount: 0, exactAllowed: true, permissionGranted: false });
   const [deepFocusStatus, setDeepFocusStatus] = useState<DeepFocusStatus>(() =>
     getUnsupportedDeepFocusStatus()
   );
@@ -500,6 +531,89 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [updateDb]
   );
 
+  const clearNotificationHistory = useCallback(() => {
+    updateDb((prev) => ({
+      ...prev,
+      notifications: [],
+    }));
+    toast('Notification history cleared.', 'info');
+  }, [updateDb, toast]);
+
+  const updateWidgetPrefs = useCallback((patch: Partial<WidgetPreferences>) => {
+    setWidgetPrefs((prev) => {
+      const next = { ...prev, ...patch };
+      saveWidgetPreferences(next);
+      return next;
+    });
+  }, []);
+
+  const syncWidgetNow = useCallback(async (): Promise<boolean> => {
+    const ok = await syncAndroidWidgetSnapshot(latestDbRef.current, preferences, widgetPrefs);
+    return ok;
+  }, [preferences, widgetPrefs]);
+
+  const handleWidgetLaunchAction = useCallback(
+    (act: WidgetLaunchAction) => {
+      if (act.action === 'open_task') {
+        navigateTo('tasks', act.itemId || null);
+      } else if (act.action === 'quick_add_task') {
+        setQuickAddOpen(true);
+      } else if (act.action === 'open_academics') {
+        navigateTo('academics', act.itemId || null);
+      } else if (act.action === 'open_focus') {
+        navigateTo('focus', null);
+      }
+    },
+    [navigateTo]
+  );
+
+  // Sync Android widget snapshot on mount and whenever relevant state or theme changes
+  useEffect(() => {
+    if (loading) return;
+    const t = window.setTimeout(() => {
+      void syncAndroidWidgetSnapshot(db, preferences, widgetPrefs);
+    }, 250);
+    return () => window.clearTimeout(t);
+  }, [
+    loading,
+    db.tasks,
+    db.assessments,
+    db.courses,
+    preferences.colorTheme,
+    preferences.theme,
+    widgetPrefs,
+  ]);
+
+  // Consume pending widget launch intents on cold start, warm resume, and direct plugin events
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') return;
+
+    void consumeAndroidWidgetLaunchAction().then((act) => {
+      if (act) handleWidgetLaunchAction(act);
+    });
+
+    let unsubWidget: (() => void) | null = null;
+    void subscribeWidgetLaunchActions((act) => {
+      void consumeAndroidWidgetLaunchAction();
+      handleWidgetLaunchAction(act);
+    }).then((fn) => {
+      unsubWidget = fn;
+    });
+
+    const resumeListener = CapApp.addListener('appStateChange', ({ isActive }) => {
+      if (isActive) {
+        void consumeAndroidWidgetLaunchAction().then((act) => {
+          if (act) handleWidgetLaunchAction(act);
+        });
+      }
+    });
+
+    return () => {
+      if (unsubWidget) unsubWidget();
+      resumeListener.then((h) => h.remove()).catch(() => {});
+    };
+  }, [handleWidgetLaunchAction]);
+
   const refreshDeepFocusStatus = useCallback(async (): Promise<DeepFocusStatus> => {
     const st = await getDeepFocusStatus();
     deepFocusStatusRef.current = st;
@@ -634,16 +748,105 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     void refreshDeepFocusStatus();
     if (!Capacitor.isNativePlatform()) return;
 
+    const receivedListener = LocalNotifications.addListener('localNotificationReceived', (notif) => {
+      const extra = (notif?.extra || {}) as Record<string, string | undefined>;
+      if (extra.source === 'nexus_smart_reminder' && extra.sourceKey) {
+        const delivered = getDeliveredReminderKeys();
+        if (!delivered.has(extra.sourceKey)) {
+          markReminderKeyDelivered(extra.sourceKey);
+          const category =
+            extra.category === 'exam' || extra.category === 'event' || extra.category === 'task'
+              ? extra.category
+              : 'system';
+          const targetSection = (extra.targetSection as NavSection | undefined) || 'overview';
+          updateDb((prev) => {
+            if (prev.notifications.some((n) => n.sourceKey === extra.sourceKey)) return prev;
+            const entry: AppNotification = {
+              id: createId('rem'),
+              title: notif.title || 'NEXUS Reminder',
+              message: notif.body || '',
+              category,
+              createdAt: new Date().toISOString(),
+              deliveredAt: new Date().toISOString(),
+              read: false,
+              dismissed: false,
+              targetSection,
+              targetItemId: extra.itemId || undefined,
+              sourceKey: extra.sourceKey,
+              sourceType:
+                extra.sourceType === 'task' ||
+                extra.sourceType === 'assessment' ||
+                extra.sourceType === 'event'
+                  ? extra.sourceType
+                  : 'system',
+            };
+            return {
+              ...prev,
+              notifications: [entry, ...prev.notifications].slice(0, 80),
+            };
+          });
+        }
+      }
+    });
+
     const actionListener = LocalNotifications.addListener('localNotificationActionPerformed', (action) => {
-      if (action?.notification?.extra?.source === 'nexus_focus_timer') {
+      const extra = (action?.notification?.extra || {}) as Record<string, string | undefined>;
+      if (extra.source === 'nexus_focus_timer') {
         setActiveSectionState('focus');
+        return;
+      }
+      if (extra.source === 'nexus_smart_reminder') {
+        const targetSection = (extra.targetSection as NavSection | undefined) || 'overview';
+        if (extra.sourceKey) {
+          markReminderKeyDelivered(extra.sourceKey);
+          updateDb((prev) => {
+            const exists = prev.notifications.some((n) => n.sourceKey === extra.sourceKey);
+            if (exists) {
+              return {
+                ...prev,
+                notifications: prev.notifications.map((n) =>
+                  n.sourceKey === extra.sourceKey ? { ...n, read: true } : n
+                ),
+              };
+            }
+            const category =
+              extra.category === 'exam' || extra.category === 'event' || extra.category === 'task'
+                ? extra.category
+                : 'system';
+            const entry: AppNotification = {
+              id: createId('rem'),
+              title: action.notification.title || 'NEXUS Reminder',
+              message: action.notification.body || '',
+              category,
+              createdAt: new Date().toISOString(),
+              deliveredAt: new Date().toISOString(),
+              read: true,
+              dismissed: false,
+              targetSection,
+              targetItemId: extra.itemId || undefined,
+              sourceKey: extra.sourceKey,
+              sourceType:
+                extra.sourceType === 'task' ||
+                extra.sourceType === 'assessment' ||
+                extra.sourceType === 'event'
+                  ? extra.sourceType
+                  : 'system',
+            };
+            return {
+              ...prev,
+              notifications: [entry, ...prev.notifications].slice(0, 80),
+            };
+          });
+        }
+        navigateTo(targetSection, extra.itemId || null);
       }
     });
 
     return () => {
+      receivedListener.then((h) => h.remove()).catch(() => {});
       actionListener.then((h) => h.remove()).catch(() => {});
     };
-  }, [refreshDeepFocusStatus, refreshNotificationPermissions]);
+  }, [navigateTo, refreshDeepFocusStatus, refreshNotificationPermissions, updateDb]);
 
   // Sync focus timer state to localStorage
   useEffect(() => {
@@ -1127,65 +1330,166 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setExactAlarmPermission(res);
   }, []);
 
-  // In-app reminder scanner (once on load & every 5 minutes)
+  const syncSmartRemindersNow = useCallback(async () => {
+    const res = await syncSmartNotifications(latestDbRef.current, reminderPrefs);
+    setUpcomingReminders(res.upcoming);
+    setSmartSyncStatus({
+      scheduledCount: res.scheduledCount,
+      exactAllowed: res.exactAllowed,
+      permissionGranted: res.permissionGranted,
+    });
+  }, [reminderPrefs]);
+
+  const requestReminderPermissions = useCallback(async (): Promise<boolean> => {
+    const status = await requestFocusNotificationPermission();
+    setNotificationPermission(status);
+    const exact = await getExactAlarmPermission();
+    setExactAlarmPermission(exact);
+    if (status === 'granted') {
+      await syncSmartRemindersNow();
+      toast('Smart notification alerts enabled.', 'success');
+      return true;
+    }
+    toast('Notification permission was not granted. In-app reminders remain active.', 'warning');
+    return false;
+  }, [syncSmartRemindersNow, toast]);
+
+  // Debounced sync of smart reminder schedule whenever tasks, assessments, events, courses, or reminder prefs change
+  useEffect(() => {
+    if (loading) return;
+    const t = window.setTimeout(() => {
+      void syncSmartNotifications(db, reminderPrefs).then((res) => {
+        setUpcomingReminders(res.upcoming);
+        setSmartSyncStatus({
+          scheduledCount: res.scheduledCount,
+          exactAllowed: res.exactAllowed,
+          permissionGranted: res.permissionGranted,
+        });
+      });
+    }, 350);
+    return () => window.clearTimeout(t);
+  }, [loading, db.tasks, db.assessments, db.calendarEvents, db.courses, reminderPrefs]);
+
+  // Initial daily digest + 30-second foreground due-reminder scanner with duplicate prevention
   const reminderScanDone = useRef(false);
   useEffect(() => {
-    if (loading || !reminderPrefs.enabled || reminderScanDone.current) return;
-    reminderScanDone.current = true;
-    const today = toDateKey();
-    const existingKeys = new Set(db.notifications.map((n) => `${n.title}|${n.message}`));
-    const generated: AppNotification[] = [];
+    if (loading || !reminderPrefs.enabled) return;
 
-    if (reminderPrefs.taskReminders) {
-      const dueToday = db.tasks.filter((t) => !t.completed && t.dueDate === today);
-      if (dueToday.length > 0) {
-        const msg = `You have ${dueToday.length} task${dueToday.length > 1 ? 's' : ''} scheduled for today.`;
-        if (!existingKeys.has(`Tasks Due Today|${msg}`)) {
-          generated.push({
-            id: createId('rem'),
-            title: 'Tasks Due Today',
-            message: msg,
-            category: 'task',
-            createdAt: new Date().toISOString(),
-            read: false,
-            dismissed: false,
-            targetSection: 'tasks',
-          });
+    const runDueScan = () => {
+      const nowMs = Date.now();
+      const delivered = getDeliveredReminderKeys();
+      const recentlyDue = buildAllUpcomingReminders(
+        latestDbRef.current,
+        reminderPrefs,
+        nowMs - 60_000
+      ).filter((item) => item.triggerAtMs <= nowMs && !delivered.has(item.sourceKey));
+
+      const generated: AppNotification[] = [];
+
+      if (!reminderScanDone.current) {
+        reminderScanDone.current = true;
+        const today = toDateKey();
+        const existingKeys = new Set(
+          latestDbRef.current.notifications.map((n) => `${n.title}|${n.message}`)
+        );
+
+        if (reminderPrefs.taskReminders) {
+          const dueToday = latestDbRef.current.tasks.filter(
+            (t) => !t.completed && t.dueDate === today
+          );
+          if (dueToday.length > 0) {
+            const msg = `You have ${dueToday.length} task${dueToday.length > 1 ? 's' : ''} scheduled for today.`;
+            if (!existingKeys.has(`Tasks Due Today|${msg}`)) {
+              generated.push({
+                id: createId('rem'),
+                title: 'Tasks Due Today',
+                message: msg,
+                category: 'task',
+                createdAt: new Date().toISOString(),
+                read: false,
+                dismissed: false,
+                targetSection: 'tasks',
+              });
+            }
+          }
+        }
+
+        if (reminderPrefs.examReminders) {
+          const upcomingExams = latestDbRef.current.assessments.filter(
+            (a) =>
+              (a.type === 'midterm' ||
+                a.type === 'final' ||
+                a.type === 'oral' ||
+                a.type === 'practical') &&
+              a.status !== 'graded' &&
+              a.status !== 'submitted' &&
+              a.dueDate >= today
+          );
+          for (const ex of upcomingExams.slice(0, 2)) {
+            const msg = `${ex.title} is scheduled on ${ex.dueDate}.`;
+            if (!existingKeys.has(`Upcoming Assessment|${msg}`)) {
+              generated.push({
+                id: createId('rem'),
+                title: 'Upcoming Assessment',
+                message: msg,
+                category: 'exam',
+                createdAt: new Date().toISOString(),
+                read: false,
+                dismissed: false,
+                targetSection: 'academics',
+                targetItemId: ex.id,
+              });
+            }
+          }
         }
       }
-    }
 
-    if (reminderPrefs.examReminders) {
-      const upcomingExams = db.assessments.filter(
-        (a) =>
-          (a.type === 'midterm' || a.type === 'final' || a.type === 'oral' || a.type === 'practical') &&
-          a.status !== 'graded' &&
-          a.dueDate >= today
-      );
-      for (const ex of upcomingExams.slice(0, 2)) {
-        const msg = `${ex.title} is scheduled on ${ex.dueDate}.`;
-        if (!existingKeys.has(`Upcoming Assessment|${msg}`)) {
-          generated.push({
-            id: createId('rem'),
-            title: 'Upcoming Assessment',
-            message: msg,
-            category: 'exam',
-            createdAt: new Date().toISOString(),
-            read: false,
-            dismissed: false,
-            targetSection: 'academics',
-          });
+      for (const item of recentlyDue) {
+        markReminderKeyDelivered(item.sourceKey);
+        if (latestDbRef.current.notifications.some((n) => n.sourceKey === item.sourceKey)) {
+          continue;
+        }
+        generated.push({
+          id: createId('rem'),
+          title: item.title,
+          message: item.body,
+          category: item.category,
+          createdAt: new Date().toISOString(),
+          deliveredAt: new Date().toISOString(),
+          read: false,
+          dismissed: false,
+          targetSection: item.targetSection,
+          targetItemId: item.itemId,
+          sourceKey: item.sourceKey,
+          sourceType: item.sourceType,
+        });
+        toast(`${item.title}: ${item.body}`, 'info');
+        if (
+          !Capacitor.isNativePlatform() &&
+          reminderPrefs.browserNotifications &&
+          typeof Notification !== 'undefined' &&
+          Notification.permission === 'granted'
+        ) {
+          try {
+            new Notification(item.title, { body: item.body });
+          } catch {
+            // ignore web notification errors
+          }
         }
       }
-    }
 
-    if (generated.length > 0) {
-      updateDb((prev) => ({
-        ...prev,
-        notifications: [...generated, ...prev.notifications].slice(0, 50),
-      }));
-    }
-  }, [loading, db.tasks, db.assessments, db.notifications, reminderPrefs, updateDb]);
+      if (generated.length > 0) {
+        updateDb((prev) => ({
+          ...prev,
+          notifications: [...generated, ...prev.notifications].slice(0, 80),
+        }));
+      }
+    };
+
+    runDueScan();
+    const intervalId = window.setInterval(runDueScan, 30_000);
+    return () => window.clearInterval(intervalId);
+  }, [loading, reminderPrefs, toast, updateDb]);
 
   const hasSampleData = useMemo(() => {
     return (
@@ -1379,7 +1683,15 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     markNotificationRead,
     markAllNotificationsRead,
     dismissNotification,
+    clearNotificationHistory,
     pushNotification,
+    upcomingReminders,
+    smartSyncStatus,
+    syncSmartRemindersNow,
+    requestReminderPermissions,
+    widgetPrefs,
+    updateWidgetPrefs,
+    syncWidgetNow,
     focusTimer,
     setFocusTimerConfig,
     switchFocusMode,

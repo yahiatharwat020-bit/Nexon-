@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   ChevronLeft,
@@ -23,7 +23,9 @@ import {
 } from '../../utils/date';
 import { isHabitScheduledOnDate } from '../../utils/habits';
 import { checkTimeConflict } from '../../utils/scheduler';
+import { DEFAULT_EVENT_REMINDER } from '../../utils/smartNotifications';
 import { Modal } from '../ui/Modal';
+import { EventReminderEditor } from '../ui/ReminderEditorSection';
 
 type CalendarMode = 'monthly' | 'weekly' | 'daily';
 
@@ -62,7 +64,7 @@ const ALL_TYPES: { key: UnifiedCategory; label: string; color: string }[] = [
 ];
 
 export const CalendarView: React.FC = () => {
-  const { db, updateDb, navigateTo, confirm, toast } = useNexus();
+  const { db, updateDb, navigateTo, confirm, toast, focusedItemId, setFocusedItemId } = useNexus();
   const today = toDateKey();
 
   const [mode, setMode] = useState<CalendarMode>('monthly');
@@ -85,6 +87,7 @@ export const CalendarView: React.FC = () => {
     description: '',
     color: '#641F35',
     linkedCourseId: '',
+    reminder: { ...DEFAULT_EVENT_REMINDER },
   });
   const [conflictWarning, setConflictWarning] = useState<string | null>(null);
 
@@ -292,6 +295,7 @@ export const CalendarView: React.FC = () => {
       description: '',
       color: '#641F35',
       linkedCourseId: '',
+      reminder: { ...DEFAULT_EVENT_REMINDER },
     };
     setForm(initial);
     evaluateConflict(initial.date, initial.startTime, initial.endTime);
@@ -310,10 +314,32 @@ export const CalendarView: React.FC = () => {
       description: ev.description,
       color: ev.color,
       linkedCourseId: ev.linkedCourseId || '',
+      reminder: ev.reminder || { ...DEFAULT_EVENT_REMINDER },
     });
     evaluateConflict(ev.date, ev.startTime, ev.endTime, ev.id);
     setModalOpen(true);
   };
+
+  useEffect(() => {
+    if (!focusedItemId) return;
+    const ev = db.calendarEvents.find((item) => item.id === focusedItemId);
+    if (ev) {
+      setSelectedDate(ev.date);
+      setDetailItem({
+        id: `cal_${ev.id}`,
+        sourceId: ev.id,
+        kind: ev.type,
+        title: ev.title,
+        date: ev.date,
+        startTime: ev.startTime,
+        endTime: ev.endTime,
+        subtitle: ev.location || ev.type,
+        color: ev.color || 'var(--nexus-accent)',
+        editableEvent: ev,
+      });
+      setFocusedItemId(null);
+    }
+  }, [focusedItemId, db.calendarEvents, setFocusedItemId]);
 
   const handleSaveEvent = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -909,6 +935,11 @@ export const CalendarView: React.FC = () => {
               className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
             />
           </div>
+
+          <EventReminderEditor
+            value={form.reminder}
+            onChange={(nextReminder) => setForm({ ...form, reminder: nextReminder })}
+          />
 
           <div className="flex justify-end gap-3 pt-2 border-t border-[var(--nexus-border)]">
             <button

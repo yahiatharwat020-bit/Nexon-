@@ -23,6 +23,7 @@ import {
   TaskItem,
 } from '../../types/nexus';
 import { createId, toDateKey } from '../../utils/date';
+import { DEFAULT_EVENT_REMINDER, DEFAULT_TASK_REMINDER } from '../../utils/smartNotifications';
 import { Modal } from './Modal';
 
 type QuickType = 'task' | 'note' | 'event' | 'study' | 'habit' | 'goal';
@@ -39,6 +40,7 @@ export const QuickAddModal: React.FC = () => {
   const [taskCategory, setTaskCategory] = useState('Academic');
   const [taskDueDate, setTaskDueDate] = useState(today);
   const [taskDueTime, setTaskDueTime] = useState('');
+  const [taskReminderOn, setTaskReminderOn] = useState(true);
 
   // Note state
   const [noteTitle, setNoteTitle] = useState('');
@@ -51,6 +53,7 @@ export const QuickAddModal: React.FC = () => {
   const [evDate, setEvDate] = useState(today);
   const [evStart, setEvStart] = useState('10:00');
   const [evEnd, setEvEnd] = useState('11:00');
+  const [evReminderOn, setEvReminderOn] = useState(true);
 
   // Study Session state
   const [studyTopic, setStudyTopic] = useState('');
@@ -107,6 +110,7 @@ export const QuickAddModal: React.FC = () => {
         notes: '',
         createdAt: now,
         updatedAt: now,
+        reminder: { ...DEFAULT_TASK_REMINDER, enabled: taskReminderOn },
       };
       updateDb((prev) => ({ ...prev, tasks: [created, ...prev.tasks] }));
       toast('Task added.', 'success');
@@ -152,6 +156,7 @@ export const QuickAddModal: React.FC = () => {
         location: '',
         description: '',
         color: '#641F35',
+        reminder: { ...DEFAULT_EVENT_REMINDER, enabled: evReminderOn },
       };
       updateDb((prev) => ({ ...prev, calendarEvents: [...prev.calendarEvents, created] }));
       toast('Calendar event scheduled.', 'success');
@@ -331,6 +336,14 @@ export const QuickAddModal: React.FC = () => {
                   />
                 </div>
               </div>
+              <label className="inline-flex items-center gap-2 text-xs text-[var(--nexus-muted)] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={taskReminderOn}
+                  onChange={(e) => setTaskReminderOn(e.target.checked)}
+                />
+                <span>Schedule smart reminder (at time & 30m before)</span>
+              </label>
             </>
           )}
 
@@ -436,6 +449,14 @@ export const QuickAddModal: React.FC = () => {
                   />
                 </div>
               </div>
+              <label className="inline-flex items-center gap-2 text-xs text-[var(--nexus-muted)] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={evReminderOn}
+                  onChange={(e) => setEvReminderOn(e.target.checked)}
+                />
+                <span>Notify 15 minutes before event starts</span>
+              </label>
             </>
           )}
 

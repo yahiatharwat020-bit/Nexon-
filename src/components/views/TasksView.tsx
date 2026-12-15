@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
   Circle,
@@ -12,7 +12,9 @@ import {
 import { useNexus } from '../../context/NexusContext';
 import { Priority, RecurrenceType, Subtask, TaskItem } from '../../types/nexus';
 import { addDays, createId, formatShortDate, toDateKey } from '../../utils/date';
+import { DEFAULT_TASK_REMINDER } from '../../utils/smartNotifications';
 import { Modal } from '../ui/Modal';
+import { TaskReminderEditor } from '../ui/ReminderEditorSection';
 
 type TaskViewTab =
   | 'list'
@@ -62,6 +64,7 @@ const EMPTY_TASK_FORM = (
   project: 'General',
   priority: 'medium',
   startDate: today,
+  startTime: '',
   dueDate: today,
   dueTime: '',
   estimatedMinutes: 45,
@@ -72,10 +75,11 @@ const EMPTY_TASK_FORM = (
   linkedCourseId: '',
   isUrgent: false,
   isImportant: true,
+  reminder: { ...DEFAULT_TASK_REMINDER },
 });
 
 export const TasksView: React.FC = () => {
-  const { db, updateDb, confirm, toast } = useNexus();
+  const { db, updateDb, confirm, toast, focusedItemId, setFocusedItemId } = useNexus();
   const today = toDateKey();
 
   const [viewTab, setViewTab] = useState<TaskViewTab>('list');
@@ -150,6 +154,7 @@ export const TasksView: React.FC = () => {
       project: task.project,
       priority: task.priority,
       startDate: task.startDate,
+      startTime: task.startTime || '',
       dueDate: task.dueDate,
       dueTime: task.dueTime,
       estimatedMinutes: task.estimatedMinutes,
@@ -160,12 +165,23 @@ export const TasksView: React.FC = () => {
       linkedCourseId: task.linkedCourseId || '',
       isUrgent: urgent,
       isImportant: important,
+      reminder: task.reminder || { ...DEFAULT_TASK_REMINDER },
     });
     setTagsInput(task.tags.join(', '));
     setNewSubtaskText('');
     setValidationErr('');
     setModalOpen(true);
   };
+
+  useEffect(() => {
+    if (!focusedItemId) return;
+    const match = db.tasks.find((t) => t.id === focusedItemId);
+    if (match) {
+      openEditModal(match);
+      setFocusedItemId(null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusedItemId, db.tasks]);
 
   const handleSaveTask = (e: React.FormEvent) => {
     e.preventDefault();
@@ -999,13 +1015,22 @@ export const TasksView: React.FC = () => {
             </button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             <div>
               <label className="block text-xs font-medium mb-1">Start Date</label>
               <input
                 type="date"
                 value={form.startDate}
                 onChange={(e) => setForm({ ...form, startDate: e.target.value })}
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium mb-1">Start Time</label>
+              <input
+                type="time"
+                value={form.startTime || ''}
+                onChange={(e) => setForm({ ...form, startTime: e.target.value })}
                 className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
@@ -1149,6 +1174,12 @@ export const TasksView: React.FC = () => {
               </div>
             )}
           </div>
+
+          <TaskReminderEditor
+            value={form.reminder}
+            onChange={(nextReminder) => setForm({ ...form, reminder: nextReminder })}
+            recurrence={form.recurrence}
+          />
 
           <div>
             <label className="block text-xs font-medium mb-1">Notes</label>

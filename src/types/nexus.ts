@@ -23,6 +23,16 @@ export interface Subtask {
   completed: boolean;
 }
 
+export interface TaskReminderConfig {
+  enabled: boolean;
+  atScheduledTime: boolean;
+  beforeStartMinutes: number | null;
+  beforeDeadlineMinutes: number | null;
+  customMinutesBefore?: number[];
+  customDateTime?: string; // YYYY-MM-DDTHH:mm
+  recurringReminders?: boolean;
+}
+
 export interface TaskItem {
   id: string;
   title: string;
@@ -31,6 +41,7 @@ export interface TaskItem {
   project: string;
   priority: Priority;
   startDate: string; // YYYY-MM-DD or ''
+  startTime?: string; // HH:mm or ''
   dueDate: string; // YYYY-MM-DD or ''
   dueTime: string; // HH:mm or ''
   estimatedMinutes: number;
@@ -43,6 +54,7 @@ export interface TaskItem {
   linkedCourseId?: string;
   isUrgent?: boolean;
   isImportant?: boolean;
+  reminder?: TaskReminderConfig;
   createdAt: string;
   updatedAt: string;
   isSample?: boolean;
@@ -157,6 +169,14 @@ export type AssessmentType =
 
 export type AssessmentStatus = 'upcoming' | 'in_progress' | 'submitted' | 'graded';
 
+export interface AcademicReminderConfig {
+  enabled: boolean;
+  daysBefore: number[]; // e.g., [7, 5, 3, 1, 0]
+  eventDayTime?: string; // HH:mm, e.g. "08:30"
+  customMinutesBefore?: number[];
+  customDateTimes?: string[]; // YYYY-MM-DDTHH:mm
+}
+
 export interface Assessment {
   id: string;
   courseId: string;
@@ -169,6 +189,7 @@ export interface Assessment {
   dueTime?: string; // HH:mm
   status: AssessmentStatus;
   notes: string;
+  reminder?: AcademicReminderConfig;
   isSample?: boolean;
 }
 
@@ -328,6 +349,12 @@ export type CalendarEventType =
   | 'study'
   | 'custom';
 
+export interface EventReminderConfig {
+  enabled: boolean;
+  offsetsMinutes: number[]; // e.g., [0, 15, 60, 1440]
+  customDateTimes?: string[]; // YYYY-MM-DDTHH:mm
+}
+
 export interface CalendarEvent {
   id: string;
   title: string;
@@ -339,6 +366,7 @@ export interface CalendarEvent {
   description: string;
   color: string;
   linkedCourseId?: string;
+  reminder?: EventReminderConfig;
   isSample?: boolean;
 }
 
@@ -351,6 +379,20 @@ export interface AppNotification {
   read: boolean;
   dismissed: boolean;
   targetSection?: NavSection;
+  targetItemId?: string;
+  sourceKey?: string;
+  sourceType?: 'task' | 'assessment' | 'event' | 'focus' | 'system';
+  deliveredAt?: string;
+}
+
+export interface WidgetPreferences {
+  layout: 'compact' | 'expanded';
+  themeId: ColorThemeId | 'follow_app';
+  themeMode: 'light' | 'dark' | 'follow_app';
+  showProgressPct: boolean;
+  showNextTask: boolean;
+  showAcademicEvent: boolean;
+  showQuickActions: boolean;
 }
 
 export interface DashboardWidgetConfig {

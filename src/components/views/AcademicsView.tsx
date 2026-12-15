@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useNexus } from '../../context/NexusContext';
 import {
+  AcademicReminderConfig,
   AcademicYear,
   Assessment,
   AssessmentStatus,
@@ -37,7 +38,9 @@ import {
   calculateTargetGpaScenario,
   simulateProjectedGpa,
 } from '../../utils/gpa';
+import { DEFAULT_ACADEMIC_REMINDER } from '../../utils/smartNotifications';
 import { Modal } from '../ui/Modal';
+import { AcademicReminderEditor } from '../ui/ReminderEditorSection';
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -50,7 +53,16 @@ interface SavedGpaScenario {
 }
 
 export const AcademicsView: React.FC = () => {
-  const { db, updateDb, preferences, updatePreferences, confirm, toast } = useNexus();
+  const {
+    db,
+    updateDb,
+    preferences,
+    updatePreferences,
+    confirm,
+    toast,
+    focusedItemId,
+    setFocusedItemId,
+  } = useNexus();
   const today = toDateKey();
 
   const [tab, setTab] = useState<'overview' | 'courses' | 'syllabus' | 'assessments' | 'calculator'>('overview');
@@ -98,6 +110,7 @@ export const AcademicsView: React.FC = () => {
     dueTime: '23:59',
     status: 'upcoming' as AssessmentStatus,
     notes: '',
+    reminder: { ...DEFAULT_ACADEMIC_REMINDER } as AcademicReminderConfig,
   });
 
   // Scale editor modal
@@ -356,6 +369,7 @@ export const AcademicsView: React.FC = () => {
       dueTime: '23:59',
       status: 'upcoming',
       notes: '',
+      reminder: { ...DEFAULT_ACADEMIC_REMINDER },
     });
     setAssessmentModalOpen(true);
   };
@@ -373,9 +387,21 @@ export const AcademicsView: React.FC = () => {
       dueTime: a.dueTime || '23:59',
       status: a.status,
       notes: a.notes,
+      reminder: a.reminder || { ...DEFAULT_ACADEMIC_REMINDER },
     });
     setAssessmentModalOpen(true);
   };
+
+  useEffect(() => {
+    if (!focusedItemId) return;
+    const match = db.assessments.find((a) => a.id === focusedItemId);
+    if (match) {
+      setTab('assessments');
+      openEditAssessment(match);
+      setFocusedItemId(null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusedItemId, db.assessments]);
 
   const handleSaveAssessment = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1833,13 +1859,22 @@ export const AcademicsView: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-medium mb-1">Due Date</label>
               <input
                 type="date"
                 value={assessForm.dueDate}
                 onChange={(e) => setAssessForm({ ...assessForm, dueDate: e.target.value })}
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium mb-1">Time</label>
+              <input
+                type="time"
+                value={assessForm.dueTime}
+                onChange={(e) => setAssessForm({ ...assessForm, dueTime: e.target.value })}
                 className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
@@ -1857,6 +1892,11 @@ export const AcademicsView: React.FC = () => {
               </select>
             </div>
           </div>
+
+          <AcademicReminderEditor
+            value={assessForm.reminder}
+            onChange={(nextReminder) => setAssessForm({ ...assessForm, reminder: nextReminder })}
+          />
 
           <div className="flex justify-end gap-2 pt-2">
             <button

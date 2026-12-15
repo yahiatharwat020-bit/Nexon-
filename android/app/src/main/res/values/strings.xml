@@ -4,4 +4,8 @@
     <string name="title_activity_main">NEXUS</string>
     <string name="package_name">com.nexus.productivity</string>
     <string name="custom_url_scheme">com.nexus.productivity</string>
+    <string name="widget_compact_name">NEXUS Compact</string>
+    <string name="widget_compact_description">Today’s progress, date, and next upcoming task.</string>
+    <string name="widget_expanded_name">NEXUS Expanded</string>
+    <string name="widget_expanded_description">Daily progress, upcoming tasks, academic alerts, and quick actions.</string>
 </resources>
