@@ -1,4 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { App as CapApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import {
   AppNotification,
   BackupSnapshot,
@@ -116,13 +118,16 @@ const ACCENT_HOVER_MAP: Record<UserPreferences['accentColor'], string> = {
 export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [db, setDb] = useState<NexusDatabase>(DEFAULT_DATABASE);
   const [loading, setLoading] = useState(true);
-  const [activeSection, setActiveSection] = useState<NavSection>(() => {
+  const [activeSection, setActiveSectionState] = useState<NavSection>(() => {
     const saved = localStorage.getItem('nexus_active_section') as NavSection | null;
     return saved || 'overview';
   });
   const [focusedItemId, setFocusedItemId] = useState<string | null>(null);
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+
+  const sectionHistoryRef = useRef<NavSection[]>([]);
+  const lastBackPressRef = useRef<number>(0);
 
   const [preferences, setPreferences] = useState<UserPreferences>(() =>
     loadLocalPrefs(PrefKeys.USER, DEFAULT_USER_PREFERENCES)
@@ -137,10 +142,22 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [confirmState, setConfirmState] = useState<(ConfirmOptions & { resolve: (v: boolean) => void }) | null>(null);
 
-  const navigateTo = useCallback((section: NavSection, itemId: string | null = null) => {
-    setActiveSection(section);
-    setFocusedItemId(itemId);
+  const setActiveSection = useCallback((nextSection: NavSection) => {
+    setActiveSectionState((prev) => {
+      if (prev !== nextSection) {
+        sectionHistoryRef.current = [...sectionHistoryRef.current.slice(-19), prev];
+      }
+      return nextSection;
+    });
   }, []);
+
+  const navigateTo = useCallback(
+    (section: NavSection, itemId: string | null = null) => {
+      setActiveSection(section);
+      setFocusedItemId(itemId);
+    },
+    [setActiveSection]
+  );
 
   const [focusTimer, setFocusTimer] = useState<FocusTimerState>(() => {
     try {
@@ -235,16 +252,118 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   );
 
   const dbSaveTimer = useRef<number | null>(null);
+  const latestDbRef = useRef<NexusDatabase>(DEFAULT_DATABASE);
+
+  useEffect(() => {
+    latestDbRef.current = db;
+  }, [db]);
+
+  const flushPendingSave = useCallback(() => {
+    if (dbSaveTimer.current) {
+      window.clearTimeout(dbSaveTimer.current);
+      dbSaveTimer.current = null;
+      saveDatabase(latestDbRef.current);
+    }
+  }, []);
+
   const updateDb = useCallback((updater: (prev: NexusDatabase) => NexusDatabase) => {
     setDb((prev) => {
       const next = updater(prev);
+      latestDbRef.current = next;
       if (dbSaveTimer.current) window.clearTimeout(dbSaveTimer.current);
       dbSaveTimer.current = window.setTimeout(() => {
+        dbSaveTimer.current = null;
         saveDatabase(next);
       }, 120);
       return next;
     });
   }, []);
+
+  // Flush pending IndexedDB writes when page hides or app moves to background
+  useEffect(() => {
+    const onHide = () => {
+      flushPendingSave();
+    };
+    window.addEventListener('pagehide', onHide);
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flushPendingSave();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pagehide', onHide);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [flushPendingSave]);
+
+  // Capacitor Android hardware back navigation & background persistence lifecycle
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+
+    const backPromise = CapApp.addListener('backButton', ({ canGoBack }) => {
+      if (confirmState) {
+        closeConfirm(false);
+        return;
+      }
+      if (globalSearchOpen) {
+        setGlobalSearchOpen(false);
+        return;
+      }
+      if (quickAddOpen) {
+        setQuickAddOpen(false);
+        return;
+      }
+
+      const backEvent = new CustomEvent('nexus:back', { cancelable: true });
+      const notCanceled = window.dispatchEvent(backEvent);
+      if (!notCanceled) return;
+
+      if (sectionHistoryRef.current.length > 0) {
+        const previousSection = sectionHistoryRef.current.pop()!;
+        setActiveSectionState(previousSection);
+        setFocusedItemId(null);
+        return;
+      }
+
+      if (activeSection !== 'overview') {
+        setActiveSectionState('overview');
+        setFocusedItemId(null);
+        return;
+      }
+
+      if (canGoBack) {
+        window.history.back();
+        return;
+      }
+
+      const now = Date.now();
+      if (now - lastBackPressRef.current < 2000) {
+        flushPendingSave();
+        CapApp.exitApp();
+      } else {
+        lastBackPressRef.current = now;
+        toast('Press back again to exit NEXUS', 'info');
+      }
+    });
+
+    const statePromise = CapApp.addListener('appStateChange', ({ isActive }) => {
+      if (!isActive) {
+        flushPendingSave();
+      }
+    });
+
+    return () => {
+      backPromise.then((h) => h.remove()).catch(() => {});
+      statePromise.then((h) => h.remove()).catch(() => {});
+    };
+  }, [
+    activeSection,
+    closeConfirm,
+    confirmState,
+    flushPendingSave,
+    globalSearchOpen,
+    quickAddOpen,
+    toast,
+  ]);
 
   const updatePreferences = useCallback((patch: Partial<UserPreferences>) => {
     setPreferences((prev) => {

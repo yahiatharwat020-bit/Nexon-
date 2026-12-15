@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CalendarDays, CheckSquare, LayoutDashboard, Menu, Timer, X } from 'lucide-react';
 import { useNexus } from '../../context/NexusContext';
 import { NavSection } from '../../types/nexus';
@@ -15,6 +15,16 @@ export const MobileNav: React.FC = () => {
   const { activeSection, setActiveSection, hasSampleData, clearSampleData } = useNexus();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onBack = (e: Event) => {
+      e.preventDefault();
+      setDrawerOpen(false);
+    };
+    window.addEventListener('nexus:back', onBack);
+    return () => window.removeEventListener('nexus:back', onBack);
+  }, [drawerOpen]);
+
   const isSecondaryActive = !PRIMARY_MOBILE.some((p) => p.id === activeSection);
 
   return (
@@ -25,7 +35,7 @@ export const MobileNav: React.FC = () => {
           onClick={() => setDrawerOpen(false)}
         >
           <div
-            className="absolute bottom-16 inset-x-3 bg-[#FFFDF9] dark:bg-[#1F1816] border border-[#E9D9C7] dark:border-[#352925] rounded-xl p-4 shadow-2xl max-h-[70vh] overflow-y-auto"
+            className="absolute bottom-[calc(4rem+var(--nexus-safe-bottom))] inset-x-3 bg-[#FFFDF9] dark:bg-[#1F1816] border border-[#E9D9C7] dark:border-[#352925] rounded-xl p-4 shadow-2xl max-h-[70vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-3 pb-2 border-b border-[#E9D9C7] dark:border-[#352925]">
@@ -82,7 +92,7 @@ export const MobileNav: React.FC = () => {
       )}
 
       <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-14 bg-[#FFFDF9] dark:bg-[#1F1816] border-t border-[#E9D9C7] dark:border-[#352925] flex items-center justify-around px-1"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-[calc(3.5rem+var(--nexus-safe-bottom))] pb-[var(--nexus-safe-bottom)] bg-[#FFFDF9] dark:bg-[#1F1816] border-t border-[#E9D9C7] dark:border-[#352925] flex items-center justify-around px-1"
         aria-label="Mobile navigation"
       >
         {PRIMARY_MOBILE.map((item) => {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Bell, Check, Trash2, X } from 'lucide-react';
 import { useNexus } from '../../context/NexusContext';
 
@@ -17,6 +17,16 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ open, on
     reminderPrefs,
   } = useNexus();
 
+  useEffect(() => {
+    if (!open) return;
+    const onBack = (e: Event) => {
+      e.preventDefault();
+      onClose();
+    };
+    window.addEventListener('nexus:back', onBack);
+    return () => window.removeEventListener('nexus:back', onBack);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const visible = db.notifications.filter((n) => !n.dismissed);
@@ -27,7 +37,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ open, on
       onClick={onClose}
     >
       <aside
-        className="w-full max-w-md h-full bg-[#FFFDF9] dark:bg-[#1F1816] border-l border-[#E9D9C7] dark:border-[#352925] flex flex-col shadow-2xl"
+        className="w-full max-w-md h-full pt-[var(--nexus-safe-top)] pb-[var(--nexus-safe-bottom)] bg-[#FFFDF9] dark:bg-[#1F1816] border-l border-[#E9D9C7] dark:border-[#352925] flex flex-col shadow-2xl"
         onClick={(e) => e.stopPropagation()}
         aria-label="Notifications"
       >

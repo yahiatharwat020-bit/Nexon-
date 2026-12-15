@@ -25,8 +25,8 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenNotifications }) => {
   const currentNav = NAV_ITEMS.find((n) => n.id === activeSection);
 
   return (
-    <header className="sticky top-0 z-30 h-14 lg:h-16 px-4 lg:px-8 flex items-center justify-between gap-3 border-b border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9]/95 dark:bg-[#1F1816]/95 backdrop-blur-sm">
-      <div className="flex items-center gap-3 min-w-0">
+    <header className="sticky top-0 z-30 pt-[var(--nexus-safe-top)] min-h-14 lg:min-h-16 px-4 lg:px-8 flex items-center justify-between gap-3 border-b border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9]/95 dark:bg-[#1F1816]/95 backdrop-blur-sm">
+      <div className="flex items-center gap-3 min-w-0 h-14 lg:h-16">
         <div className="lg:hidden">
           <NexusLogo variant="icon" />
         </div>

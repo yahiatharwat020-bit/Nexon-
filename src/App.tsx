@@ -6,6 +6,7 @@ import { Sidebar } from './components/layout/Sidebar';
 import { TopBar } from './components/layout/TopBar';
 import { ConfirmDialog } from './components/ui/ConfirmDialog';
 import { GlobalSearchModal } from './components/ui/GlobalSearchModal';
+import { OpeningSequence } from './components/ui/OpeningSequence';
 import { QuickAddModal } from './components/ui/QuickAddModal';
 import { AcademicsView } from './components/views/AcademicsView';
 import { AnalyticsView } from './components/views/AnalyticsView';
@@ -48,8 +49,9 @@ const ToastStack: React.FC = () => {
 };
 
 const NexusWorkspace: React.FC = () => {
-  const { activeSection, loading, preferences } = useNexus();
+  const { activeSection, setActiveSection, loading, preferences } = useNexus();
   const [notifOpen, setNotifOpen] = useState(false);
+  const [showOpening, setShowOpening] = useState(true);
 
   const renderSection = () => {
     switch (activeSection) {
@@ -92,7 +94,7 @@ const NexusWorkspace: React.FC = () => {
         <TopBar onOpenNotifications={() => setNotifOpen(true)} />
 
         <main
-          className={`flex-1 w-full max-w-[1380px] mx-auto pb-20 lg:pb-10 ${
+          className={`flex-1 w-full max-w-[1380px] mx-auto pb-[calc(5rem+var(--nexus-safe-bottom))] lg:pb-10 pl-[var(--nexus-safe-left)] pr-[var(--nexus-safe-right)] ${
             preferences.density === 'compact' ? 'p-3 sm:p-5' : 'p-4 sm:p-6 lg:p-8'
           }`}
         >
@@ -116,6 +118,17 @@ const NexusWorkspace: React.FC = () => {
       <QuickAddModal />
       <ConfirmDialog />
       <ToastStack />
+      {showOpening && (
+        <OpeningSequence
+          userName={preferences.userName}
+          onBeforeExit={() => {
+            if (activeSection !== 'overview') {
+              setActiveSection('overview');
+            }
+          }}
+          onComplete={() => setShowOpening(false)}
+        />
+      )}
     </div>
   );
 };
