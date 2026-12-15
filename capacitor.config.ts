@@ -17,6 +17,9 @@ const config: CapacitorConfig = {
       insetsHandling: 'css',
       initialViewportFitValueHint: 'cover',
     },
+    LocalNotifications: {
+      iconColor: '#641F35',
+    },
   },
 };
 

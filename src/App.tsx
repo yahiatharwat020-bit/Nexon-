@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X } from 'lucide-react';
+import { BellRing, X } from 'lucide-react';
 import { MobileNav } from './components/layout/MobileNav';
 import { NotificationDrawer } from './components/layout/NotificationDrawer';
 import { Sidebar } from './components/layout/Sidebar';
@@ -24,14 +24,39 @@ import { WorshipView } from './components/views/WorshipView';
 import { NexusProvider, useNexus } from './context/NexusContext';
 
 const ToastStack: React.FC = () => {
-  const { toasts, dismissToast } = useNexus();
-  if (toasts.length === 0) return null;
+  const { toasts, dismissToast, alarmRinging, dismissAlarm, setActiveSection } = useNexus();
+  if (toasts.length === 0 && !alarmRinging.active) return null;
   return (
     <div className="fixed bottom-16 lg:bottom-5 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+      {alarmRinging.active && (
+        <div
+          role="alert"
+          className="pointer-events-auto px-4 py-3 rounded-xl border-2 border-[var(--nexus-accent)] bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] shadow-xl text-xs flex items-center justify-between gap-3"
+        >
+          <button
+            type="button"
+            onClick={() => setActiveSection('focus')}
+            className="flex items-center gap-2.5 text-left min-w-0 flex-1"
+          >
+            <BellRing className="w-4 h-4 shrink-0" />
+            <div className="min-w-0">
+              <p className="font-semibold truncate">{alarmRinging.title}</p>
+              <p className="opacity-85 truncate">{alarmRinging.body}</p>
+            </div>
+          </button>
+          <button
+            type="button"
+            onClick={dismissAlarm}
+            className="px-2.5 py-1.5 rounded-lg bg-[var(--nexus-accent-contrast)] text-[var(--nexus-accent)] font-semibold shrink-0 hover:opacity-90"
+          >
+            Stop Alarm
+          </button>
+        </div>
+      )}
       {toasts.map((t) => (
         <div
           key={t.id}
-          className="pointer-events-auto px-4 py-3 rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#332823] dark:bg-[#F7F1E8] text-[#FFFDF9] dark:text-[#332823] shadow-lg text-xs font-medium flex items-center justify-between gap-3"
+          className="pointer-events-auto px-4 py-3 rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-text)] text-[var(--nexus-surface)] shadow-lg text-xs font-medium flex items-center justify-between gap-3"
         >
           <span>{t.text}</span>
           <button
@@ -87,7 +112,7 @@ const NexusWorkspace: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#F7F1E8] dark:bg-[#161110] text-[#332823] dark:text-[#F7F1E8]">
+    <div className="min-h-screen flex bg-[var(--nexus-bg)] text-[var(--nexus-text)]">
       <Sidebar />
 
       <div className="flex-1 min-w-0 flex flex-col">
@@ -100,10 +125,10 @@ const NexusWorkspace: React.FC = () => {
         >
           {loading ? (
             <div className="space-y-4">
-              <div className="h-32 rounded-xl bg-[#E9D9C7]/50 dark:bg-[#2C221E] animate-pulse" />
+              <div className="h-32 rounded-xl bg-[var(--nexus-surface-subtle)]/50 animate-pulse" />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="h-52 rounded-xl bg-[#E9D9C7]/50 dark:bg-[#2C221E] animate-pulse" />
-                <div className="h-52 rounded-xl bg-[#E9D9C7]/50 dark:bg-[#2C221E] animate-pulse" />
+                <div className="h-52 rounded-xl bg-[var(--nexus-surface-subtle)]/50 animate-pulse" />
+                <div className="h-52 rounded-xl bg-[var(--nexus-surface-subtle)]/50 animate-pulse" />
               </div>
             </div>
           ) : (

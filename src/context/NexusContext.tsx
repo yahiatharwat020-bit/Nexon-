@@ -1,9 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import {
   AppNotification,
   BackupSnapshot,
+  ColorThemeId,
   FocusSessionRecord,
   NavSection,
   NexusDatabase,
@@ -13,8 +15,47 @@ import {
   UserPreferences,
 } from '../types/nexus';
 import { createId, toDateKey } from '../utils/date';
+import {
+  DeepFocusPreferences,
+  DeepFocusStatus,
+  disableNativeDeepFocus,
+  enableNativeDeepFocus,
+  getDeepFocusStatus,
+  getUnsupportedDeepFocusStatus,
+  isAndroidNativeDeepFocusAvailable,
+  loadDeepFocusPreferences,
+  openDeepFocusPolicyAccessSettings,
+  saveDeepFocusPreferences,
+} from '../utils/deepFocus';
+import {
+  cancelFocusCompletionNotification,
+  ensureFocusNotificationChannel,
+  ExactAlarmPermissionState,
+  getExactAlarmPermission,
+  getFocusCompletionCopy,
+  getFocusNotificationPermission,
+  NotificationPermissionState,
+  openExactAlarmSettings,
+  requestFocusNotificationPermission,
+  scheduleFocusCompletionNotification,
+  sendTestFocusNotification,
+  showWebCompletionNotification,
+} from '../utils/focusNotifications';
+import {
+  computePhaseCompletionTransition,
+  computeRemainingSeconds,
+  FocusTimerMode,
+  FocusTimerState,
+  getPhaseDurationMinutes,
+  hydrateFocusTimerState,
+} from '../utils/focusTimerUtils';
 import { buildSampleDataset } from '../utils/sampleData';
-import { playGentleChime } from '../utils/sound';
+import {
+  playAlarmPattern,
+  startRepeatingAlarm,
+  stopActiveAlarm,
+  unlockAudioContext,
+} from '../utils/sound';
 import {
   DEFAULT_DATABASE,
   DEFAULT_REMINDER_PREFS,
@@ -26,6 +67,11 @@ import {
   saveDatabase,
   saveLocalPrefs,
 } from '../utils/storage';
+import {
+  applyNexusThemeToRoot,
+  DEFAULT_COLOR_THEME_ID,
+  resolveColorThemeId,
+} from '../utils/themes';
 
 export interface ToastMessage {
   id: string;
@@ -40,21 +86,13 @@ export interface ConfirmOptions {
   destructive?: boolean;
 }
 
-export interface FocusTimerState {
-  preset: 'pomodoro' | 'extended' | 'deep' | 'custom';
-  mode: 'focus' | 'break';
-  focusMinutes: number;
-  breakMinutes: number;
-  isRunning: boolean;
-  remainingSeconds: number;
-  targetEndMs: number | null;
-  linkedTaskId: string;
-  linkedCourseId: string;
-  linkedProject: string;
-  notes: string;
-  autoBreak: boolean;
-  soundEnabled: boolean;
-  browserNotify: boolean;
+export type { FocusTimerMode, FocusTimerState };
+
+export interface AlarmRingingState {
+  active: boolean;
+  mode: FocusTimerMode | null;
+  title: string;
+  body: string;
 }
 
 interface NexusContextValue {
@@ -71,6 +109,9 @@ interface NexusContextValue {
   setQuickAddOpen: (open: boolean) => void;
   preferences: UserPreferences;
   updatePreferences: (patch: Partial<UserPreferences>) => void;
+  previewColorTheme: ColorThemeId | null;
+  setPreviewColorTheme: (themeId: ColorThemeId | null) => void;
+  restoreDefaultTheme: () => void;
   schedulerPrefs: SchedulerPreferences;
   updateSchedulerPrefs: (patch: Partial<SchedulerPreferences>) => void;
   reminderPrefs: ReminderPreferences;
@@ -98,22 +139,41 @@ interface NexusContextValue {
   pushNotification: (n: Omit<AppNotification, 'id' | 'createdAt' | 'read' | 'dismissed'>) => void;
   focusTimer: FocusTimerState;
   setFocusTimerConfig: (patch: Partial<FocusTimerState>) => void;
-  startFocusTimer: () => void;
+  switchFocusMode: (mode: FocusTimerMode) => void;
+  startFocusTimer: (overrides?: {
+    focusMinutes?: number;
+    shortBreakMinutes?: number;
+    longBreakMinutes?: number;
+    preset?: FocusTimerState['preset'];
+    mode?: FocusTimerMode;
+  }) => void;
   pauseFocusTimer: () => void;
   resetFocusTimer: () => void;
   skipFocusPhase: () => void;
   completeFocusSessionEarly: () => void;
+  alarmRinging: AlarmRingingState;
+  dismissAlarm: () => void;
+  notificationPermission: NotificationPermissionState;
+  exactAlarmPermission: ExactAlarmPermissionState;
+  refreshNotificationPermissions: () => Promise<NotificationPermissionState>;
+  enableTimerNotifications: () => Promise<boolean>;
+  disableTimerNotifications: () => Promise<void>;
+  sendTestNotificationAction: () => Promise<{ ok: boolean; message: string }>;
+  openAndroidExactAlarmSettings: () => Promise<void>;
+  deepFocusStatus: DeepFocusStatus;
+  deepFocusPrefs: DeepFocusPreferences;
+  updateDeepFocusPrefs: (patch: Partial<DeepFocusPreferences>) => void;
+  refreshDeepFocusStatus: () => Promise<DeepFocusStatus>;
+  openDeepFocusPolicySettings: () => Promise<boolean>;
+  activateDeepFocus: (opts?: { silentIfUnavailable?: boolean }) => Promise<{
+    ok: boolean;
+    needsPermission?: boolean;
+  }>;
+  deactivateDeepFocus: (opts?: { reason?: 'manual' | 'timer_complete' | 'session_ended' | 'emergency_exit' }) => Promise<void>;
+  emergencyExitDeepFocus: () => Promise<void>;
 }
 
 const NexusContext = createContext<NexusContextValue | null>(null);
-
-const ACCENT_HOVER_MAP: Record<UserPreferences['accentColor'], string> = {
-  '#641F35': '#50182A',
-  '#7C2D12': '#62230E',
-  '#1E3A5F': '#162C49',
-  '#2D4F3E': '#223D30',
-  '#4A304D': '#39243B',
-};
 
 export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [db, setDb] = useState<NexusDatabase>(DEFAULT_DATABASE);
@@ -163,33 +223,42 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     try {
       const saved = localStorage.getItem('nexus_focus_timer');
       if (saved) {
-        const parsed = JSON.parse(saved) as FocusTimerState;
-        if (parsed.isRunning && parsed.targetEndMs) {
-          const diff = Math.max(0, Math.round((parsed.targetEndMs - Date.now()) / 1000));
-          return { ...parsed, remainingSeconds: diff };
-        }
-        return parsed;
+        const parsed = JSON.parse(saved) as Partial<FocusTimerState>;
+        return hydrateFocusTimerState(parsed);
       }
     } catch {
       // ignore
     }
-    return {
-      preset: 'pomodoro',
-      mode: 'focus',
-      focusMinutes: 25,
-      breakMinutes: 5,
-      isRunning: false,
-      remainingSeconds: 25 * 60,
-      targetEndMs: null,
-      linkedTaskId: '',
-      linkedCourseId: '',
-      linkedProject: '',
-      notes: '',
-      autoBreak: false,
-      soundEnabled: true,
-      browserNotify: false,
-    };
+    return hydrateFocusTimerState(null);
   });
+
+  const [alarmRinging, setAlarmRinging] = useState<AlarmRingingState>({
+    active: false,
+    mode: null,
+    title: '',
+    body: '',
+  });
+  const [notificationPermission, setNotificationPermission] =
+    useState<NotificationPermissionState>('prompt');
+  const [exactAlarmPermission, setExactAlarmPermission] =
+    useState<ExactAlarmPermissionState>('granted');
+
+  const [previewColorTheme, setPreviewColorTheme] = useState<ColorThemeId | null>(null);
+  const [deepFocusStatus, setDeepFocusStatus] = useState<DeepFocusStatus>(() =>
+    getUnsupportedDeepFocusStatus()
+  );
+  const [deepFocusPrefs, setDeepFocusPrefs] = useState<DeepFocusPreferences>(() =>
+    loadDeepFocusPreferences()
+  );
+
+  const deepFocusStatusRef = useRef<DeepFocusStatus>(deepFocusStatus);
+  deepFocusStatusRef.current = deepFocusStatus;
+  const deepFocusPrefsRef = useRef<DeepFocusPreferences>(deepFocusPrefs);
+  deepFocusPrefsRef.current = deepFocusPrefs;
+
+  const focusTimerRef = useRef<FocusTimerState>(focusTimer);
+  focusTimerRef.current = focusTimer;
+  const handledCompletionEndMsRef = useRef<number | null>(focusTimer.lastCompletedEndMs);
 
   // Initial IndexedDB load
   useEffect(() => {
@@ -210,18 +279,16 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     localStorage.setItem('nexus_active_section', activeSection);
   }, [activeSection]);
 
-  // Apply theme, accent, and font CSS tokens to <html>
+  // Apply centralized CSS design-token palette, theme mode, and font to <html>
   useEffect(() => {
-    const root = document.documentElement;
-    if (preferences.theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-    root.style.setProperty('--nexus-accent', preferences.accentColor);
-    root.style.setProperty('--nexus-accent-hover', ACCENT_HOVER_MAP[preferences.accentColor] || '#50182A');
-    root.style.setProperty('--nexus-font', `'${preferences.fontFamily}', 'DM Sans', sans-serif`);
-  }, [preferences.theme, preferences.accentColor, preferences.fontFamily]);
+    const activePaletteId = previewColorTheme ?? resolveColorThemeId(preferences.colorTheme);
+    applyNexusThemeToRoot(
+      document.documentElement,
+      activePaletteId,
+      preferences.theme,
+      preferences.fontFamily
+    );
+  }, [preferences.theme, preferences.colorTheme, previewColorTheme, preferences.fontFamily]);
 
   const toast = useCallback((text: string, tone: ToastMessage['tone'] = 'info') => {
     const id = createId('toast');
@@ -433,6 +500,151 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [updateDb]
   );
 
+  const refreshDeepFocusStatus = useCallback(async (): Promise<DeepFocusStatus> => {
+    const st = await getDeepFocusStatus();
+    deepFocusStatusRef.current = st;
+    setDeepFocusStatus(st);
+    return st;
+  }, []);
+
+  const updateDeepFocusPrefs = useCallback((patch: Partial<DeepFocusPreferences>) => {
+    setDeepFocusPrefs((prev) => {
+      const next = { ...prev, ...patch };
+      deepFocusPrefsRef.current = next;
+      saveDeepFocusPreferences(next);
+      return next;
+    });
+  }, []);
+
+  const openDeepFocusPolicySettings = useCallback(async (): Promise<boolean> => {
+    const opened = await openDeepFocusPolicyAccessSettings();
+    if (!opened) {
+      toast('Android Notification Policy Access settings are only available in the Android app.', 'info');
+    }
+    return opened;
+  }, [toast]);
+
+  const activateDeepFocus = useCallback(
+    async (opts?: { silentIfUnavailable?: boolean }): Promise<{ ok: boolean; needsPermission?: boolean }> => {
+      if (!isAndroidNativeDeepFocusAvailable()) {
+        if (!opts?.silentIfUnavailable) {
+          toast('Deep Focus Do Not Disturb requires the installed NEXUS Android app.', 'info');
+        }
+        return { ok: false, needsPermission: false };
+      }
+
+      try {
+        const res = await enableNativeDeepFocus();
+        const statusSnap: DeepFocusStatus = {
+          supported: res.supported,
+          platform: res.platform,
+          permissionGranted: res.permissionGranted,
+          currentFilter: res.currentFilter,
+          filterLabel: res.filterLabel,
+          systemDndActive: res.systemDndActive,
+          nexusDeepFocusActive: res.nexusDeepFocusActive,
+          preexistingDnd: res.preexistingDnd,
+        };
+        deepFocusStatusRef.current = statusSnap;
+        setDeepFocusStatus(statusSnap);
+
+        if (res.permissionRequired || !res.activated) {
+          if (!opts?.silentIfUnavailable) {
+            toast('Grant Notification Policy Access in Deep Focus controls to enable Do Not Disturb.', 'warning');
+          }
+          return { ok: false, needsPermission: true };
+        }
+
+        if (res.preservedPreexistingDnd) {
+          toast('Deep Focus active (existing Do Not Disturb state preserved).', 'info');
+        } else {
+          toast('Deep Focus enabled — Android Do Not Disturb is active.', 'success');
+        }
+        return { ok: true };
+      } catch {
+        toast('Could not activate Android Do Not Disturb.', 'warning');
+        return { ok: false };
+      }
+    },
+    [toast]
+  );
+
+  const deactivateDeepFocus = useCallback(
+    async (opts?: { reason?: 'manual' | 'timer_complete' | 'session_ended' | 'emergency_exit' }) => {
+      if (!isAndroidNativeDeepFocusAvailable()) {
+        await refreshDeepFocusStatus();
+        return;
+      }
+      try {
+        const res = await disableNativeDeepFocus();
+        const statusSnap: DeepFocusStatus = {
+          supported: res.supported,
+          platform: res.platform,
+          permissionGranted: res.permissionGranted,
+          currentFilter: res.currentFilter,
+          filterLabel: res.filterLabel,
+          systemDndActive: res.systemDndActive,
+          nexusDeepFocusActive: res.nexusDeepFocusActive,
+          preexistingDnd: res.preexistingDnd,
+        };
+        deepFocusStatusRef.current = statusSnap;
+        setDeepFocusStatus(statusSnap);
+
+        if (res.permissionRevoked) {
+          toast('Deep Focus cleared (Notification Policy Access was revoked in Android Settings).', 'info');
+        } else if (res.preservedPreexistingDnd) {
+          toast('Deep Focus ended — pre-existing Android Do Not Disturb remained on.', 'info');
+        } else if (res.restoredPreviousState) {
+          toast(
+            opts?.reason === 'emergency_exit'
+              ? 'Emergency exit complete — previous interruption state restored.'
+              : 'Deep Focus ended — previous interruption state restored.',
+            'success'
+          );
+        }
+      } catch {
+        toast('Unable to restore interruption state automatically.', 'warning');
+      }
+    },
+    [refreshDeepFocusStatus, toast]
+  );
+
+  const emergencyExitDeepFocus = useCallback(async () => {
+    await deactivateDeepFocus({ reason: 'emergency_exit' });
+  }, [deactivateDeepFocus]);
+
+  const dismissAlarm = useCallback(() => {
+    stopActiveAlarm();
+    setAlarmRinging({ active: false, mode: null, title: '', body: '' });
+  }, []);
+
+  const refreshNotificationPermissions = useCallback(async (): Promise<NotificationPermissionState> => {
+    const perm = await getFocusNotificationPermission();
+    setNotificationPermission(perm);
+    const exact = await getExactAlarmPermission();
+    setExactAlarmPermission(exact);
+    if (perm === 'granted') {
+      await ensureFocusNotificationChannel();
+    }
+    return perm;
+  }, []);
+
+  useEffect(() => {
+    void refreshNotificationPermissions();
+    void refreshDeepFocusStatus();
+    if (!Capacitor.isNativePlatform()) return;
+
+    const actionListener = LocalNotifications.addListener('localNotificationActionPerformed', (action) => {
+      if (action?.notification?.extra?.source === 'nexus_focus_timer') {
+        setActiveSectionState('focus');
+      }
+    });
+
+    return () => {
+      actionListener.then((h) => h.remove()).catch(() => {});
+    };
+  }, [refreshDeepFocusStatus, refreshNotificationPermissions]);
+
   // Sync focus timer state to localStorage
   useEffect(() => {
     try {
@@ -466,126 +678,454 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [updateDb]
   );
 
-  // Timestamp-accurate countdown tick (accurate even when browser tab was backgrounded)
-  useEffect(() => {
-    if (!focusTimer.isRunning || !focusTimer.targetEndMs) return;
+  const evaluateFocusTimerTick = useCallback(() => {
+    const current = focusTimerRef.current;
+    if (!current.isRunning || !current.targetEndMs) return;
 
-    const tick = () => {
-      const now = Date.now();
-      const remaining = Math.max(0, Math.ceil((focusTimer.targetEndMs! - now) / 1000));
+    const now = Date.now();
+    const remaining = computeRemainingSeconds(current.targetEndMs, current.remainingSeconds, now);
 
-      if (remaining <= 0) {
-        if (focusTimer.soundEnabled) playGentleChime();
-        if (
-          focusTimer.browserNotify &&
-          typeof Notification !== 'undefined' &&
-          Notification.permission === 'granted'
-        ) {
-          new Notification('NEXUS Focus Timer', {
-            body:
-              focusTimer.mode === 'focus'
-                ? 'Focus session complete. Time for a restorative break.'
-                : 'Break complete. Ready to resume focus.',
-          });
-        }
-
-        if (focusTimer.mode === 'focus') {
-          recordCompletedFocus(focusTimer, focusTimer.focusMinutes);
-          toast(`Focus session complete (${focusTimer.focusMinutes} min logged).`, 'success');
-          pushNotification({
-            title: 'Focus Session Complete',
-            message: `Logged ${focusTimer.focusMinutes} minutes of focused work.`,
-            category: 'system',
-            targetSection: 'focus',
-          });
-        } else {
-          toast('Break complete. Ready for your next focus block.', 'info');
-        }
-
-        const nextMode = focusTimer.mode === 'focus' ? 'break' : 'focus';
-        const nextSeconds =
-          (nextMode === 'break' ? focusTimer.breakMinutes : focusTimer.focusMinutes) * 60;
-
-        setFocusTimer((prev) => ({
-          ...prev,
-          mode: nextMode,
-          isRunning: prev.autoBreak && nextMode === 'break',
-          remainingSeconds: nextSeconds,
-          targetEndMs: prev.autoBreak && nextMode === 'break' ? Date.now() + nextSeconds * 1000 : null,
-        }));
-      } else {
+    if (remaining > 0) {
+      if (current.remainingSeconds !== remaining) {
         setFocusTimer((prev) =>
-          prev.remainingSeconds === remaining ? prev : { ...prev, remainingSeconds: remaining }
+          prev.isRunning && prev.targetEndMs === current.targetEndMs && prev.remainingSeconds !== remaining
+            ? { ...prev, remainingSeconds: remaining }
+            : prev
         );
       }
-    };
+      return;
+    }
 
-    tick();
-    const id = window.setInterval(tick, 500);
+    if (
+      handledCompletionEndMsRef.current === current.targetEndMs ||
+      current.lastCompletedEndMs === current.targetEndMs
+    ) {
+      return;
+    }
+
+    const transition = computePhaseCompletionTransition(current, now);
+    if (!transition) return;
+
+    // Lock out duplicate triggers synchronously across interval, visibilitychange, and appStateChange
+    handledCompletionEndMsRef.current = transition.completedEndMs;
+    focusTimerRef.current = transition.nextState;
+    setFocusTimer(transition.nextState);
+
+    const overdueMs = now - transition.completedEndMs;
+    const copy = getFocusCompletionCopy(transition.completedMode);
+
+    if (transition.completedMode === 'focus') {
+      recordCompletedFocus(current, current.focusMinutes);
+      toast(`Focus session complete (${current.focusMinutes} min logged).`, 'success');
+      pushNotification({
+        title: copy.title,
+        message: `Logged ${current.focusMinutes} minutes of focused work.`,
+        category: 'system',
+        targetSection: 'focus',
+      });
+
+      if (deepFocusPrefsRef.current.autoDeactivateOnTimerEnd && deepFocusStatusRef.current.nexusDeepFocusActive) {
+        void deactivateDeepFocus({ reason: 'timer_complete' });
+      }
+    } else {
+      toast('Break time is over. Ready for your next focus session.', 'info');
+      pushNotification({
+        title: copy.title,
+        message: copy.body,
+        category: 'system',
+        targetSection: 'focus',
+      });
+    }
+
+    if (current.soundEnabled) {
+      if (overdueMs <= 120_000) {
+        setAlarmRinging({
+          active: true,
+          mode: transition.completedMode,
+          title: copy.title,
+          body: copy.body,
+        });
+        startRepeatingAlarm(current.alarmSound, () => {
+          setAlarmRinging((prev) => ({ ...prev, active: false }));
+        });
+      } else {
+        playAlarmPattern(current.alarmSound);
+      }
+    }
+
+    if (current.browserNotify) {
+      if (!Capacitor.isNativePlatform()) {
+        showWebCompletionNotification(transition.completedMode);
+      }
+      if (transition.nextState.isRunning && transition.nextState.targetEndMs) {
+        void scheduleFocusCompletionNotification({
+          targetEndMs: transition.nextState.targetEndMs,
+          mode: transition.nextState.mode,
+        });
+      }
+    }
+  }, [deactivateDeepFocus, pushNotification, recordCompletedFocus, toast]);
+
+  // Timestamp-accurate timer loop + immediate foreground reconciliation (visibilitychange + Capacitor appStateChange)
+  useEffect(() => {
+    evaluateFocusTimerTick();
+
+    const intervalId = window.setInterval(evaluateFocusTimerTick, 500);
     const onVisibility = () => {
-      if (document.visibilityState === 'visible') tick();
+      if (document.visibilityState === 'visible') {
+        evaluateFocusTimerTick();
+        void refreshNotificationPermissions();
+        void refreshDeepFocusStatus();
+      }
     };
     document.addEventListener('visibilitychange', onVisibility);
+
+    let appStateHandle: { remove: () => Promise<void> } | null = null;
+    if (Capacitor.isNativePlatform()) {
+      void CapApp.addListener('appStateChange', ({ isActive }) => {
+        if (isActive) {
+          evaluateFocusTimerTick();
+          void refreshNotificationPermissions();
+          void refreshDeepFocusStatus();
+        }
+      }).then((handle) => {
+        appStateHandle = handle;
+      });
+    }
+
     return () => {
-      window.clearInterval(id);
+      window.clearInterval(intervalId);
       document.removeEventListener('visibilitychange', onVisibility);
+      if (appStateHandle) {
+        void appStateHandle.remove().catch(() => {});
+      }
     };
-  }, [focusTimer, pushNotification, recordCompletedFocus, toast]);
+  }, [evaluateFocusTimerTick, refreshDeepFocusStatus, refreshNotificationPermissions]);
+
+  // On initial mount, ensure any still-running timer has its native scheduled notification synced
+  useEffect(() => {
+    const current = focusTimerRef.current;
+    if (
+      current.isRunning &&
+      current.targetEndMs &&
+      current.targetEndMs > Date.now() &&
+      current.browserNotify
+    ) {
+      void scheduleFocusCompletionNotification({
+        targetEndMs: current.targetEndMs,
+        mode: current.mode,
+      });
+    }
+  }, []);
 
   const setFocusTimerConfig = useCallback((patch: Partial<FocusTimerState>) => {
-    setFocusTimer((prev) => ({ ...prev, ...patch }));
-  }, []);
-
-  const startFocusTimer = useCallback(() => {
     setFocusTimer((prev) => {
-      const secs = prev.remainingSeconds > 0 ? prev.remainingSeconds : prev.focusMinutes * 60;
-      return {
+      const nextShort =
+        patch.shortBreakMinutes !== undefined
+          ? patch.shortBreakMinutes
+          : patch.breakMinutes !== undefined
+            ? patch.breakMinutes
+            : prev.shortBreakMinutes;
+
+      const next: FocusTimerState = {
         ...prev,
-        isRunning: true,
-        remainingSeconds: secs,
-        targetEndMs: Date.now() + secs * 1000,
+        ...patch,
+        shortBreakMinutes: nextShort,
+        breakMinutes: nextShort,
       };
+      focusTimerRef.current = next;
+
+      if (!next.soundEnabled) {
+        stopActiveAlarm();
+        setAlarmRinging((a) => (a.active ? { ...a, active: false } : a));
+      }
+
+      if (!next.isRunning || !next.targetEndMs || !next.browserNotify) {
+        void cancelFocusCompletionNotification();
+      } else if (patch.browserNotify === true && next.isRunning && next.targetEndMs > Date.now()) {
+        void scheduleFocusCompletionNotification({
+          targetEndMs: next.targetEndMs,
+          mode: next.mode,
+        });
+      }
+
+      return next;
     });
   }, []);
+
+  const switchFocusMode = useCallback((mode: FocusTimerMode) => {
+    dismissAlarm();
+    void cancelFocusCompletionNotification();
+    setFocusTimer((prev) => {
+      if (prev.isRunning) return prev;
+      const secs =
+        getPhaseDurationMinutes({
+          mode,
+          focusMinutes: prev.focusMinutes,
+          shortBreakMinutes: prev.shortBreakMinutes,
+          longBreakMinutes: prev.longBreakMinutes,
+        }) * 60;
+      const nextState: FocusTimerState = {
+        ...prev,
+        mode,
+        isRunning: false,
+        remainingSeconds: secs,
+        targetEndMs: null,
+        lastCompletedEndMs: null,
+      };
+      handledCompletionEndMsRef.current = null;
+      focusTimerRef.current = nextState;
+      return nextState;
+    });
+  }, [dismissAlarm]);
+
+  const startFocusTimer = useCallback(
+    (overrides?: {
+      focusMinutes?: number;
+      shortBreakMinutes?: number;
+      longBreakMinutes?: number;
+      preset?: FocusTimerState['preset'];
+      mode?: FocusTimerMode;
+    }) => {
+      unlockAudioContext();
+      dismissAlarm();
+
+      const validOverrides =
+        overrides &&
+        typeof overrides === 'object' &&
+        !('nativeEvent' in overrides) &&
+        ('focusMinutes' in overrides ||
+          'shortBreakMinutes' in overrides ||
+          'longBreakMinutes' in overrides ||
+          'preset' in overrides ||
+          'mode' in overrides)
+          ? overrides
+          : undefined;
+
+      let startedFocusMode = false;
+
+      setFocusTimer((prev) => {
+        const nextMode = validOverrides?.mode ?? prev.mode;
+        const nextFocusMin = validOverrides?.focusMinutes ?? prev.focusMinutes;
+        const nextShortBreakMin = validOverrides?.shortBreakMinutes ?? prev.shortBreakMinutes;
+        const nextLongBreakMin = validOverrides?.longBreakMinutes ?? prev.longBreakMinutes;
+        const nextPreset = validOverrides?.preset ?? prev.preset;
+
+        const modeChanged = nextMode !== prev.mode;
+        const durationChanged =
+          (nextMode === 'focus' && nextFocusMin !== prev.focusMinutes) ||
+          (nextMode === 'short_break' && nextShortBreakMin !== prev.shortBreakMinutes) ||
+          (nextMode === 'long_break' && nextLongBreakMin !== prev.longBreakMinutes);
+
+        const phaseDurationSecs =
+          getPhaseDurationMinutes({
+            mode: nextMode,
+            focusMinutes: nextFocusMin,
+            shortBreakMinutes: nextShortBreakMin,
+            longBreakMinutes: nextLongBreakMin,
+          }) * 60;
+
+        const secs =
+          modeChanged || durationChanged || prev.remainingSeconds <= 0
+            ? phaseDurationSecs
+            : prev.remainingSeconds;
+
+        const targetEndMs = Date.now() + secs * 1000;
+        handledCompletionEndMsRef.current = null;
+        startedFocusMode = nextMode === 'focus';
+
+        const nextState: FocusTimerState = {
+          ...prev,
+          mode: nextMode,
+          preset: nextPreset,
+          focusMinutes: nextFocusMin,
+          shortBreakMinutes: nextShortBreakMin,
+          longBreakMinutes: nextLongBreakMin,
+          breakMinutes: nextShortBreakMin,
+          isRunning: true,
+          remainingSeconds: secs,
+          targetEndMs,
+          lastCompletedEndMs: null,
+        };
+        focusTimerRef.current = nextState;
+
+        if (nextState.browserNotify) {
+          void scheduleFocusCompletionNotification({
+            targetEndMs,
+            mode: nextState.mode,
+          });
+        }
+
+        return nextState;
+      });
+
+      if (startedFocusMode && deepFocusPrefsRef.current.autoActivateOnFocusStart) {
+        void activateDeepFocus({ silentIfUnavailable: true }).then((res) => {
+          if (res.needsPermission) {
+            toast('Grant Notification Policy Access to auto-enable Deep Focus Do Not Disturb.', 'warning');
+          }
+        });
+      }
+    },
+    [activateDeepFocus, dismissAlarm, toast]
+  );
 
   const pauseFocusTimer = useCallback(() => {
+    dismissAlarm();
+    void cancelFocusCompletionNotification();
     setFocusTimer((prev) => {
       const rem = prev.targetEndMs
-        ? Math.max(0, Math.ceil((prev.targetEndMs - Date.now()) / 1000))
+        ? computeRemainingSeconds(prev.targetEndMs, prev.remainingSeconds)
         : prev.remainingSeconds;
-      return { ...prev, isRunning: false, remainingSeconds: rem, targetEndMs: null };
+      const nextState: FocusTimerState = {
+        ...prev,
+        isRunning: false,
+        remainingSeconds: rem,
+        targetEndMs: null,
+      };
+      focusTimerRef.current = nextState;
+      return nextState;
     });
-  }, []);
+  }, [dismissAlarm]);
 
   const resetFocusTimer = useCallback(() => {
+    dismissAlarm();
+    void cancelFocusCompletionNotification();
+    if (deepFocusPrefsRef.current.autoDeactivateOnTimerEnd && deepFocusStatusRef.current.nexusDeepFocusActive) {
+      void deactivateDeepFocus({ reason: 'session_ended' });
+    }
     setFocusTimer((prev) => {
-      const secs = (prev.mode === 'focus' ? prev.focusMinutes : prev.breakMinutes) * 60;
-      return { ...prev, isRunning: false, remainingSeconds: secs, targetEndMs: null };
+      const secs = getPhaseDurationMinutes(prev) * 60;
+      const nextState: FocusTimerState = {
+        ...prev,
+        isRunning: false,
+        remainingSeconds: secs,
+        targetEndMs: null,
+        lastCompletedEndMs: null,
+      };
+      handledCompletionEndMsRef.current = null;
+      focusTimerRef.current = nextState;
+      return nextState;
     });
-  }, []);
+  }, [deactivateDeepFocus, dismissAlarm]);
 
   const skipFocusPhase = useCallback(() => {
+    dismissAlarm();
+    void cancelFocusCompletionNotification();
     setFocusTimer((prev) => {
-      const nextMode = prev.mode === 'focus' ? 'break' : 'focus';
-      const secs = (nextMode === 'focus' ? prev.focusMinutes : prev.breakMinutes) * 60;
-      return { ...prev, mode: nextMode, isRunning: false, remainingSeconds: secs, targetEndMs: null };
+      let nextMode: FocusTimerMode;
+      if (prev.mode === 'focus') {
+        nextMode = (prev.completedFocusCycles + 1) % 4 === 0 ? 'long_break' : 'short_break';
+      } else {
+        nextMode = 'focus';
+      }
+      const secs =
+        getPhaseDurationMinutes({
+          mode: nextMode,
+          focusMinutes: prev.focusMinutes,
+          shortBreakMinutes: prev.shortBreakMinutes,
+          longBreakMinutes: prev.longBreakMinutes,
+        }) * 60;
+      const nextState: FocusTimerState = {
+        ...prev,
+        mode: nextMode,
+        isRunning: false,
+        remainingSeconds: secs,
+        targetEndMs: null,
+        lastCompletedEndMs: null,
+      };
+      handledCompletionEndMsRef.current = null;
+      focusTimerRef.current = nextState;
+      return nextState;
     });
-  }, []);
+  }, [dismissAlarm]);
 
   const completeFocusSessionEarly = useCallback(() => {
+    dismissAlarm();
+    void cancelFocusCompletionNotification();
+    if (deepFocusPrefsRef.current.autoDeactivateOnTimerEnd && deepFocusStatusRef.current.nexusDeepFocusActive) {
+      void deactivateDeepFocus({ reason: 'session_ended' });
+    }
     setFocusTimer((prev) => {
       const totalSec = prev.focusMinutes * 60;
-      const elapsedSec = Math.max(60, totalSec - prev.remainingSeconds);
+      const currentRem = prev.targetEndMs
+        ? computeRemainingSeconds(prev.targetEndMs, prev.remainingSeconds)
+        : prev.remainingSeconds;
+      const elapsedSec = Math.max(60, totalSec - currentRem);
       const elapsedMin = Math.max(1, Math.round(elapsedSec / 60));
+      let nextCycles = prev.completedFocusCycles;
       if (prev.mode === 'focus') {
         recordCompletedFocus(prev, elapsedMin);
+        nextCycles += 1;
         toast(`Saved ${elapsedMin} minute focus session.`, 'success');
       }
-      const nextMode = 'break';
-      const secs = prev.breakMinutes * 60;
-      return { ...prev, mode: nextMode, isRunning: false, remainingSeconds: secs, targetEndMs: null };
+      const nextMode: FocusTimerMode = nextCycles % 4 === 0 ? 'long_break' : 'short_break';
+      const secs =
+        getPhaseDurationMinutes({
+          mode: nextMode,
+          focusMinutes: prev.focusMinutes,
+          shortBreakMinutes: prev.shortBreakMinutes,
+          longBreakMinutes: prev.longBreakMinutes,
+        }) * 60;
+      const nextState: FocusTimerState = {
+        ...prev,
+        mode: nextMode,
+        completedFocusCycles: nextCycles,
+        isRunning: false,
+        remainingSeconds: secs,
+        targetEndMs: null,
+        lastCompletedEndMs: null,
+      };
+      handledCompletionEndMsRef.current = null;
+      focusTimerRef.current = nextState;
+      return nextState;
     });
-  }, [recordCompletedFocus, toast]);
+  }, [deactivateDeepFocus, dismissAlarm, recordCompletedFocus, toast]);
+
+  const enableTimerNotifications = useCallback(async (): Promise<boolean> => {
+    const status = await requestFocusNotificationPermission();
+    setNotificationPermission(status);
+    const exact = await getExactAlarmPermission();
+    setExactAlarmPermission(exact);
+
+    if (status === 'unsupported') {
+      toast('Notifications are not supported in this browser.', 'warning');
+      return false;
+    }
+
+    if (status !== 'granted') {
+      toast(
+        'Notification permission was denied. Enable notifications in your device or browser settings to receive completion alerts.',
+        'warning'
+      );
+      return false;
+    }
+
+    setFocusTimerConfig({ browserNotify: true });
+    toast('Completion notifications enabled.', 'success');
+    return true;
+  }, [setFocusTimerConfig, toast]);
+
+  const disableTimerNotifications = useCallback(async () => {
+    setFocusTimerConfig({ browserNotify: false });
+    await cancelFocusCompletionNotification();
+    toast('Completion notifications disabled.', 'info');
+  }, [setFocusTimerConfig, toast]);
+
+  const sendTestNotificationAction = useCallback(async (): Promise<{ ok: boolean; message: string }> => {
+    const res = await sendTestFocusNotification();
+    setNotificationPermission(res.status);
+    if (res.ok && !focusTimerRef.current.browserNotify) {
+      setFocusTimerConfig({ browserNotify: true });
+    }
+    toast(res.message, res.ok ? 'success' : 'warning');
+    return { ok: res.ok, message: res.message };
+  }, [setFocusTimerConfig, toast]);
+
+  const openAndroidExactAlarmSettings = useCallback(async () => {
+    const res = await openExactAlarmSettings();
+    setExactAlarmPermission(res);
+  }, []);
 
   // In-app reminder scanner (once on load & every 5 minutes)
   const reminderScanDone = useRef(false);
@@ -800,6 +1340,21 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setQuickAddOpen,
     preferences,
     updatePreferences,
+    previewColorTheme,
+    setPreviewColorTheme,
+    restoreDefaultTheme: () => {
+      setPreviewColorTheme(null);
+      setPreferences((prev) => {
+        const next: UserPreferences = {
+          ...prev,
+          colorTheme: DEFAULT_COLOR_THEME_ID,
+          accentColor: '#641F35',
+        };
+        saveLocalPrefs(PrefKeys.USER, next);
+        return next;
+      });
+      toast('Default Burgundy & Ivory theme restored.', 'success');
+    },
     schedulerPrefs,
     updateSchedulerPrefs,
     reminderPrefs,
@@ -827,11 +1382,29 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     pushNotification,
     focusTimer,
     setFocusTimerConfig,
+    switchFocusMode,
     startFocusTimer,
     pauseFocusTimer,
     resetFocusTimer,
     skipFocusPhase,
     completeFocusSessionEarly,
+    alarmRinging,
+    dismissAlarm,
+    notificationPermission,
+    exactAlarmPermission,
+    refreshNotificationPermissions,
+    enableTimerNotifications,
+    disableTimerNotifications,
+    sendTestNotificationAction,
+    openAndroidExactAlarmSettings,
+    deepFocusStatus,
+    deepFocusPrefs,
+    updateDeepFocusPrefs,
+    refreshDeepFocusStatus,
+    openDeepFocusPolicySettings,
+    activateDeepFocus,
+    deactivateDeepFocus,
+    emergencyExitDeepFocus,
   };
 
   return <NexusContext.Provider value={value}>{children}</NexusContext.Provider>;

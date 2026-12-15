@@ -82,6 +82,7 @@ export const DEFAULT_DATABASE: NexusDatabase = {
 
 export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   theme: 'light',
+  colorTheme: 'burgundy_ivory',
   accentColor: '#641F35',
   fontFamily: 'Manrope',
   density: 'comfortable',
@@ -247,8 +248,13 @@ export function loadLocalPrefs<T>(key: string, defaults: T): T {
     const raw = localStorage.getItem(key);
     if (!raw) return defaults;
     const parsed = JSON.parse(raw) as Record<string, unknown>;
-    if (key === PREFS_KEY && parsed.userName === 'Scholar') {
-      parsed.userName = 'Yahia';
+    if (key === PREFS_KEY) {
+      if (parsed.userName === 'Scholar') {
+        parsed.userName = 'Yahia';
+      }
+      if (!parsed.colorTheme) {
+        parsed.colorTheme = 'burgundy_ivory';
+      }
     }
     return { ...defaults, ...parsed };
   } catch {

@@ -400,8 +400,16 @@ export interface ReminderPreferences {
   prayerReminderNote: string;
 }
 
+export type ColorThemeId =
+  | 'burgundy_ivory'
+  | 'monochrome'
+  | 'forest_sage'
+  | 'midnight_blue'
+  | 'mocha_sand';
+
 export interface UserPreferences {
   theme: 'light' | 'dark';
+  colorTheme?: ColorThemeId;
   accentColor: '#641F35' | '#7C2D12' | '#1E3A5F' | '#2D4F3E' | '#4A304D';
   fontFamily: 'Manrope' | 'DM Sans' | 'Plus Jakarta Sans';
   density: 'comfortable' | 'compact';

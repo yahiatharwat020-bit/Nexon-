@@ -33,20 +33,20 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ open, on
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#332823]/40 dark:bg-black/60"
+      className="fixed inset-0 z-50 flex justify-end bg-black/40 dark:bg-black/60"
       onClick={onClose}
     >
       <aside
-        className="w-full max-w-md h-full pt-[var(--nexus-safe-top)] pb-[var(--nexus-safe-bottom)] bg-[#FFFDF9] dark:bg-[#1F1816] border-l border-[#E9D9C7] dark:border-[#352925] flex flex-col shadow-2xl"
+        className="w-full max-w-md h-full pt-[var(--nexus-safe-top)] pb-[var(--nexus-safe-bottom)] bg-[var(--nexus-surface)] border-l border-[var(--nexus-border)] flex flex-col shadow-2xl"
         onClick={(e) => e.stopPropagation()}
         aria-label="Notifications"
       >
-        <div className="px-5 py-4 border-b border-[#E9D9C7] dark:border-[#352925] flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-[var(--nexus-border)] flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-[#332823] dark:text-[#F7F1E8]">
+            <h2 className="text-base font-semibold text-[var(--nexus-text)]">
               Reminders & Notifications
             </h2>
-            <p className="text-xs text-[#88776E] dark:text-[#B5A49B] mt-0.5">
+            <p className="text-xs text-[var(--nexus-muted)] mt-0.5">
               Active while NEXUS is open in your browser
             </p>
           </div>
@@ -55,7 +55,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ open, on
               <button
                 type="button"
                 onClick={markAllNotificationsRead}
-                className="px-2.5 py-1.5 text-xs font-medium rounded-lg text-[var(--nexus-accent)] dark:text-[#E9D9C7] hover:bg-[#F7F1E8] dark:hover:bg-[#2C221E]"
+                className="px-2.5 py-1.5 text-xs font-medium rounded-lg text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] hover:bg-[var(--nexus-surface-subtle)]"
               >
                 Mark all read
               </button>
@@ -63,7 +63,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ open, on
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-lg text-[#88776E] hover:bg-[#F7F1E8] dark:hover:bg-[#2C221E]"
+              className="p-2 rounded-lg text-[var(--nexus-muted)] hover:bg-[var(--nexus-surface-subtle)]"
               aria-label="Close notifications"
             >
               <X className="w-4 h-4" />
@@ -73,18 +73,18 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ open, on
 
         <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
           {!reminderPrefs.enabled && (
-            <div className="p-3 rounded-lg bg-[#F7F1E8] dark:bg-[#2C221E] text-xs text-[#88776E] dark:text-[#B5A49B]">
+            <div className="p-3 rounded-lg bg-[var(--nexus-surface-subtle)] text-xs text-[var(--nexus-muted)]">
               In-app reminders are currently paused in Settings.
             </div>
           )}
 
           {visible.length === 0 ? (
             <div className="py-16 text-center">
-              <Bell className="w-8 h-8 mx-auto text-[#88776E]/50 mb-3" />
-              <p className="text-sm font-medium text-[#332823] dark:text-[#F7F1E8]">
+              <Bell className="w-8 h-8 mx-auto text-[var(--nexus-muted)]/50 mb-3" />
+              <p className="text-sm font-medium text-[var(--nexus-text)]">
                 No active notifications
               </p>
-              <p className="text-xs text-[#88776E] dark:text-[#B5A49B] mt-1">
+              <p className="text-xs text-[var(--nexus-muted)] mt-1">
                 Task deadlines, exam reminders, and timer alerts appear here.
               </p>
             </div>
@@ -94,19 +94,19 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ open, on
                 key={item.id}
                 className={`p-3.5 rounded-xl border transition-colors ${
                   item.read
-                    ? 'border-[#E9D9C7]/70 dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816]'
-                    : 'border-[var(--nexus-accent)]/35 bg-[#F7F1E8]/60 dark:bg-[#2C221E]'
+                    ? 'border-[var(--nexus-border)]/70 bg-[var(--nexus-surface)]'
+                    : 'border-[var(--nexus-accent)]/35 bg-[var(--nexus-surface-subtle)]/60'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#332823] dark:text-[#F7F1E8]">
+                    <p className="text-sm font-medium text-[var(--nexus-text)]">
                       {item.title}
                     </p>
-                    <p className="text-xs text-[#88776E] dark:text-[#B5A49B] mt-1">
+                    <p className="text-xs text-[var(--nexus-muted)] mt-1">
                       {item.message}
                     </p>
-                    <div className="mt-2 flex items-center gap-3 text-[11px] text-[#88776E] dark:text-[#B5A49B]">
+                    <div className="mt-2 flex items-center gap-3 text-[11px] text-[var(--nexus-muted)]">
                       <span className="capitalize">{item.category}</span>
                       <span aria-hidden="true">·</span>
                       <span>
@@ -125,7 +125,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ open, on
                               markNotificationRead(item.id);
                               onClose();
                             }}
-                            className="font-medium text-[var(--nexus-accent)] dark:text-[#E9D9C7] hover:underline"
+                            className="font-medium text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] hover:underline"
                           >
                             Open {item.targetSection}
                           </button>
@@ -139,7 +139,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ open, on
                         type="button"
                         onClick={() => markNotificationRead(item.id)}
                         title="Mark as read"
-                        className="p-1.5 rounded-md text-[#88776E] hover:text-[#332823] dark:hover:text-[#F7F1E8]"
+                        className="p-1.5 rounded-md text-[var(--nexus-muted)] hover:text-[var(--nexus-text)]"
                       >
                         <Check className="w-3.5 h-3.5" />
                       </button>
@@ -148,7 +148,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ open, on
                       type="button"
                       onClick={() => dismissNotification(item.id)}
                       title="Dismiss"
-                      className="p-1.5 rounded-md text-[#88776E] hover:text-red-700"
+                      className="p-1.5 rounded-md text-[var(--nexus-muted)] hover:text-red-700"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

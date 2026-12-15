@@ -220,10 +220,10 @@ export const GoalsView: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-[#332823] dark:text-[#F7F1E8]">
+          <h1 className="text-xl font-semibold text-[var(--nexus-text)]">
             Goals & Milestones
           </h1>
-          <p className="text-xs text-[#88776E] dark:text-[#B5A49B] mt-0.5 tabular-nums">
+          <p className="text-xs text-[var(--nexus-muted)] mt-0.5 tabular-nums">
             {summary.activeCount} active · {summary.completedCount} completed · {summary.avgProgress}% average progress
           </p>
         </div>
@@ -231,7 +231,7 @@ export const GoalsView: React.FC = () => {
         <button
           type="button"
           onClick={openCreateModal}
-          className="px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9] hover:bg-[var(--nexus-accent-hover)] inline-flex items-center gap-1.5 self-start sm:self-auto"
+          className="px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] hover:bg-[var(--nexus-accent-hover)] inline-flex items-center gap-1.5 self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
           <span>New Goal</span>
@@ -239,7 +239,7 @@ export const GoalsView: React.FC = () => {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-3.5">
         <div className="flex flex-wrap items-center gap-1.5">
           {(['all', 'daily', 'weekly', 'monthly', 'semester', 'long_term'] as const).map((tf) => (
             <button
@@ -248,8 +248,8 @@ export const GoalsView: React.FC = () => {
               onClick={() => setFilterTimeframe(tf)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
                 filterTimeframe === tf
-                  ? 'bg-[var(--nexus-accent)] text-[#FFFDF9]'
-                  : 'text-[#88776E] dark:text-[#B5A49B] hover:bg-[#F7F1E8] dark:hover:bg-[#2C221E]'
+                  ? 'bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]'
+                  : 'text-[var(--nexus-muted)] hover:bg-[var(--nexus-surface-subtle)]'
               }`}
             >
               {tf === 'all' ? 'All Timeframes' : TIMEFRAME_LABELS[tf]}
@@ -261,7 +261,7 @@ export const GoalsView: React.FC = () => {
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value as 'all' | GoalCategory)}
-            className="px-2.5 py-1.5 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+            className="px-2.5 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
           >
             <option value="all">All Categories</option>
             {CATEGORIES.map((c) => (
@@ -274,7 +274,7 @@ export const GoalsView: React.FC = () => {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value as 'all' | 'active' | 'completed')}
-            className="px-2.5 py-1.5 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+            className="px-2.5 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
           >
             <option value="all">All Statuses</option>
             <option value="active">Active</option>
@@ -285,18 +285,18 @@ export const GoalsView: React.FC = () => {
 
       {/* Goals Grid */}
       {filteredGoals.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] py-14 text-center px-4">
-          <Target className="w-8 h-8 mx-auto text-[#88776E]/50 mb-2" />
-          <p className="text-sm font-medium text-[#332823] dark:text-[#F7F1E8]">
+        <div className="rounded-xl border border-dashed border-[var(--nexus-border)] bg-[var(--nexus-surface)] py-14 text-center px-4">
+          <Target className="w-8 h-8 mx-auto text-[var(--nexus-muted)]/50 mb-2" />
+          <p className="text-sm font-medium text-[var(--nexus-text)]">
             No goals match your active filter
           </p>
-          <p className="text-xs text-[#88776E] mt-1">
+          <p className="text-xs text-[var(--nexus-muted)] mt-1">
             Define daily, weekly, monthly, semester, or long-term goals and connect them to milestones, tasks, and habits.
           </p>
           <button
             type="button"
             onClick={openCreateModal}
-            className="mt-4 px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9]"
+            className="mt-4 px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
           >
             Create First Goal
           </button>
@@ -312,7 +312,7 @@ export const GoalsView: React.FC = () => {
             return (
               <div
                 key={goal.id}
-                className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-4"
+                className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-4"
               >
                 <div className="flex items-start justify-between gap-3">
                   <button
@@ -323,19 +323,19 @@ export const GoalsView: React.FC = () => {
                     {goal.completed ? (
                       <CheckCircle2 className="w-5 h-5 mt-0.5 text-[var(--nexus-accent)] shrink-0" />
                     ) : (
-                      <Circle className="w-5 h-5 mt-0.5 text-[#88776E] shrink-0" />
+                      <Circle className="w-5 h-5 mt-0.5 text-[var(--nexus-muted)] shrink-0" />
                     )}
                     <div className="min-w-0">
                       <h2
                         className={`text-base font-semibold ${
                           goal.completed
-                            ? 'line-through text-[#88776E]'
-                            : 'text-[#332823] dark:text-[#F7F1E8]'
+                            ? 'line-through text-[var(--nexus-muted)]'
+                            : 'text-[var(--nexus-text)]'
                         }`}
                       >
                         {goal.title}
                       </h2>
-                      <p className="text-xs text-[#88776E] dark:text-[#B5A49B] mt-0.5 tabular-nums">
+                      <p className="text-xs text-[var(--nexus-muted)] mt-0.5 tabular-nums">
                         {TIMEFRAME_LABELS[goal.timeframe]} · {goal.category} · Target{' '}
                         <span className={overdue ? 'text-red-700 dark:text-red-300 font-medium' : ''}>
                           {formatShortDate(goal.targetDate)}
@@ -348,7 +348,7 @@ export const GoalsView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openEditModal(goal)}
-                      className="p-1.5 rounded-lg text-[#88776E] hover:text-[#332823] dark:hover:text-[#F7F1E8]"
+                      className="p-1.5 rounded-lg text-[var(--nexus-muted)] hover:text-[var(--nexus-text)]"
                       aria-label="Edit goal"
                     >
                       <Edit3 className="w-4 h-4" />
@@ -356,7 +356,7 @@ export const GoalsView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => deleteGoal(goal)}
-                      className="p-1.5 rounded-lg text-[#88776E] hover:text-red-700"
+                      className="p-1.5 rounded-lg text-[var(--nexus-muted)] hover:text-red-700"
                       aria-label="Delete goal"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -365,7 +365,7 @@ export const GoalsView: React.FC = () => {
                 </div>
 
                 {goal.description && (
-                  <p className="text-xs text-[#88776E] dark:text-[#B5A49B] leading-relaxed">
+                  <p className="text-xs text-[var(--nexus-muted)] leading-relaxed">
                     {goal.description}
                   </p>
                 )}
@@ -373,12 +373,12 @@ export const GoalsView: React.FC = () => {
                 {/* Progress Bar */}
                 <div>
                   <div className="flex items-center justify-between text-xs mb-1.5 tabular-nums">
-                    <span className="text-[#88776E]">{prog.sourceSummary}</span>
-                    <span className="font-semibold text-[var(--nexus-accent)] dark:text-[#E9D9C7]">
+                    <span className="text-[var(--nexus-muted)]">{prog.sourceSummary}</span>
+                    <span className="font-semibold text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)]">
                       {prog.percentage}%
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-[#E9D9C7]/60 dark:bg-[#2C221E] overflow-hidden">
+                  <div className="h-2 rounded-full bg-[var(--nexus-surface-subtle)]/60 overflow-hidden">
                     <div
                       className="h-full rounded-full bg-[var(--nexus-accent)] transition-all duration-300"
                       style={{ width: `${prog.percentage}%` }}
@@ -388,8 +388,8 @@ export const GoalsView: React.FC = () => {
 
                 {/* Milestones */}
                 {goal.milestones.length > 0 && (
-                  <div className="pt-3 border-t border-[#E9D9C7]/70 dark:border-[#352925] space-y-1.5">
-                    <p className="text-[11px] font-medium text-[#88776E] tabular-nums">
+                  <div className="pt-3 border-t border-[var(--nexus-border)]/70 space-y-1.5">
+                    <p className="text-[11px] font-medium text-[var(--nexus-muted)] tabular-nums">
                       Milestones ({prog.milestonesDone}/{prog.milestonesTotal})
                     </p>
                     {goal.milestones.map((ms) => (
@@ -402,9 +402,9 @@ export const GoalsView: React.FC = () => {
                         {ms.completed ? (
                           <CheckCircle2 className="w-3.5 h-3.5 text-[var(--nexus-accent)] shrink-0" />
                         ) : (
-                          <Circle className="w-3.5 h-3.5 text-[#88776E] shrink-0" />
+                          <Circle className="w-3.5 h-3.5 text-[var(--nexus-muted)] shrink-0" />
                         )}
-                        <span className={ms.completed ? 'line-through text-[#88776E]' : ''}>
+                        <span className={ms.completed ? 'line-through text-[var(--nexus-muted)]' : ''}>
                           {ms.title}
                         </span>
                       </button>
@@ -414,7 +414,7 @@ export const GoalsView: React.FC = () => {
 
                 {/* Linked Tasks & Habits summary */}
                 {(linkedTasks.length > 0 || linkedHabits.length > 0) && (
-                  <div className="pt-2 border-t border-[#E9D9C7]/50 dark:border-[#352925] flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#88776E] tabular-nums">
+                  <div className="pt-2 border-t border-[var(--nexus-border)]/50 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[var(--nexus-muted)] tabular-nums">
                     {linkedTasks.length > 0 && (
                       <span>
                         Linked Tasks: {prog.tasksDone}/{prog.tasksTotal} done
@@ -449,7 +449,7 @@ export const GoalsView: React.FC = () => {
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               placeholder="e.g., Achieve 3.8+ GPA this semester"
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
             />
           </div>
 
@@ -459,7 +459,7 @@ export const GoalsView: React.FC = () => {
               rows={2}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
             />
           </div>
 
@@ -469,7 +469,7 @@ export const GoalsView: React.FC = () => {
               <select
                 value={form.timeframe}
                 onChange={(e) => setForm({ ...form, timeframe: e.target.value as GoalTimeframe })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               >
                 {Object.entries(TIMEFRAME_LABELS).map(([k, lbl]) => (
                   <option key={k} value={k}>
@@ -483,7 +483,7 @@ export const GoalsView: React.FC = () => {
               <select
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value as GoalCategory })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               >
                 {CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -498,7 +498,7 @@ export const GoalsView: React.FC = () => {
                 type="date"
                 value={form.startDate}
                 onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
             <div>
@@ -507,13 +507,13 @@ export const GoalsView: React.FC = () => {
                 type="date"
                 value={form.targetDate}
                 onChange={(e) => setForm({ ...form, targetDate: e.target.value })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
           </div>
 
           {/* Milestones Builder */}
-          <div className="border-t border-[#E9D9C7] dark:border-[#352925] pt-3 space-y-2">
+          <div className="border-t border-[var(--nexus-border)] pt-3 space-y-2">
             <label className="block text-xs font-medium">Milestones / Action Steps</label>
             <div className="flex gap-2">
               <input
@@ -527,12 +527,12 @@ export const GoalsView: React.FC = () => {
                   }
                 }}
                 placeholder="Add a milestone step..."
-                className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
               <button
                 type="button"
                 onClick={addMilestoneToForm}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#E9D9C7] dark:border-[#352925]"
+                className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--nexus-border)]"
               >
                 Add Step
               </button>
@@ -542,7 +542,7 @@ export const GoalsView: React.FC = () => {
                 {form.milestones.map((ms) => (
                   <div
                     key={ms.id}
-                    className="flex items-center justify-between px-2.5 py-1.5 rounded bg-[#F7F1E8]/60 dark:bg-[#2C221E] text-xs"
+                    className="flex items-center justify-between px-2.5 py-1.5 rounded bg-[var(--nexus-surface-subtle)]/60 text-xs"
                   >
                     <span>{ms.title}</span>
                     <button
@@ -564,12 +564,12 @@ export const GoalsView: React.FC = () => {
           </div>
 
           {/* Link Tasks & Habits */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-[#E9D9C7] dark:border-[#352925] pt-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-[var(--nexus-border)] pt-3">
             <div>
               <label className="block text-xs font-medium mb-1.5">Link Existing Tasks (auto-progress)</label>
               <div className="max-h-28 overflow-y-auto space-y-1 pr-1">
                 {db.tasks.length === 0 ? (
-                  <p className="text-[11px] text-[#88776E]">No tasks available to link.</p>
+                  <p className="text-[11px] text-[var(--nexus-muted)]">No tasks available to link.</p>
                 ) : (
                   db.tasks.slice(0, 25).map((t) => (
                     <label key={t.id} className="flex items-center gap-2 text-xs">
@@ -588,7 +588,7 @@ export const GoalsView: React.FC = () => {
               <label className="block text-xs font-medium mb-1.5">Link Habits (auto-progress)</label>
               <div className="max-h-28 overflow-y-auto space-y-1 pr-1">
                 {db.habits.length === 0 ? (
-                  <p className="text-[11px] text-[#88776E]">No habits available to link.</p>
+                  <p className="text-[11px] text-[var(--nexus-muted)]">No habits available to link.</p>
                 ) : (
                   db.habits.map((h) => (
                     <label key={h.id} className="flex items-center gap-2 text-xs">
@@ -623,17 +623,17 @@ export const GoalsView: React.FC = () => {
               </div>
             )}
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#E9D9C7] dark:border-[#352925]">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[var(--nexus-border)]">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925]"
+              className="px-4 py-2 text-xs rounded-lg border border-[var(--nexus-border)]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9]"
+              className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
             >
               {editingGoal ? 'Save Changes' : 'Create Goal'}
             </button>

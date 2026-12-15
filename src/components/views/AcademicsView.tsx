@@ -547,10 +547,10 @@ export const AcademicsView: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-[#332823] dark:text-[#F7F1E8]">
+          <h1 className="text-xl font-semibold text-[var(--nexus-text)]">
             Academic Management & Grade Engine
           </h1>
-          <p className="text-xs text-[#88776E] dark:text-[#B5A49B] mt-0.5 tabular-nums">
+          <p className="text-xs text-[var(--nexus-muted)] mt-0.5 tabular-nums">
             {currentSemester ? currentSemester.name : 'No active semester'} · Cumulative GPA:{' '}
             {cumulativeGpaResult.gpa !== null ? cumulativeGpaResult.gpa.toFixed(2) : '—'} /{' '}
             {db.gradingScale.maxGpa.toFixed(1)}
@@ -561,14 +561,14 @@ export const AcademicsView: React.FC = () => {
           <button
             type="button"
             onClick={() => setYearSemModal(true)}
-            className="px-3.5 py-2 text-xs font-medium rounded-lg border border-[#E9D9C7] dark:border-[#352925] hover:bg-[#F7F1E8] dark:hover:bg-[#2C221E]"
+            className="px-3.5 py-2 text-xs font-medium rounded-lg border border-[var(--nexus-border)] hover:bg-[var(--nexus-surface-subtle)]"
           >
             Years & Semesters
           </button>
           <button
             type="button"
             onClick={openNewCourse}
-            className="px-3.5 py-2 text-xs font-medium rounded-lg border border-[var(--nexus-accent)] text-[var(--nexus-accent)] dark:text-[#E9D9C7] inline-flex items-center gap-1.5"
+            className="px-3.5 py-2 text-xs font-medium rounded-lg border border-[var(--nexus-accent)] text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] inline-flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Course</span>
@@ -576,7 +576,7 @@ export const AcademicsView: React.FC = () => {
           <button
             type="button"
             onClick={() => openNewAssessment()}
-            className="px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9] inline-flex items-center gap-1.5"
+            className="px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] inline-flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Assessment</span>
@@ -585,7 +585,7 @@ export const AcademicsView: React.FC = () => {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-1 p-1 rounded-lg bg-[#E9D9C7]/55 dark:bg-[#2C221E] w-fit max-w-full overflow-x-auto">
+      <div className="flex items-center gap-1 p-1 rounded-lg bg-[var(--nexus-surface-subtle)]/55 w-fit max-w-full overflow-x-auto">
         {(
           [
             ['overview', 'Academic Dashboard'],
@@ -601,8 +601,8 @@ export const AcademicsView: React.FC = () => {
             onClick={() => setTab(k)}
             className={`px-3.5 py-1.5 text-xs font-medium rounded-md whitespace-nowrap transition-colors ${
               tab === k
-                ? 'bg-[#FFFDF9] dark:bg-[#1F1816] text-[#332823] dark:text-[#F7F1E8] shadow-sm'
-                : 'text-[#88776E] dark:text-[#B5A49B]'
+                ? 'bg-[var(--nexus-surface)] text-[var(--nexus-text)] shadow-sm'
+                : 'text-[var(--nexus-muted)]'
             }`}
           >
             {label}
@@ -614,49 +614,49 @@ export const AcademicsView: React.FC = () => {
       {tab === 'overview' && (
         <div className="space-y-5">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4">
-              <p className="text-xs text-[#88776E]">Cumulative GPA</p>
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4">
+              <p className="text-xs text-[var(--nexus-muted)]">Cumulative GPA</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums">
                 {cumulativeGpaResult.gpa !== null ? cumulativeGpaResult.gpa.toFixed(2) : '—'}
               </p>
-              <p className="text-[11px] text-[#88776E] mt-1 tabular-nums">
+              <p className="text-[11px] text-[var(--nexus-muted)] mt-1 tabular-nums">
                 Scale max {db.gradingScale.maxGpa.toFixed(2)}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4">
-              <p className="text-xs text-[#88776E]">Semester GPA</p>
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4">
+              <p className="text-xs text-[var(--nexus-muted)]">Semester GPA</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums">
                 {currentSemesterGpaResult?.gpa !== null && currentSemesterGpaResult
                   ? currentSemesterGpaResult.gpa.toFixed(2)
                   : '—'}
               </p>
-              <p className="text-[11px] text-[#88776E] mt-1 truncate">
+              <p className="text-[11px] text-[var(--nexus-muted)] mt-1 truncate">
                 {currentSemester?.name || 'No active semester'}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4">
-              <p className="text-xs text-[#88776E]">Registered Credits</p>
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4">
+              <p className="text-xs text-[var(--nexus-muted)]">Registered Credits</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums">
                 {cumulativeGpaResult.totalCredits}
               </p>
-              <p className="text-[11px] text-[#88776E] mt-1 tabular-nums">
+              <p className="text-[11px] text-[var(--nexus-muted)] mt-1 tabular-nums">
                 {remainingCreditsToDegree} remaining of {preferences.academicTargetCredits} target
               </p>
             </div>
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4">
-              <p className="text-xs text-[#88776E]">Active Courses</p>
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4">
+              <p className="text-xs text-[var(--nexus-muted)]">Active Courses</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums">{db.courses.length}</p>
-              <p className="text-[11px] text-[#88776E] mt-1 tabular-nums">
+              <p className="text-[11px] text-[var(--nexus-muted)] mt-1 tabular-nums">
                 {upcomingAssessments.length} upcoming deadlines
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5">
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5">
               <h2 className="text-base font-semibold mb-3">Course Standing</h2>
               {cumulativeGpaResult.courseSummaries.length === 0 ? (
-                <p className="text-xs text-[#88776E] py-8 text-center">
+                <p className="text-xs text-[var(--nexus-muted)] py-8 text-center">
                   Add courses and graded assessments to track weighted course progress.
                 </p>
               ) : (
@@ -664,19 +664,19 @@ export const AcademicsView: React.FC = () => {
                   {cumulativeGpaResult.courseSummaries.map((cs) => (
                     <div
                       key={cs.course.id}
-                      className="p-3 rounded-lg bg-[#F7F1E8]/55 dark:bg-[#2C221E] flex items-center justify-between gap-3"
+                      className="p-3 rounded-lg bg-[var(--nexus-surface-subtle)]/55 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
                         <p className="text-sm font-medium truncate">
                           {cs.course.code ? `${cs.course.code} — ` : ''}
                           {cs.course.name}
                         </p>
-                        <p className="text-xs text-[#88776E] tabular-nums">
+                        <p className="text-xs text-[var(--nexus-muted)] tabular-nums">
                           {cs.course.credits} credits · {cs.gradedWeight}% of grade weight recorded
                         </p>
                       </div>
                       <div className="text-right shrink-0">
-                        <p className="text-sm font-semibold tabular-nums text-[var(--nexus-accent)] dark:text-[#E9D9C7]">
+                        <p className="text-sm font-semibold tabular-nums text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)]">
                           {cs.weightedPercentage !== null
                             ? `${cs.weightedPercentage.toFixed(1)}% (${cs.letterGrade})`
                             : 'No grades'}
@@ -688,18 +688,18 @@ export const AcademicsView: React.FC = () => {
               )}
             </div>
 
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5">
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5">
               <div className="flex items-center justify-between mb-3">
                 <h2 className="text-base font-semibold flex items-center gap-2">
                   <Clock className="w-4 h-4 text-[var(--nexus-accent)]" />
                   <span>Exam & Deadline Countdown</span>
                 </h2>
-                <span className="text-xs text-[#88776E] tabular-nums">
+                <span className="text-xs text-[var(--nexus-muted)] tabular-nums">
                   {examCountdowns.length} upcoming
                 </span>
               </div>
               {examCountdowns.length === 0 ? (
-                <p className="text-xs text-[#88776E] py-8 text-center">
+                <p className="text-xs text-[var(--nexus-muted)] py-8 text-center">
                   No upcoming assignments or exams.
                 </p>
               ) : (
@@ -712,12 +712,12 @@ export const AcademicsView: React.FC = () => {
                         className={`p-3 rounded-lg border flex items-center justify-between gap-3 ${
                           urgent
                             ? 'border-red-300 dark:border-red-900 bg-red-50/55 dark:bg-red-950/25'
-                            : 'border-[#E9D9C7] dark:border-[#352925] bg-[#F7F1E8]/45 dark:bg-[#2C221E]'
+                            : 'border-[var(--nexus-border)] bg-[var(--nexus-surface-subtle)]/45'
                         }`}
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-medium truncate">{item.assessment.title}</p>
-                          <p className="text-xs text-[#88776E] capitalize truncate tabular-nums">
+                          <p className="text-xs text-[var(--nexus-muted)] capitalize truncate tabular-nums">
                             {item.course ? item.course.code || item.course.name : 'Course'} ·{' '}
                             {item.assessment.type} · Weight {item.assessment.weight}%
                             {item.totalTopics > 0 && ` · ${item.unfinishedPct}% syllabus remaining`}
@@ -728,7 +728,7 @@ export const AcademicsView: React.FC = () => {
                             className={`text-xs font-semibold tabular-nums ${
                               urgent
                                 ? 'text-red-700 dark:text-red-300'
-                                : 'text-[var(--nexus-accent)] dark:text-[#E9D9C7]'
+                                : 'text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)]'
                             }`}
                           >
                             {item.daysLeft === 0
@@ -737,7 +737,7 @@ export const AcademicsView: React.FC = () => {
                               ? '1 day left'
                               : `${item.daysLeft} days left`}
                           </p>
-                          <p className="text-[11px] text-[#88776E] tabular-nums">
+                          <p className="text-[11px] text-[var(--nexus-muted)] tabular-nums">
                             {formatShortDate(item.assessment.dueDate)}
                           </p>
                         </div>
@@ -756,11 +756,11 @@ export const AcademicsView: React.FC = () => {
         <div className="space-y-4">
           {db.semesters.length > 0 && (
             <div className="flex items-center gap-2">
-              <span className="text-xs text-[#88776E]">Filter Semester:</span>
+              <span className="text-xs text-[var(--nexus-muted)]">Filter Semester:</span>
               <select
                 value={selectedSemesterId}
                 onChange={(e) => setSelectedSemesterId(e.target.value)}
-                className="px-3 py-1.5 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816]"
+                className="px-3 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               >
                 <option value="all">All Semesters</option>
                 {db.semesters.map((s) => (
@@ -773,13 +773,13 @@ export const AcademicsView: React.FC = () => {
           )}
 
           {activeSemesterFilter.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] py-14 text-center">
-              <GraduationCap className="w-8 h-8 mx-auto text-[#88776E]/50 mb-2" />
+            <div className="rounded-xl border border-dashed border-[var(--nexus-border)] bg-[var(--nexus-surface)] py-14 text-center">
+              <GraduationCap className="w-8 h-8 mx-auto text-[var(--nexus-muted)]/50 mb-2" />
               <p className="text-sm font-medium">No courses registered yet</p>
               <button
                 type="button"
                 onClick={openNewCourse}
-                className="mt-3 px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9]"
+                className="mt-3 px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
               >
                 Add First Course
               </button>
@@ -791,7 +791,7 @@ export const AcademicsView: React.FC = () => {
                 return (
                   <div
                     key={course.id}
-                    className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-3"
+                    className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
@@ -802,7 +802,7 @@ export const AcademicsView: React.FC = () => {
                           />
                           <h3 className="text-base font-semibold truncate">{course.name}</h3>
                         </div>
-                        <p className="text-xs text-[#88776E] mt-1 tabular-nums">
+                        <p className="text-xs text-[var(--nexus-muted)] mt-1 tabular-nums">
                           {course.code || 'No Code'} · {course.credits} Credits ·{' '}
                           {course.instructor || 'Instructor TBD'}
                           {sem ? ` · ${sem.name}` : ''}
@@ -812,14 +812,14 @@ export const AcademicsView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openEditCourse(course)}
-                          className="p-1.5 rounded-lg text-[#88776E] hover:text-[#332823] dark:hover:text-[#F7F1E8]"
+                          className="p-1.5 rounded-lg text-[var(--nexus-muted)] hover:text-[var(--nexus-text)]"
                         >
                           <Edit3 className="w-4 h-4" />
                         </button>
                         <button
                           type="button"
                           onClick={() => deleteCourse(course)}
-                          className="p-1.5 rounded-lg text-[#88776E] hover:text-red-700"
+                          className="p-1.5 rounded-lg text-[var(--nexus-muted)] hover:text-red-700"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -827,12 +827,12 @@ export const AcademicsView: React.FC = () => {
                     </div>
 
                     {course.syllabusSummary && (
-                      <p className="text-xs text-[#88776E]">{course.syllabusSummary}</p>
+                      <p className="text-xs text-[var(--nexus-muted)]">{course.syllabusSummary}</p>
                     )}
 
                     {course.scheduleSlots.length > 0 && (
-                      <div className="pt-2 border-t border-[#E9D9C7] dark:border-[#352925] space-y-1">
-                        <p className="text-[11px] font-medium text-[#88776E]">Weekly Sessions</p>
+                      <div className="pt-2 border-t border-[var(--nexus-border)] space-y-1">
+                        <p className="text-[11px] font-medium text-[var(--nexus-muted)]">Weekly Sessions</p>
                         {course.scheduleSlots.map((slot) => (
                           <p key={slot.id} className="text-xs tabular-nums">
                             <span className="capitalize font-medium">{slot.kind}</span>:{' '}
@@ -855,14 +855,14 @@ export const AcademicsView: React.FC = () => {
         <div className="space-y-5">
           {/* Semester Syllabus Overview + Revision Alert */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2 rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-4">
+            <div className="lg:col-span-2 rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-semibold flex items-center gap-2">
                     <BookOpen className="w-4 h-4 text-[var(--nexus-accent)]" />
                     <span>Course & Semester Syllabus Progress</span>
                   </h2>
-                  <p className="text-xs text-[#88776E] tabular-nums mt-0.5">
+                  <p className="text-xs text-[var(--nexus-muted)] tabular-nums mt-0.5">
                     {syllabusStats.completed} of {syllabusStats.total} syllabus items completed (
                     {syllabusStats.semesterPct}%)
                   </p>
@@ -870,14 +870,14 @@ export const AcademicsView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setTopicModalOpen(true)}
-                  className="px-3.5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9] inline-flex items-center gap-1.5"
+                  className="px-3.5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] inline-flex items-center gap-1.5"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Syllabus Item</span>
                 </button>
               </div>
 
-              <div className="h-2 rounded-full bg-[#E9D9C7]/60 dark:bg-[#2C221E] overflow-hidden">
+              <div className="h-2 rounded-full bg-[var(--nexus-surface-subtle)]/60 overflow-hidden">
                 <div
                   className="h-full rounded-full bg-[var(--nexus-accent)]"
                   style={{ width: `${syllabusStats.semesterPct}%` }}
@@ -889,7 +889,7 @@ export const AcademicsView: React.FC = () => {
                   {syllabusStats.perCourse.map(({ course, total, done, pct }) => (
                     <div
                       key={course.id}
-                      className="p-3 rounded-lg bg-[#F7F1E8]/55 dark:bg-[#2C221E] space-y-1.5"
+                      className="p-3 rounded-lg bg-[var(--nexus-surface-subtle)]/55 space-y-1.5"
                     >
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-medium truncate">
@@ -900,10 +900,10 @@ export const AcademicsView: React.FC = () => {
                           {done}/{total} ({pct}%)
                         </span>
                       </div>
-                      <div className="h-1.5 rounded-full bg-[#E9D9C7] dark:bg-[#161110] overflow-hidden">
+                      <div className="h-1.5 rounded-full bg-[var(--nexus-border)] overflow-hidden">
                         <div
                           className="h-full rounded-full"
-                          style={{ width: `${pct}%`, backgroundColor: course.color || '#641F35' }}
+                          style={{ width: `${pct}%`, backgroundColor: course.color || 'var(--nexus-accent)' }}
                         />
                       </div>
                     </div>
@@ -912,13 +912,13 @@ export const AcademicsView: React.FC = () => {
               )}
             </div>
 
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-3">
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-3">
               <h2 className="text-sm font-semibold flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-amber-600" />
                 <span>Revision Queue ({syllabusStats.needsRevisionTopics.length})</span>
               </h2>
               {syllabusStats.needsRevisionTopics.length === 0 ? (
-                <p className="text-xs text-[#88776E] py-4">
+                <p className="text-xs text-[var(--nexus-muted)] py-4">
                   No topics flagged for revision or overdue (7+ days since last revision).
                 </p>
               ) : (
@@ -932,14 +932,14 @@ export const AcademicsView: React.FC = () => {
                       >
                         <div className="min-w-0">
                           <p className="text-xs font-medium truncate">{t.title}</p>
-                          <p className="text-[11px] text-[#88776E] truncate">
+                          <p className="text-[11px] text-[var(--nexus-muted)] truncate">
                             {crs ? crs.code || crs.name : 'General'} · {t.chapter}
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => openLogRevision(t)}
-                          className="px-2 py-1 text-[11px] font-medium rounded bg-[var(--nexus-accent)] text-[#FFFDF9] shrink-0"
+                          className="px-2 py-1 text-[11px] font-medium rounded bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] shrink-0"
                         >
                           Revise
                         </button>
@@ -952,13 +952,13 @@ export const AcademicsView: React.FC = () => {
           </div>
 
           {/* Filter & Detailed Syllabus + Revision List */}
-          <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4 space-y-4">
+          <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <select
                   value={syllabusCourseFilter}
                   onChange={(e) => setSyllabusCourseFilter(e.target.value)}
-                  className="px-3 py-1.5 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="px-3 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 >
                   <option value="all">All Courses</option>
                   {db.courses.map((c) => (
@@ -970,7 +970,7 @@ export const AcademicsView: React.FC = () => {
                 <select
                   value={syllabusKindFilter}
                   onChange={(e) => setSyllabusKindFilter(e.target.value as 'all' | SyllabusItemKind)}
-                  className="px-3 py-1.5 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="px-3 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 >
                   <option value="all">All Types</option>
                   <option value="lecture">Lectures</option>
@@ -980,7 +980,7 @@ export const AcademicsView: React.FC = () => {
                   <option value="practical">Practical Sessions</option>
                 </select>
               </div>
-              <span className="text-xs text-[#88776E] tabular-nums">
+              <span className="text-xs text-[var(--nexus-muted)] tabular-nums">
                 Total Revisions Logged: {db.revisions.length}
               </span>
             </div>
@@ -990,11 +990,11 @@ export const AcademicsView: React.FC = () => {
               if (syllabusKindFilter !== 'all' && (t.itemKind || 'topic') !== syllabusKindFilter) return false;
               return true;
             }).length === 0 ? (
-              <div className="py-10 text-center text-xs text-[#88776E]">
+              <div className="py-10 text-center text-xs text-[var(--nexus-muted)]">
                 No syllabus items match your filter. Add lectures, chapters, tutorials, or practical sessions to track progress and revisions.
               </div>
             ) : (
-              <div className="divide-y divide-[#E9D9C7]/70 dark:divide-[#352925]">
+              <div className="divide-y divide-[var(--nexus-border)]/70">
                 {db.syllabusTopics
                   .filter((t) => {
                     if (syllabusCourseFilter !== 'all' && t.courseId !== syllabusCourseFilter) return false;
@@ -1030,25 +1030,25 @@ export const AcademicsView: React.FC = () => {
                             {status === 'completed' ? (
                               <CheckCircle2 className="w-4 h-4 text-[var(--nexus-accent)]" />
                             ) : (
-                              <Circle className="w-4 h-4 text-[#88776E]" />
+                              <Circle className="w-4 h-4 text-[var(--nexus-muted)]" />
                             )}
                           </button>
                           <div className="min-w-0">
                             <p
                               className={`text-sm font-medium ${
-                                status === 'completed' ? 'line-through text-[#88776E]' : ''
+                                status === 'completed' ? 'line-through text-[var(--nexus-muted)]' : ''
                               }`}
                             >
                               {topic.title}
                             </p>
-                            <p className="text-xs text-[#88776E] tabular-nums mt-0.5">
+                            <p className="text-xs text-[var(--nexus-muted)] tabular-nums mt-0.5">
                               {crs ? crs.code || crs.name : 'General'} ·{' '}
                               <span className="capitalize">{topic.itemKind || 'topic'}</span> ·{' '}
                               {topic.chapter} · {topic.estimatedHours}h est. · Difficulty{' '}
                               {topic.difficulty}/5
                             </p>
                             {revs.length > 0 && (
-                              <p className="text-[11px] text-[#8B4052] dark:text-[#B77B80] mt-1 tabular-nums">
+                              <p className="text-[11px] text-[var(--nexus-accent-soft)] mt-1 tabular-nums">
                                 Revisions: {revs.length} logged (
                                 {revs
                                   .slice(0, 3)
@@ -1075,7 +1075,7 @@ export const AcademicsView: React.FC = () => {
                             onChange={(e) =>
                               updateSyllabusTopicStatus(topic.id, e.target.value as SyllabusStatus)
                             }
-                            className="px-2.5 py-1 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                            className="px-2.5 py-1 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                           >
                             <option value="not_started">Not Started</option>
                             <option value="in_progress">In Progress</option>
@@ -1085,7 +1085,7 @@ export const AcademicsView: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openLogRevision(topic)}
-                            className="px-2.5 py-1 text-xs font-medium rounded border border-[var(--nexus-accent)]/40 text-[var(--nexus-accent)] dark:text-[#E9D9C7] hover:bg-[#F7F1E8] dark:hover:bg-[#2C221E] whitespace-nowrap"
+                            className="px-2.5 py-1 text-xs font-medium rounded border border-[var(--nexus-accent)]/40 text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] hover:bg-[var(--nexus-surface-subtle)] whitespace-nowrap"
                           >
                             Log Rev #{revs.length + 1}
                           </button>
@@ -1098,7 +1098,7 @@ export const AcademicsView: React.FC = () => {
                                 revisions: prev.revisions.filter((r) => r.topicId !== topic.id),
                               }))
                             }
-                            className="p-1.5 text-[#88776E] hover:text-red-700"
+                            className="p-1.5 text-[var(--nexus-muted)] hover:text-red-700"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -1114,15 +1114,15 @@ export const AcademicsView: React.FC = () => {
 
       {/* Tab 3: Assessments */}
       {tab === 'assessments' && (
-        <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] overflow-x-auto">
+        <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] overflow-x-auto">
           {db.assessments.length === 0 ? (
-            <div className="py-12 text-center text-sm text-[#88776E]">
+            <div className="py-12 text-center text-sm text-[var(--nexus-muted)]">
               No assessments added yet. Add assignments, quizzes, midterms, finals, or projects.
             </div>
           ) : (
             <table className="w-full text-left border-collapse min-w-[680px]">
               <thead>
-                <tr className="border-b border-[#E9D9C7] dark:border-[#352925] text-xs text-[#88776E]">
+                <tr className="border-b border-[var(--nexus-border)] text-xs text-[var(--nexus-muted)]">
                   <th className="py-3 px-4 font-medium">Assessment</th>
                   <th className="py-3 px-4 font-medium">Course</th>
                   <th className="py-3 px-4 font-medium">Type</th>
@@ -1133,13 +1133,13 @@ export const AcademicsView: React.FC = () => {
                   <th className="py-3 px-4 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E9D9C7]/60 dark:divide-[#352925] text-xs">
+              <tbody className="divide-y divide-[var(--nexus-border)]/60 text-xs">
                 {db.assessments.map((a) => {
                   const crs = db.courses.find((c) => c.id === a.courseId);
                   return (
-                    <tr key={a.id} className="hover:bg-[#F7F1E8]/35 dark:hover:bg-[#2C221E]/40">
+                    <tr key={a.id} className="hover:bg-[var(--nexus-surface-subtle)]/35/40">
                       <td className="py-3 px-4 font-medium">{a.title}</td>
-                      <td className="py-3 px-4 text-[#88776E]">
+                      <td className="py-3 px-4 text-[var(--nexus-muted)]">
                         {crs ? crs.code || crs.name : '—'}
                       </td>
                       <td className="py-3 px-4 capitalize">{a.type}</td>
@@ -1153,14 +1153,14 @@ export const AcademicsView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openEditAssessment(a)}
-                          className="p-1 text-[#88776E] hover:text-[#332823] dark:hover:text-[#F7F1E8] mr-1"
+                          className="p-1 text-[var(--nexus-muted)] hover:text-[var(--nexus-text)] mr-1"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
                         <button
                           type="button"
                           onClick={() => deleteAssessment(a)}
-                          className="p-1 text-[#88776E] hover:text-red-700"
+                          className="p-1 text-[var(--nexus-muted)] hover:text-red-700"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1177,13 +1177,13 @@ export const AcademicsView: React.FC = () => {
       {/* Tab 4: Configurable Grade Calculator & GPA Engine */}
       {tab === 'calculator' && (
         <div className="space-y-5">
-          <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-base font-semibold flex items-center gap-2">
                 <Calculator className="w-4 h-4 text-[var(--nexus-accent)]" />
                 <span>Grading Scale: {db.gradingScale.name}</span>
               </h2>
-              <p className="text-xs text-[#88776E] mt-0.5 tabular-nums">
+              <p className="text-xs text-[var(--nexus-muted)] mt-0.5 tabular-nums">
                 Max GPA: {db.gradingScale.maxGpa.toFixed(2)} ·{' '}
                 {db.gradingScale.bands
                   .slice(0, 5)
@@ -1199,7 +1199,7 @@ export const AcademicsView: React.FC = () => {
                 setBandsDraft(db.gradingScale.bands);
                 setScaleModalOpen(true);
               }}
-              className="px-3.5 py-2 text-xs font-medium rounded-lg border border-[var(--nexus-accent)] text-[var(--nexus-accent)] dark:text-[#E9D9C7] inline-flex items-center gap-1.5 shrink-0"
+              className="px-3.5 py-2 text-xs font-medium rounded-lg border border-[var(--nexus-accent)] text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] inline-flex items-center gap-1.5 shrink-0"
             >
               <Sliders className="w-3.5 h-3.5" />
               <span>Edit Grading Scale</span>
@@ -1208,11 +1208,11 @@ export const AcademicsView: React.FC = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Step-by-step Credit-Weighted Calculation Explanation */}
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-3">
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-3">
               <h3 className="text-sm font-semibold">Credit-Hour Weighted GPA Breakdown</h3>
-              <div className="space-y-2 text-xs text-[#88776E] dark:text-[#B5A49B] tabular-nums">
+              <div className="space-y-2 text-xs text-[var(--nexus-muted)] tabular-nums">
                 {cumulativeGpaResult.explanation.map((line, i) => (
-                  <p key={i} className={i === cumulativeGpaResult.explanation.length - 1 ? 'font-semibold text-[#332823] dark:text-[#F7F1E8] pt-2 border-t border-[#E9D9C7] dark:border-[#352925]' : ''}>
+                  <p key={i} className={i === cumulativeGpaResult.explanation.length - 1 ? 'font-semibold text-[var(--nexus-text)] pt-2 border-t border-[var(--nexus-border)]' : ''}>
                     {line}
                   </p>
                 ))}
@@ -1220,11 +1220,11 @@ export const AcademicsView: React.FC = () => {
             </div>
 
             {/* Target GPA Scenario Simulator */}
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-4">
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-4">
               <h3 className="text-sm font-semibold">Target GPA Scenario Calculator</h3>
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">Target Cum. GPA</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Target Cum. GPA</label>
                   <input
                     type="number"
                     step={0.05}
@@ -1232,22 +1232,22 @@ export const AcademicsView: React.FC = () => {
                     max={db.gradingScale.maxGpa}
                     value={desiredCumGpa}
                     onChange={(e) => setDesiredCumGpa(Number(e.target.value) || 0)}
-                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110] tabular-nums"
+                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">Upcoming Credits</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Upcoming Credits</label>
                   <input
                     type="number"
                     min={1}
                     max={120}
                     value={upcomingCredits}
                     onChange={(e) => setUpcomingCredits(Number(e.target.value) || 1)}
-                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110] tabular-nums"
+                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">Degree Target Cr.</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Degree Target Cr.</label>
                   <input
                     type="number"
                     min={1}
@@ -1256,7 +1256,7 @@ export const AcademicsView: React.FC = () => {
                     onChange={(e) =>
                       updatePreferences({ academicTargetCredits: Number(e.target.value) || 120 })
                     }
-                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110] tabular-nums"
+                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] tabular-nums"
                   />
                 </div>
               </div>
@@ -1264,7 +1264,7 @@ export const AcademicsView: React.FC = () => {
               <div
                 className={`p-3.5 rounded-lg border text-xs ${
                   targetScenario.feasible
-                    ? 'bg-[#F7F1E8]/70 dark:bg-[#2C221E] border-[#E9D9C7] dark:border-[#352925]'
+                    ? 'bg-[var(--nexus-surface-subtle)]/70 border-[var(--nexus-border)]'
                     : 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800'
                 }`}
               >
@@ -1272,17 +1272,17 @@ export const AcademicsView: React.FC = () => {
                   Required Upcoming GPA:{' '}
                   {targetScenario.requiredGpa !== null ? targetScenario.requiredGpa.toFixed(2) : '—'}
                 </p>
-                <p className="mt-1 text-[#88776E] dark:text-[#B5A49B]">{targetScenario.message}</p>
+                <p className="mt-1 text-[var(--nexus-muted)]">{targetScenario.message}</p>
               </div>
             </div>
           </div>
 
           {/* Non-Destructive GPA Simulator & Scenario Comparison */}
-          <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E9D9C7] dark:border-[#352925]">
+          <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--nexus-border)]">
               <div>
                 <h3 className="text-base font-semibold">What-If GPA Simulator (Non-Destructive)</h3>
-                <p className="text-xs text-[#88776E] mt-0.5">
+                <p className="text-xs text-[var(--nexus-muted)] mt-0.5">
                   Adjust expected course grades to project semester and cumulative GPA without changing saved grades.
                 </p>
               </div>
@@ -1290,7 +1290,7 @@ export const AcademicsView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSimPercentages({})}
-                  className="px-3 py-1.5 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] inline-flex items-center gap-1"
+                  className="px-3 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)] inline-flex items-center gap-1"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset</span>
@@ -1299,31 +1299,31 @@ export const AcademicsView: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="p-3 rounded-lg bg-[#F7F1E8]/60 dark:bg-[#2C221E]">
-                <p className="text-[11px] text-[#88776E]">Actual Semester GPA</p>
+              <div className="p-3 rounded-lg bg-[var(--nexus-surface-subtle)]/60">
+                <p className="text-[11px] text-[var(--nexus-muted)]">Actual Semester GPA</p>
                 <p className="text-lg font-semibold tabular-nums">
                   {currentSemesterGpaResult?.gpa !== null && currentSemesterGpaResult
                     ? currentSemesterGpaResult.gpa.toFixed(2)
                     : '—'}
                 </p>
               </div>
-              <div className="p-3 rounded-lg bg-[#F7F1E8]/60 dark:bg-[#2C221E] border border-[var(--nexus-accent)]/30">
-                <p className="text-[11px] text-[#88776E]">Projected Semester GPA</p>
-                <p className="text-lg font-semibold tabular-nums text-[var(--nexus-accent)] dark:text-[#E9D9C7]">
+              <div className="p-3 rounded-lg bg-[var(--nexus-surface-subtle)]/60 border border-[var(--nexus-accent)]/30">
+                <p className="text-[11px] text-[var(--nexus-muted)]">Projected Semester GPA</p>
+                <p className="text-lg font-semibold tabular-nums text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)]">
                   {simulatedGpaResult.projectedSemesterGpa !== null
                     ? simulatedGpaResult.projectedSemesterGpa.toFixed(2)
                     : '—'}
                 </p>
               </div>
-              <div className="p-3 rounded-lg bg-[#F7F1E8]/60 dark:bg-[#2C221E]">
-                <p className="text-[11px] text-[#88776E]">Actual Cumulative GPA</p>
+              <div className="p-3 rounded-lg bg-[var(--nexus-surface-subtle)]/60">
+                <p className="text-[11px] text-[var(--nexus-muted)]">Actual Cumulative GPA</p>
                 <p className="text-lg font-semibold tabular-nums">
                   {cumulativeGpaResult.gpa !== null ? cumulativeGpaResult.gpa.toFixed(2) : '—'}
                 </p>
               </div>
-              <div className="p-3 rounded-lg bg-[#F7F1E8]/60 dark:bg-[#2C221E] border border-[var(--nexus-accent)]/30">
-                <p className="text-[11px] text-[#88776E]">Projected Cumulative GPA</p>
-                <p className="text-lg font-semibold tabular-nums text-[var(--nexus-accent)] dark:text-[#E9D9C7]">
+              <div className="p-3 rounded-lg bg-[var(--nexus-surface-subtle)]/60 border border-[var(--nexus-accent)]/30">
+                <p className="text-[11px] text-[var(--nexus-muted)]">Projected Cumulative GPA</p>
+                <p className="text-lg font-semibold tabular-nums text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)]">
                   {simulatedGpaResult.projectedCumulativeGpa !== null
                     ? simulatedGpaResult.projectedCumulativeGpa.toFixed(2)
                     : '—'}
@@ -1332,7 +1332,7 @@ export const AcademicsView: React.FC = () => {
             </div>
 
             {db.courses.length === 0 ? (
-              <p className="text-xs text-[#88776E] py-4 text-center">
+              <p className="text-xs text-[var(--nexus-muted)] py-4 text-center">
                 Add courses first to simulate expected grades.
               </p>
             ) : (
@@ -1352,14 +1352,14 @@ export const AcademicsView: React.FC = () => {
                   return (
                     <div
                       key={course.id}
-                      className="p-3 rounded-lg border border-[#E9D9C7] dark:border-[#352925] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="p-3 rounded-lg border border-[var(--nexus-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
                         <p className="text-xs font-medium truncate">
                           {course.code ? `${course.code} — ` : ''}
                           {course.name}
                         </p>
-                        <p className="text-[11px] text-[#88776E] tabular-nums">
+                        <p className="text-[11px] text-[var(--nexus-muted)] tabular-nums">
                           {course.credits} credits · Actual:{' '}
                           {actual?.weightedPercentage !== null && actual?.weightedPercentage !== undefined
                             ? `${actual.weightedPercentage.toFixed(1)}% (${actual.letterGrade})`
@@ -1392,7 +1392,7 @@ export const AcademicsView: React.FC = () => {
                               [course.id]: Math.max(0, Math.min(100, Number(e.target.value) || 0)),
                             }))
                           }
-                          className="w-16 px-2 py-1 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110] tabular-nums text-right"
+                          className="w-16 px-2 py-1 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)] tabular-nums text-right"
                         />
                         <span className="w-16 text-xs font-semibold text-right tabular-nums">
                           {simEntry ? `${simEntry.letter} (${simEntry.gradePoints.toFixed(1)})` : '—'}
@@ -1405,19 +1405,19 @@ export const AcademicsView: React.FC = () => {
             )}
 
             {/* Save & Compare Scenarios */}
-            <div className="pt-3 border-t border-[#E9D9C7] dark:border-[#352925] space-y-3">
+            <div className="pt-3 border-t border-[var(--nexus-border)] space-y-3">
               <div className="flex flex-wrap items-center gap-2">
                 <input
                   type="text"
                   value={scenarioName}
                   onChange={(e) => setScenarioName(e.target.value)}
                   placeholder="Scenario name (e.g., Target Finals, Conservative)"
-                  className="flex-1 min-w-[200px] px-3 py-1.5 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="flex-1 min-w-[200px] px-3 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 />
                 <button
                   type="button"
                   onClick={saveGpaScenario}
-                  className="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9]"
+                  className="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
                 >
                   Save Scenario for Comparison
                 </button>
@@ -1428,11 +1428,11 @@ export const AcademicsView: React.FC = () => {
                   {savedScenarios.map((sc) => (
                     <div
                       key={sc.id}
-                      className="p-3 rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#F7F1E8]/50 dark:bg-[#2C221E] flex items-center justify-between gap-2 text-xs"
+                      className="p-3 rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface-subtle)]/50 flex items-center justify-between gap-2 text-xs"
                     >
                       <div>
                         <p className="font-semibold">{sc.name}</p>
-                        <p className="text-[11px] text-[#88776E] tabular-nums">
+                        <p className="text-[11px] text-[var(--nexus-muted)] tabular-nums">
                           Sem: {sc.semGpa !== null ? sc.semGpa.toFixed(2) : '—'} · Cum:{' '}
                           {sc.cumGpa !== null ? sc.cumGpa.toFixed(2) : '—'}
                         </p>
@@ -1441,7 +1441,7 @@ export const AcademicsView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setSimPercentages(sc.percentages)}
-                          className="text-[11px] text-[var(--nexus-accent)] dark:text-[#E9D9C7] hover:underline"
+                          className="text-[11px] text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] hover:underline"
                         >
                           Load
                         </button>
@@ -1450,7 +1450,7 @@ export const AcademicsView: React.FC = () => {
                           onClick={() =>
                             setSavedScenarios((prev) => prev.filter((x) => x.id !== sc.id))
                           }
-                          className="text-[11px] text-[#88776E] hover:text-red-700"
+                          className="text-[11px] text-[var(--nexus-muted)] hover:text-red-700"
                         >
                           Remove
                         </button>
@@ -1477,11 +1477,11 @@ export const AcademicsView: React.FC = () => {
               value={newYearName}
               onChange={(e) => setNewYearName(e.target.value)}
               placeholder="Academic Year (e.g., 2026–2027)"
-              className="flex-1 px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+              className="flex-1 px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
             />
             <button
               type="submit"
-              className="px-3.5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9]"
+              className="px-3.5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
             >
               Add Year
             </button>
@@ -1489,7 +1489,7 @@ export const AcademicsView: React.FC = () => {
 
           <form
             onSubmit={handleAddSemester}
-            className="p-3.5 rounded-lg bg-[#F7F1E8]/60 dark:bg-[#2C221E] space-y-3"
+            className="p-3.5 rounded-lg bg-[var(--nexus-surface-subtle)]/60 space-y-3"
           >
             <p className="text-xs font-semibold">Add Semester</p>
             <div className="grid grid-cols-2 gap-2">
@@ -1498,12 +1498,12 @@ export const AcademicsView: React.FC = () => {
                 value={newSemName}
                 onChange={(e) => setNewSemName(e.target.value)}
                 placeholder="e.g., Spring 2027"
-                className="px-2.5 py-2 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="px-2.5 py-2 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
               <select
                 value={newSemYearId}
                 onChange={(e) => setNewSemYearId(e.target.value)}
-                className="px-2.5 py-2 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="px-2.5 py-2 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               >
                 <option value="">Select Year</option>
                 {db.academicYears.map((y) => (
@@ -1516,18 +1516,18 @@ export const AcademicsView: React.FC = () => {
                 type="date"
                 value={newSemStart}
                 onChange={(e) => setNewSemStart(e.target.value)}
-                className="px-2.5 py-2 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="px-2.5 py-2 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
               <input
                 type="date"
                 value={newSemEnd}
                 onChange={(e) => setNewSemEnd(e.target.value)}
-                className="px-2.5 py-2 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="px-2.5 py-2 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
             <button
               type="submit"
-              className="px-3.5 py-1.5 text-xs font-medium rounded bg-[var(--nexus-accent)] text-[#FFFDF9]"
+              className="px-3.5 py-1.5 text-xs font-medium rounded bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
             >
               Add Semester
             </button>
@@ -1537,11 +1537,11 @@ export const AcademicsView: React.FC = () => {
             {db.semesters.map((s) => (
               <div
                 key={s.id}
-                className="p-3 rounded-lg border border-[#E9D9C7] dark:border-[#352925] flex items-center justify-between text-xs"
+                className="p-3 rounded-lg border border-[var(--nexus-border)] flex items-center justify-between text-xs"
               >
                 <div>
                   <p className="font-medium">{s.name}</p>
-                  <p className="text-[#88776E] tabular-nums">
+                  <p className="text-[var(--nexus-muted)] tabular-nums">
                     {s.startDate} to {s.endDate}
                   </p>
                 </div>
@@ -1550,8 +1550,8 @@ export const AcademicsView: React.FC = () => {
                   onClick={() => setAsCurrentSemester(s.id)}
                   className={`px-2.5 py-1 rounded ${
                     s.isCurrent
-                      ? 'bg-[var(--nexus-accent)] text-[#FFFDF9]'
-                      : 'border border-[#E9D9C7] dark:border-[#352925]'
+                      ? 'bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]'
+                      : 'border border-[var(--nexus-border)]'
                   }`}
                 >
                   {s.isCurrent ? 'Active' : 'Set Active'}
@@ -1578,7 +1578,7 @@ export const AcademicsView: React.FC = () => {
                 required
                 value={courseForm.name}
                 onChange={(e) => setCourseForm({ ...courseForm, name: e.target.value })}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
             <div>
@@ -1588,7 +1588,7 @@ export const AcademicsView: React.FC = () => {
                 value={courseForm.code}
                 onChange={(e) => setCourseForm({ ...courseForm, code: e.target.value })}
                 placeholder="CS 204"
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
           </div>
@@ -1603,7 +1603,7 @@ export const AcademicsView: React.FC = () => {
                 max={12}
                 value={courseForm.credits}
                 onChange={(e) => setCourseForm({ ...courseForm, credits: Number(e.target.value) || 3 })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
             <div>
@@ -1611,7 +1611,7 @@ export const AcademicsView: React.FC = () => {
               <select
                 value={courseForm.semesterId}
                 onChange={(e) => setCourseForm({ ...courseForm, semesterId: e.target.value })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               >
                 <option value="">Unassigned</option>
                 {db.semesters.map((s) => (
@@ -1627,7 +1627,7 @@ export const AcademicsView: React.FC = () => {
                 type="text"
                 value={courseForm.instructor}
                 onChange={(e) => setCourseForm({ ...courseForm, instructor: e.target.value })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
             <div>
@@ -1636,7 +1636,7 @@ export const AcademicsView: React.FC = () => {
                 type="color"
                 value={courseForm.color}
                 onChange={(e) => setCourseForm({ ...courseForm, color: e.target.value })}
-                className="w-full h-9 p-1 rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full h-9 p-1 rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
           </div>
@@ -1647,12 +1647,12 @@ export const AcademicsView: React.FC = () => {
               type="text"
               value={courseForm.syllabusSummary}
               onChange={(e) => setCourseForm({ ...courseForm, syllabusSummary: e.target.value })}
-              className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
             />
           </div>
 
           {/* Weekly Lecture / Tutorial / Practical Slots */}
-          <div className="p-3 rounded-lg bg-[#F7F1E8]/60 dark:bg-[#2C221E] space-y-2">
+          <div className="p-3 rounded-lg bg-[var(--nexus-surface-subtle)]/60 space-y-2">
             <p className="text-xs font-semibold flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5" />
               Weekly Lectures, Tutorials & Practicals
@@ -1661,7 +1661,7 @@ export const AcademicsView: React.FC = () => {
               <select
                 value={newSlot.kind}
                 onChange={(e) => setNewSlot({ ...newSlot, kind: e.target.value as ClassSessionKind })}
-                className="px-2 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="px-2 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               >
                 <option value="lecture">Lecture</option>
                 <option value="tutorial">Tutorial</option>
@@ -1670,7 +1670,7 @@ export const AcademicsView: React.FC = () => {
               <select
                 value={newSlot.dayOfWeek}
                 onChange={(e) => setNewSlot({ ...newSlot, dayOfWeek: Number(e.target.value) })}
-                className="px-2 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="px-2 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               >
                 {DAY_NAMES.map((d, idx) => (
                   <option key={d} value={idx}>
@@ -1682,13 +1682,13 @@ export const AcademicsView: React.FC = () => {
                 type="time"
                 value={newSlot.startTime}
                 onChange={(e) => setNewSlot({ ...newSlot, startTime: e.target.value })}
-                className="px-2 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="px-2 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
               <input
                 type="time"
                 value={newSlot.endTime}
                 onChange={(e) => setNewSlot({ ...newSlot, endTime: e.target.value })}
-                className="px-2 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="px-2 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
               <button
                 type="button"
@@ -1698,7 +1698,7 @@ export const AcademicsView: React.FC = () => {
                     scheduleSlots: [...courseForm.scheduleSlots, { ...newSlot, id: createId('sl') }],
                   })
                 }
-                className="px-2.5 py-1.5 text-xs font-medium rounded bg-[var(--nexus-accent)] text-[#FFFDF9]"
+                className="px-2.5 py-1.5 text-xs font-medium rounded bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
               >
                 Add Slot
               </button>
@@ -1728,13 +1728,13 @@ export const AcademicsView: React.FC = () => {
             <button
               type="button"
               onClick={() => setCourseModalOpen(false)}
-              className="px-4 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925]"
+              className="px-4 py-2 text-xs rounded-lg border border-[var(--nexus-border)]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9]"
+              className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
             >
               Save Course
             </button>
@@ -1756,7 +1756,7 @@ export const AcademicsView: React.FC = () => {
                 required
                 value={assessForm.courseId}
                 onChange={(e) => setAssessForm({ ...assessForm, courseId: e.target.value })}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               >
                 <option value="">Select Course</option>
                 {db.courses.map((c) => (
@@ -1771,7 +1771,7 @@ export const AcademicsView: React.FC = () => {
               <select
                 value={assessForm.type}
                 onChange={(e) => setAssessForm({ ...assessForm, type: e.target.value as AssessmentType })}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               >
                 <option value="assignment">Assignment</option>
                 <option value="quiz">Quiz</option>
@@ -1791,7 +1791,7 @@ export const AcademicsView: React.FC = () => {
               required
               value={assessForm.title}
               onChange={(e) => setAssessForm({ ...assessForm, title: e.target.value })}
-              className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
             />
           </div>
 
@@ -1804,7 +1804,7 @@ export const AcademicsView: React.FC = () => {
                 step="any"
                 value={assessForm.maxGrade}
                 onChange={(e) => setAssessForm({ ...assessForm, maxGrade: Number(e.target.value) || 100 })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
             <div>
@@ -1816,7 +1816,7 @@ export const AcademicsView: React.FC = () => {
                 value={assessForm.obtainedGrade}
                 onChange={(e) => setAssessForm({ ...assessForm, obtainedGrade: e.target.value })}
                 placeholder="Pending"
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
             <div>
@@ -1828,7 +1828,7 @@ export const AcademicsView: React.FC = () => {
                 step="any"
                 value={assessForm.weight}
                 onChange={(e) => setAssessForm({ ...assessForm, weight: Number(e.target.value) || 0 })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
           </div>
@@ -1840,7 +1840,7 @@ export const AcademicsView: React.FC = () => {
                 type="date"
                 value={assessForm.dueDate}
                 onChange={(e) => setAssessForm({ ...assessForm, dueDate: e.target.value })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
             <div>
@@ -1848,7 +1848,7 @@ export const AcademicsView: React.FC = () => {
               <select
                 value={assessForm.status}
                 onChange={(e) => setAssessForm({ ...assessForm, status: e.target.value as AssessmentStatus })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               >
                 <option value="upcoming">Upcoming</option>
                 <option value="in_progress">In Progress</option>
@@ -1862,13 +1862,13 @@ export const AcademicsView: React.FC = () => {
             <button
               type="button"
               onClick={() => setAssessmentModalOpen(false)}
-              className="px-4 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925]"
+              className="px-4 py-2 text-xs rounded-lg border border-[var(--nexus-border)]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9]"
+              className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
             >
               Save Assessment
             </button>
@@ -1892,7 +1892,7 @@ export const AcademicsView: React.FC = () => {
                 type="text"
                 value={scaleDraftName}
                 onChange={(e) => setScaleDraftName(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
             <div>
@@ -1904,13 +1904,13 @@ export const AcademicsView: React.FC = () => {
                 max={10}
                 value={scaleDraftMax}
                 onChange={(e) => setScaleDraftMax(Number(e.target.value) || 4.0)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
           </div>
 
           <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-            <div className="grid grid-cols-4 gap-2 text-[11px] font-medium text-[#88776E]">
+            <div className="grid grid-cols-4 gap-2 text-[11px] font-medium text-[var(--nexus-muted)]">
               <span>Letter</span>
               <span>Min %</span>
               <span>Grade Pts</span>
@@ -1926,7 +1926,7 @@ export const AcademicsView: React.FC = () => {
                       bandsDraft.map((b, i) => (i === idx ? { ...b, letter: e.target.value } : b))
                     )
                   }
-                  className="px-2 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="px-2 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 />
                 <input
                   type="number"
@@ -1939,7 +1939,7 @@ export const AcademicsView: React.FC = () => {
                       )
                     )
                   }
-                  className="px-2 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110] tabular-nums"
+                  className="px-2 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)] tabular-nums"
                 />
                 <input
                   type="number"
@@ -1952,7 +1952,7 @@ export const AcademicsView: React.FC = () => {
                       )
                     )
                   }
-                  className="px-2 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110] tabular-nums"
+                  className="px-2 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)] tabular-nums"
                 />
                 <button
                   type="button"
@@ -1973,22 +1973,22 @@ export const AcademicsView: React.FC = () => {
                 { id: createId('b'), letter: 'B', minPercentage: 70, gradePoints: 3.0 },
               ])
             }
-            className="text-xs font-medium text-[var(--nexus-accent)] dark:text-[#E9D9C7] hover:underline"
+            className="text-xs font-medium text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] hover:underline"
           >
             + Add Grade Band
           </button>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#E9D9C7] dark:border-[#352925]">
+            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--nexus-border)]">
               <button
                 type="button"
                 onClick={() => setScaleModalOpen(false)}
-                className="px-4 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925]"
+                className="px-4 py-2 text-xs rounded-lg border border-[var(--nexus-border)]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9]"
+                className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
               >
                 Apply Scale
               </button>
@@ -2009,7 +2009,7 @@ export const AcademicsView: React.FC = () => {
               <select
                 value={topicForm.courseId}
                 onChange={(e) => setTopicForm({ ...topicForm, courseId: e.target.value })}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               >
                 <option value="">General</option>
                 {db.courses.map((c) => (
@@ -2026,7 +2026,7 @@ export const AcademicsView: React.FC = () => {
                 onChange={(e) =>
                   setTopicForm({ ...topicForm, itemKind: e.target.value as SyllabusItemKind })
                 }
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               >
                 <option value="lecture">Lecture</option>
                 <option value="chapter">Chapter</option>
@@ -2045,7 +2045,7 @@ export const AcademicsView: React.FC = () => {
               value={topicForm.title}
               onChange={(e) => setTopicForm({ ...topicForm, title: e.target.value })}
               placeholder="e.g., Lecture 8: Dynamic Programming"
-              className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
             />
           </div>
 
@@ -2056,7 +2056,7 @@ export const AcademicsView: React.FC = () => {
                 type="text"
                 value={topicForm.chapter}
                 onChange={(e) => setTopicForm({ ...topicForm, chapter: e.target.value })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
             <div>
@@ -2066,7 +2066,7 @@ export const AcademicsView: React.FC = () => {
                 onChange={(e) =>
                   setTopicForm({ ...topicForm, status: e.target.value as SyllabusStatus })
                 }
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               >
                 <option value="not_started">Not Started</option>
                 <option value="in_progress">In Progress</option>
@@ -2085,7 +2085,7 @@ export const AcademicsView: React.FC = () => {
                 onChange={(e) =>
                   setTopicForm({ ...topicForm, estimatedHours: Number(e.target.value) || 1 })
                 }
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
           </div>
@@ -2094,13 +2094,13 @@ export const AcademicsView: React.FC = () => {
             <button
               type="button"
               onClick={() => setTopicModalOpen(false)}
-              className="px-4 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925]"
+              className="px-4 py-2 text-xs rounded-lg border border-[var(--nexus-border)]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9]"
+              className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
             >
               Save Syllabus Item
             </button>
@@ -2130,7 +2130,7 @@ export const AcademicsView: React.FC = () => {
                 required
                 value={revDate}
                 onChange={(e) => setRevDate(e.target.value)}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
             <div>
@@ -2141,7 +2141,7 @@ export const AcademicsView: React.FC = () => {
                 max={300}
                 value={revDuration}
                 onChange={(e) => setRevDuration(Number(e.target.value) || 30)}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110] tabular-nums"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] tabular-nums"
               />
             </div>
           </div>
@@ -2152,20 +2152,20 @@ export const AcademicsView: React.FC = () => {
               value={revNotes}
               onChange={(e) => setRevNotes(e.target.value)}
               placeholder="What was reviewed or needs extra focus next time?"
-              className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setRevisionModalTopic(null)}
-              className="px-4 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925]"
+              className="px-4 py-2 text-xs rounded-lg border border-[var(--nexus-border)]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9]"
+              className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
             >
               Save Revision
             </button>

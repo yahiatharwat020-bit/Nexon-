@@ -48,12 +48,12 @@ export const Sidebar: React.FC = () => {
 
   return (
     <aside
-      className={`hidden lg:flex flex-col shrink-0 h-screen sticky top-0 border-r border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] transition-all duration-200 ${
+      className={`hidden lg:flex flex-col shrink-0 h-screen sticky top-0 border-r border-[var(--nexus-border)] bg-[var(--nexus-surface)] transition-all duration-200 ${
         collapsed ? 'w-[76px]' : 'w-[248px]'
       }`}
     >
       {/* Brand Header */}
-      <div className="h-16 px-4 flex items-center justify-between border-b border-[#E9D9C7] dark:border-[#352925]">
+      <div className="h-16 px-4 flex items-center justify-between border-b border-[var(--nexus-border)]">
         <button
           type="button"
           onClick={() => setActiveSection('overview')}
@@ -66,7 +66,7 @@ export const Sidebar: React.FC = () => {
           type="button"
           onClick={() => updatePreferences({ sidebarCollapsed: !collapsed })}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="p-1.5 rounded-lg text-[#88776E] hover:text-[#332823] dark:hover:text-[#F7F1E8] hover:bg-[#F7F1E8] dark:hover:bg-[#2C221E] transition-colors"
+          className="p-1.5 rounded-lg text-[var(--nexus-muted)] hover:text-[var(--nexus-text)] hover:bg-[var(--nexus-surface-subtle)] transition-colors"
         >
           {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
         </button>
@@ -85,8 +85,8 @@ export const Sidebar: React.FC = () => {
               title={collapsed ? item.label : undefined}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                 active
-                  ? 'bg-[var(--nexus-accent)] text-[#FFFDF9]'
-                  : 'text-[#332823] dark:text-[#E9D9C7] hover:bg-[#F7F1E8] dark:hover:bg-[#2C221E]'
+                  ? 'bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]'
+                  : 'text-[var(--nexus-text)] hover:bg-[var(--nexus-surface-subtle)]'
               } ${collapsed ? 'justify-center px-0' : ''}`}
             >
               <Icon className="w-[18px] h-[18px] shrink-0" />
@@ -103,23 +103,23 @@ export const Sidebar: React.FC = () => {
       </nav>
 
       {/* User Profile Area */}
-      <div className="p-3 border-t border-[#E9D9C7] dark:border-[#352925]">
+      <div className="p-3 border-t border-[var(--nexus-border)]">
         <button
           type="button"
           onClick={() => setActiveSection('settings')}
-          className={`w-full flex items-center gap-3 p-2 rounded-lg hover:bg-[#F7F1E8] dark:hover:bg-[#2C221E] transition-colors text-left ${
+          className={`w-full flex items-center gap-3 p-2 rounded-lg hover:bg-[var(--nexus-surface-subtle)] transition-colors text-left ${
             collapsed ? 'justify-center' : ''
           }`}
         >
-          <div className="w-9 h-9 rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9] flex items-center justify-center text-sm font-semibold shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] flex items-center justify-center text-sm font-semibold shrink-0">
             {(preferences.userName || 'Yahia').slice(0, 1).toUpperCase()}
           </div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-[#332823] dark:text-[#F7F1E8] truncate">
+              <p className="text-sm font-medium text-[var(--nexus-text)] truncate">
                 {preferences.userName || 'Yahia'}
               </p>
-              <p className="text-xs text-[#88776E] dark:text-[#B5A49B] truncate">
+              <p className="text-xs text-[var(--nexus-muted)] truncate">
                 {preferences.userRole || 'Personal Workspace'}
               </p>
             </div>

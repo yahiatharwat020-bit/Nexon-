@@ -39,7 +39,7 @@ export const Modal: React.FC<ModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#332823]/45 dark:bg-black/65 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 dark:bg-black/65 backdrop-blur-[2px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -48,25 +48,25 @@ export const Modal: React.FC<ModalProps> = ({
       aria-labelledby="modal-title"
     >
       <div
-        className={`w-full ${maxWidthClass} max-h-[90vh] flex flex-col bg-[#FFFDF9] dark:bg-[#1F1816] border border-[#E9D9C7] dark:border-[#352925] rounded-xl shadow-xl overflow-hidden`}
+        className={`w-full ${maxWidthClass} max-h-[90vh] flex flex-col bg-[var(--nexus-surface)] border border-[var(--nexus-border)] rounded-xl shadow-xl overflow-hidden`}
       >
-        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-[#E9D9C7] dark:border-[#352925]">
+        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-[var(--nexus-border)]">
           <div className="min-w-0">
             <h2
               id="modal-title"
-              className="text-lg font-semibold text-[#332823] dark:text-[#F7F1E8] truncate"
+              className="text-lg font-semibold text-[var(--nexus-text)] truncate"
             >
               {title}
             </h2>
             {subtitle && (
-              <p className="text-xs text-[#88776E] dark:text-[#B5A49B] mt-0.5">{subtitle}</p>
+              <p className="text-xs text-[var(--nexus-muted)] mt-0.5">{subtitle}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="p-2 -mr-1 rounded-lg text-[#88776E] hover:text-[#332823] dark:hover:text-[#F7F1E8] hover:bg-[#F7F1E8] dark:hover:bg-[#2C221E] transition-colors"
+            className="p-2 -mr-1 rounded-lg text-[var(--nexus-muted)] hover:text-[var(--nexus-text)] hover:bg-[var(--nexus-surface-subtle)] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>

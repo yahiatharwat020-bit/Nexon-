@@ -134,10 +134,10 @@ export const NotesView: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-[#332823] dark:text-[#F7F1E8]">
+          <h1 className="text-xl font-semibold text-[var(--nexus-text)]">
             Notes & Daily Journal
           </h1>
-          <p className="text-xs text-[#88776E] mt-0.5">
+          <p className="text-xs text-[var(--nexus-muted)] mt-0.5">
             Automatic local saving · Link notes to courses, tasks, or study sessions
           </p>
         </div>
@@ -146,14 +146,14 @@ export const NotesView: React.FC = () => {
           <button
             type="button"
             onClick={() => createNote('journal')}
-            className="px-3.5 py-2 text-xs font-medium rounded-lg border border-[#E9D9C7] dark:border-[#352925] hover:bg-[#F7F1E8] dark:hover:bg-[#2C221E]"
+            className="px-3.5 py-2 text-xs font-medium rounded-lg border border-[var(--nexus-border)] hover:bg-[var(--nexus-surface-subtle)]"
           >
             New Daily Journal
           </button>
           <button
             type="button"
             onClick={() => createNote('quick')}
-            className="px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9] inline-flex items-center gap-1.5"
+            className="px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] inline-flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             <span>New Note</span>
@@ -163,15 +163,15 @@ export const NotesView: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[620px]">
         {/* Left List Column */}
-        <aside className="lg:col-span-4 rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4 flex flex-col gap-3">
+        <aside className="lg:col-span-4 rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4 flex flex-col gap-3">
           <div className="relative">
-            <Search className="w-4 h-4 text-[#88776E] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[var(--nexus-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search notes or tags..."
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+              className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
             />
           </div>
 
@@ -179,7 +179,7 @@ export const NotesView: React.FC = () => {
             <select
               value={filterFolder}
               onChange={(e) => setFilterFolder(e.target.value)}
-              className="px-2 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+              className="px-2 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
             >
               <option value="all">All Folders</option>
               {db.noteFolders.map((f) => (
@@ -191,7 +191,7 @@ export const NotesView: React.FC = () => {
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value as 'all' | NoteType)}
-              className="px-2 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+              className="px-2 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
             >
               <option value="all">All Types</option>
               <option value="quick">Quick</option>
@@ -202,7 +202,7 @@ export const NotesView: React.FC = () => {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as 'updated' | 'created' | 'title')}
-              className="px-2 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+              className="px-2 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
             >
               <option value="updated">Updated</option>
               <option value="created">Created</option>
@@ -214,7 +214,7 @@ export const NotesView: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowArchived(!showArchived)}
-              className="text-[#8B4052] dark:text-[#B77B80] hover:underline"
+              className="text-[var(--nexus-accent-soft)] hover:underline"
             >
               {showArchived ? 'View Active Notes' : 'View Archived Notes'}
             </button>
@@ -224,21 +224,21 @@ export const NotesView: React.FC = () => {
                 value={newFolderName}
                 onChange={(e) => setNewFolderName(e.target.value)}
                 placeholder="New folder"
-                className="w-24 px-2 py-1 text-[11px] rounded border border-[#E9D9C7] dark:border-[#352925] bg-transparent"
+                className="w-24 px-2 py-1 text-[11px] rounded border border-[var(--nexus-border)] bg-transparent"
               />
               <button
                 type="button"
                 onClick={addFolder}
-                className="px-2 py-1 text-[11px] rounded border border-[#E9D9C7] dark:border-[#352925]"
+                className="px-2 py-1 text-[11px] rounded border border-[var(--nexus-border)]"
               >
                 +
               </button>
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto divide-y divide-[#E9D9C7]/60 dark:divide-[#352925]">
+          <div className="flex-1 overflow-y-auto divide-y divide-[var(--nexus-border)]/60">
             {filteredNotes.length === 0 ? (
-              <p className="text-xs text-[#88776E] py-10 text-center">
+              <p className="text-xs text-[var(--nexus-muted)] py-10 text-center">
                 No notes in this view yet.
               </p>
             ) : (
@@ -251,8 +251,8 @@ export const NotesView: React.FC = () => {
                     onClick={() => setSelectedId(note.id)}
                     className={`w-full text-left p-3 transition-colors ${
                       isSelected
-                        ? 'bg-[#F7F1E8] dark:bg-[#2C221E]'
-                        : 'hover:bg-[#F7F1E8]/50 dark:hover:bg-[#2C221E]/50'
+                        ? 'bg-[var(--nexus-surface-subtle)]'
+                        : 'hover:bg-[var(--nexus-surface-subtle)]/50/50'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -261,10 +261,10 @@ export const NotesView: React.FC = () => {
                       </p>
                       {note.pinned && <Pin className="w-3.5 h-3.5 text-[var(--nexus-accent)] shrink-0" />}
                     </div>
-                    <p className="text-xs text-[#88776E] truncate mt-0.5">
+                    <p className="text-xs text-[var(--nexus-muted)] truncate mt-0.5">
                       {note.content || 'Empty note'}
                     </p>
-                    <p className="text-[11px] text-[#88776E] mt-1 capitalize tabular-nums">
+                    <p className="text-[11px] text-[var(--nexus-muted)] mt-1 capitalize tabular-nums">
                       {note.folder} · {note.type} · {formatShortDate(note.createdAt)}
                     </p>
                   </button>
@@ -275,23 +275,23 @@ export const NotesView: React.FC = () => {
         </aside>
 
         {/* Right Editor Column */}
-        <section className="lg:col-span-8 rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 flex flex-col">
+        <section className="lg:col-span-8 rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 flex flex-col">
           {!activeNote ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center py-16">
               <p className="text-sm font-medium">Select or create a note</p>
-              <p className="text-xs text-[#88776E] mt-1">
+              <p className="text-xs text-[var(--nexus-muted)] mt-1">
                 Organize lecture summaries, checklists, and daily journal reflections.
               </p>
             </div>
           ) : (
             <div className="flex-1 flex flex-col gap-4">
               {/* Editor Top Actions */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E9D9C7] dark:border-[#352925]">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--nexus-border)]">
                 <input
                   type="text"
                   value={activeNote.title}
                   onChange={(e) => updateActiveNote({ title: e.target.value })}
-                  className="flex-1 min-w-[200px] text-lg font-semibold bg-transparent focus:outline-none text-[#332823] dark:text-[#F7F1E8]"
+                  className="flex-1 min-w-[200px] text-lg font-semibold bg-transparent focus:outline-none text-[var(--nexus-text)]"
                   placeholder="Note Title"
                 />
                 <div className="flex items-center gap-1.5">
@@ -300,8 +300,8 @@ export const NotesView: React.FC = () => {
                     onClick={() => updateActiveNote({ pinned: !activeNote.pinned })}
                     className={`p-2 rounded-lg border text-xs ${
                       activeNote.pinned
-                        ? 'bg-[var(--nexus-accent)] text-[#FFFDF9] border-[var(--nexus-accent)]'
-                        : 'border-[#E9D9C7] dark:border-[#352925] text-[#88776E]'
+                        ? 'bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] border-[var(--nexus-accent)]'
+                        : 'border-[var(--nexus-border)] text-[var(--nexus-muted)]'
                     }`}
                     title={activeNote.pinned ? 'Unpin note' : 'Pin note'}
                   >
@@ -310,7 +310,7 @@ export const NotesView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => updateActiveNote({ archived: !activeNote.archived })}
-                    className="p-2 rounded-lg border border-[#E9D9C7] dark:border-[#352925] text-[#88776E] hover:text-[#332823]"
+                    className="p-2 rounded-lg border border-[var(--nexus-border)] text-[var(--nexus-muted)] hover:text-[var(--nexus-text)]"
                     title={activeNote.archived ? 'Restore from archive' : 'Archive note'}
                   >
                     <Archive className="w-4 h-4" />
@@ -318,7 +318,7 @@ export const NotesView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => deleteNote(activeNote)}
-                    className="p-2 rounded-lg border border-[#E9D9C7] dark:border-[#352925] text-[#88776E] hover:text-red-700"
+                    className="p-2 rounded-lg border border-[var(--nexus-border)] text-[var(--nexus-muted)] hover:text-red-700"
                     title="Delete note"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -331,7 +331,7 @@ export const NotesView: React.FC = () => {
                 <select
                   value={activeNote.type}
                   onChange={(e) => updateActiveNote({ type: e.target.value as NoteType })}
-                  className="px-2.5 py-1.5 rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="px-2.5 py-1.5 rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 >
                   <option value="quick">Quick Note</option>
                   <option value="academic">Academic Note</option>
@@ -342,7 +342,7 @@ export const NotesView: React.FC = () => {
                 <select
                   value={activeNote.folder}
                   onChange={(e) => updateActiveNote({ folder: e.target.value })}
-                  className="px-2.5 py-1.5 rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="px-2.5 py-1.5 rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 >
                   {db.noteFolders.map((f) => (
                     <option key={f} value={f}>
@@ -354,7 +354,7 @@ export const NotesView: React.FC = () => {
                 <select
                   value={activeNote.linkedCourseId || ''}
                   onChange={(e) => updateActiveNote({ linkedCourseId: e.target.value })}
-                  className="px-2.5 py-1.5 rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="px-2.5 py-1.5 rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 >
                   <option value="">Link Course (Optional)</option>
                   {db.courses.map((c) => (
@@ -367,7 +367,7 @@ export const NotesView: React.FC = () => {
                 <select
                   value={activeNote.linkedTaskId || ''}
                   onChange={(e) => updateActiveNote({ linkedTaskId: e.target.value })}
-                  className="px-2.5 py-1.5 rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="px-2.5 py-1.5 rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 >
                   <option value="">Link Task (Optional)</option>
                   {db.tasks.map((t) => (
@@ -391,12 +391,12 @@ export const NotesView: React.FC = () => {
                     })
                   }
                   placeholder="Tags (comma separated)..."
-                  className="px-2.5 py-1.5 rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="px-2.5 py-1.5 rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 />
                 <select
                   value={activeNote.linkedProject || ''}
                   onChange={(e) => updateActiveNote({ linkedProject: e.target.value })}
-                  className="px-2.5 py-1.5 rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="px-2.5 py-1.5 rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 >
                   <option value="">Link Project (Optional)</option>
                   {db.projects.map((p) => (
@@ -408,11 +408,11 @@ export const NotesView: React.FC = () => {
               </div>
 
               {/* Formatting Toolbar */}
-              <div className="flex items-center gap-1 p-1.5 rounded-lg bg-[#F7F1E8]/70 dark:bg-[#2C221E] border border-[#E9D9C7] dark:border-[#352925]">
+              <div className="flex items-center gap-1 p-1.5 rounded-lg bg-[var(--nexus-surface-subtle)]/70 border border-[var(--nexus-border)]">
                 <button
                   type="button"
                   onClick={() => applyFormatSnippet('## ', '')}
-                  className="p-1.5 rounded hover:bg-[#FFFDF9] dark:hover:bg-[#1F1816]"
+                  className="p-1.5 rounded hover:bg-[var(--nexus-surface)] dark:hover:bg-[#1F1816]"
                   title="Heading"
                 >
                   <Heading2 className="w-4 h-4" />
@@ -420,7 +420,7 @@ export const NotesView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => applyFormatSnippet('**', '**')}
-                  className="p-1.5 rounded hover:bg-[#FFFDF9] dark:hover:bg-[#1F1816]"
+                  className="p-1.5 rounded hover:bg-[var(--nexus-surface)] dark:hover:bg-[#1F1816]"
                   title="Bold"
                 >
                   <Bold className="w-4 h-4" />
@@ -428,7 +428,7 @@ export const NotesView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => applyFormatSnippet('*', '*')}
-                  className="p-1.5 rounded hover:bg-[#FFFDF9] dark:hover:bg-[#1F1816]"
+                  className="p-1.5 rounded hover:bg-[var(--nexus-surface)] dark:hover:bg-[#1F1816]"
                   title="Italic"
                 >
                   <Italic className="w-4 h-4" />
@@ -436,7 +436,7 @@ export const NotesView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => applyFormatSnippet('- ', '')}
-                  className="p-1.5 rounded hover:bg-[#FFFDF9] dark:hover:bg-[#1F1816]"
+                  className="p-1.5 rounded hover:bg-[var(--nexus-surface)] dark:hover:bg-[#1F1816]"
                   title="Bullet item"
                 >
                   <List className="w-4 h-4" />
@@ -444,7 +444,7 @@ export const NotesView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => applyFormatSnippet('> ', '')}
-                  className="p-1.5 rounded hover:bg-[#FFFDF9] dark:hover:bg-[#1F1816]"
+                  className="p-1.5 rounded hover:bg-[var(--nexus-surface)] dark:hover:bg-[#1F1816]"
                   title="Quote"
                 >
                   <Quote className="w-4 h-4" />
@@ -452,12 +452,12 @@ export const NotesView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => applyFormatSnippet('`', '`')}
-                  className="p-1.5 rounded hover:bg-[#FFFDF9] dark:hover:bg-[#1F1816]"
+                  className="p-1.5 rounded hover:bg-[var(--nexus-surface)] dark:hover:bg-[#1F1816]"
                   title="Inline code"
                 >
                   <Code className="w-4 h-4" />
                 </button>
-                <span className="ml-auto text-[11px] text-[#88776E] pr-2">Auto-saved locally</span>
+                <span className="ml-auto text-[11px] text-[var(--nexus-muted)] pr-2">Auto-saved locally</span>
               </div>
 
               <textarea
@@ -465,11 +465,11 @@ export const NotesView: React.FC = () => {
                 value={activeNote.content}
                 onChange={(e) => updateActiveNote({ content: e.target.value })}
                 placeholder="Write freely — lecture takeaways, project plans, or daily reflections..."
-                className="flex-1 min-h-[220px] w-full p-3 text-sm leading-relaxed rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110] focus:outline-none focus:border-[var(--nexus-accent)] resize-y"
+                className="flex-1 min-h-[220px] w-full p-3 text-sm leading-relaxed rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] focus:outline-none focus:border-[var(--nexus-accent)] resize-y"
               />
 
               {/* Integrated Note Checklist */}
-              <div className="pt-3 border-t border-[#E9D9C7] dark:border-[#352925] space-y-2">
+              <div className="pt-3 border-t border-[var(--nexus-border)] space-y-2">
                 <p className="text-xs font-semibold">Note Checklist</p>
                 <div className="flex gap-2">
                   <input
@@ -483,12 +483,12 @@ export const NotesView: React.FC = () => {
                       }
                     }}
                     placeholder="Add checklist item..."
-                    className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   />
                   <button
                     type="button"
                     onClick={addChecklistItem}
-                    className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#E9D9C7] dark:border-[#352925]"
+                    className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--nexus-border)]"
                   >
                     Add
                   </button>
@@ -509,9 +509,9 @@ export const NotesView: React.FC = () => {
                       {item.completed ? (
                         <CheckCircle2 className="w-4 h-4 text-[var(--nexus-accent)]" />
                       ) : (
-                        <Circle className="w-4 h-4 text-[#88776E]" />
+                        <Circle className="w-4 h-4 text-[var(--nexus-muted)]" />
                       )}
-                      <span className={item.completed ? 'line-through text-[#88776E]' : ''}>
+                      <span className={item.completed ? 'line-through text-[var(--nexus-muted)]' : ''}>
                         {item.title}
                       </span>
                     </button>
@@ -522,7 +522,7 @@ export const NotesView: React.FC = () => {
                           checklist: activeNote.checklist.filter((c) => c.id !== item.id),
                         })
                       }
-                      className="text-[#88776E] hover:text-red-700"
+                      className="text-[var(--nexus-muted)] hover:text-red-700"
                     >
                       Remove
                     </button>

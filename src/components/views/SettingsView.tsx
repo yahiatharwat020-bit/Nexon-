@@ -1,24 +1,27 @@
-import React, { useRef, useState } from 'react';
-import { Download, RefreshCw, ShieldCheck, Trash2, Upload } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Bell, Check, Download, Eye, Palette, RefreshCw, RotateCcw, ShieldCheck, Trash2, Upload } from 'lucide-react';
 import { useNexus } from '../../context/NexusContext';
-import { UserPreferences } from '../../types/nexus';
+import { ColorThemeId, UserPreferences } from '../../types/nexus';
 import { validateNexusImport } from '../../utils/storage';
-
-const ACCENTS: { hex: UserPreferences['accentColor']; name: string }[] = [
-  { hex: '#641F35', name: 'Primary Burgundy' },
-  { hex: '#7C2D12', name: 'Warm Terracotta' },
-  { hex: '#1E3A5F', name: 'Oxford Navy' },
-  { hex: '#2D4F3E', name: 'Botanical Pine' },
-  { hex: '#4A304D', name: 'Mulberry Plum' },
-];
+import { NEXUS_THEME_LIST, resolveColorThemeId } from '../../utils/themes';
+import { DeepFocusPanel } from '../ui/DeepFocusPanel';
+import { FocusDurationSettingsForm } from '../ui/FocusDurationSettingsForm';
 
 export const SettingsView: React.FC = () => {
   const {
     db,
     preferences,
     updatePreferences,
+    previewColorTheme,
+    setPreviewColorTheme,
+    restoreDefaultTheme,
     reminderPrefs,
     updateReminderPrefs,
+    focusTimer,
+    notificationPermission,
+    enableTimerNotifications,
+    disableTimerNotifications,
+    sendTestNotificationAction,
     exportJson,
     importJson,
     createBackup,
@@ -34,6 +37,23 @@ export const SettingsView: React.FC = () => {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [importError, setImportError] = useState('');
+  const [testingNotify, setTestingNotify] = useState(false);
+
+  const savedThemeId = resolveColorThemeId(preferences.colorTheme);
+  const displayedThemeId = previewColorTheme ?? savedThemeId;
+
+  // Clear unapplied theme preview if user leaves Settings without applying
+  useEffect(() => {
+    return () => {
+      setPreviewColorTheme(null);
+    };
+  }, [setPreviewColorTheme]);
+
+  const handleApplyTheme = (themeId: ColorThemeId) => {
+    setPreviewColorTheme(null);
+    updatePreferences({ colorTheme: themeId });
+    toast('Theme applied across NEXUS.', 'success');
+  };
 
   const handleExport = () => {
     const payload = exportJson();
@@ -110,45 +130,48 @@ export const SettingsView: React.FC = () => {
     toast('Browser notifications enabled while NEXUS is open.', 'success');
   };
 
+  const handleTestFocusNotification = async () => {
+    setTestingNotify(true);
+    try {
+      await sendTestNotificationAction();
+    } finally {
+      setTestingNotify(false);
+    }
+  };
+
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h1 className="text-xl font-semibold text-[#332823] dark:text-[#F7F1E8]">
+        <h1 className="text-xl font-semibold text-[var(--nexus-text)]">
           Settings & Personalization
         </h1>
-        <p className="text-xs text-[#88776E] mt-0.5">
-          Local-first workspace preferences, appearance, reminders, and JSON data portability.
+        <p className="text-xs text-[var(--nexus-muted)] mt-0.5">
+          Local-first workspace preferences, custom themes, Focus Timer, Deep Focus, reminders, and
+          JSON data portability.
         </p>
       </div>
 
-      {/* Profile */}
-      <section className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-4">
-        <h2 className="text-base font-semibold">Profile & Goals</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {/* Appearance & Custom Themes */}
+      <section className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <label className="block text-xs font-medium mb-1">Display Name</label>
-            <input
-              type="text"
-              value={preferences.userName}
-              onChange={(e) => updatePreferences({ userName: e.target.value })}
-              className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
-            />
+            <h2 className="text-base font-semibold flex items-center gap-2">
+              <Palette className="w-4 h-4 text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)]" />
+              <span>Appearance & Themes</span>
+            </h2>
+            <p className="text-xs text-[var(--nexus-muted)] mt-0.5">
+              Preview any palette live across the workspace before applying, or restore the default theme.
+            </p>
           </div>
-          <div>
-            <label className="block text-xs font-medium mb-1">Role / Subtitle</label>
-            <input
-              type="text"
-              value={preferences.userRole}
-              onChange={(e) => updatePreferences({ userRole: e.target.value })}
-              className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
-            />
-          </div>
+          <button
+            type="button"
+            onClick={restoreDefaultTheme}
+            className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--nexus-border)] text-[var(--nexus-text)] hover:bg-[var(--nexus-surface-subtle)] inline-flex items-center gap-1.5"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Restore Default Theme</span>
+          </button>
         </div>
-      </section>
-
-      {/* Appearance */}
-      <section className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-4">
-        <h2 className="text-base font-semibold">Appearance & Theme</h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
@@ -161,8 +184,8 @@ export const SettingsView: React.FC = () => {
                   onClick={() => updatePreferences({ theme: mode })}
                   className={`flex-1 py-2 text-xs font-medium rounded-lg border capitalize ${
                     preferences.theme === mode
-                      ? 'bg-[var(--nexus-accent)] text-[#FFFDF9] border-[var(--nexus-accent)]'
-                      : 'border-[#E9D9C7] dark:border-[#352925]'
+                      ? 'bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] border-[var(--nexus-accent)]'
+                      : 'border-[var(--nexus-border)] text-[var(--nexus-text)]'
                   }`}
                 >
                   {mode}
@@ -180,7 +203,7 @@ export const SettingsView: React.FC = () => {
                   fontFamily: e.target.value as UserPreferences['fontFamily'],
                 })
               }
-              className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] text-[var(--nexus-text)]"
             >
               <option value="Manrope">Manrope (Editorial Sans)</option>
               <option value="DM Sans">DM Sans (Clean Geometric)</option>
@@ -198,8 +221,8 @@ export const SettingsView: React.FC = () => {
                   onClick={() => updatePreferences({ density: d })}
                   className={`flex-1 py-2 text-xs font-medium rounded-lg border capitalize ${
                     preferences.density === d
-                      ? 'bg-[var(--nexus-accent)] text-[#FFFDF9] border-[var(--nexus-accent)]'
-                      : 'border-[#E9D9C7] dark:border-[#352925]'
+                      ? 'bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] border-[var(--nexus-accent)]'
+                      : 'border-[var(--nexus-border)] text-[var(--nexus-text)]'
                   }`}
                 >
                   {d}
@@ -209,36 +232,246 @@ export const SettingsView: React.FC = () => {
           </div>
         </div>
 
+        {/* Live Preview Banner when previewing a different theme */}
+        {previewColorTheme && previewColorTheme !== savedThemeId && (
+          <div className="p-3 rounded-lg border border-[var(--nexus-accent)] bg-[var(--nexus-surface-subtle)] flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2">
+              <Eye className="w-4 h-4 text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] shrink-0" />
+              <span>
+                Previewing{' '}
+                <strong>
+                  {NEXUS_THEME_LIST.find((t) => t.id === previewColorTheme)?.name}
+                </strong>{' '}
+                live across NEXUS.
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPreviewColorTheme(null)}
+                className="px-2.5 py-1 rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)] text-[var(--nexus-muted)]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleApplyTheme(previewColorTheme)}
+                className="px-3 py-1 rounded bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] font-semibold"
+              >
+                Apply Theme
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Five Curated Preset Theme Cards with Visual Previews */}
         <div>
-          <label className="block text-xs font-medium mb-2">Accent Palette</label>
-          <div className="flex flex-wrap gap-2.5">
-            {ACCENTS.map((acc) => {
-              const active = preferences.accentColor === acc.hex;
+          <label className="block text-xs font-medium mb-2.5">Preset Color Themes</label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {NEXUS_THEME_LIST.map((themeDef) => {
+              const isApplied = savedThemeId === themeDef.id;
+              const isPreviewing = previewColorTheme === themeDef.id;
+              const previewTokens =
+                preferences.theme === 'dark' ? themeDef.dark : themeDef.light;
+
               return (
-                <button
-                  key={acc.hex}
-                  type="button"
-                  onClick={() => updatePreferences({ accentColor: acc.hex })}
-                  className={`px-3 py-2 rounded-lg border text-xs inline-flex items-center gap-2 ${
-                    active
-                      ? 'border-[#332823] dark:border-[#F7F1E8] font-medium bg-[#F7F1E8] dark:bg-[#2C221E]'
-                      : 'border-[#E9D9C7] dark:border-[#352925]'
+                <div
+                  key={themeDef.id}
+                  className={`rounded-xl border p-3.5 flex flex-col justify-between gap-3 transition-colors ${
+                    isApplied || isPreviewing
+                      ? 'border-[var(--nexus-accent)] ring-1 ring-[var(--nexus-accent)]/35 bg-[var(--nexus-surface-subtle)]/40'
+                      : 'border-[var(--nexus-border)] bg-[var(--nexus-surface)]'
                   }`}
                 >
-                  <span
-                    className="w-3.5 h-3.5 rounded-sm"
-                    style={{ backgroundColor: acc.hex }}
-                  />
-                  <span>{acc.name}</span>
-                </button>
+                  {/* Visual Mini UI Preview */}
+                  <div>
+                    <div
+                      className="rounded-lg p-2.5 border mb-3 space-y-2"
+                      style={{
+                        backgroundColor: previewTokens.bg,
+                        borderColor: previewTokens.border,
+                        color: previewTokens.text,
+                      }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className="h-2.5 w-14 rounded-sm"
+                          style={{ backgroundColor: previewTokens.text, opacity: 0.85 }}
+                        />
+                        <span
+                          className="px-1.5 py-0.5 rounded text-[9px] font-semibold"
+                          style={{
+                            backgroundColor: previewTokens.accent,
+                            color: previewTokens.accentContrast,
+                          }}
+                        >
+                          Active
+                        </span>
+                      </div>
+                      <div
+                        className="rounded p-2 border space-y-1.5"
+                        style={{
+                          backgroundColor: previewTokens.surface,
+                          borderColor: previewTokens.border,
+                        }}
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className="w-2 h-2 rounded-full"
+                            style={{ backgroundColor: previewTokens.accent }}
+                          />
+                          <span
+                            className="h-2 w-20 rounded-sm"
+                            style={{ backgroundColor: previewTokens.muted, opacity: 0.65 }}
+                          />
+                        </div>
+                        <div className="flex gap-1">
+                          {themeDef.swatches.map((hex) => (
+                            <span
+                              key={hex}
+                              className="h-3 flex-1 rounded-sm border border-black/10"
+                              style={{ backgroundColor: hex }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <p className="text-xs font-semibold text-[var(--nexus-text)]">
+                          {themeDef.name}
+                        </p>
+                        <p className="text-[11px] text-[var(--nexus-muted)]">
+                          {themeDef.subtitle}
+                        </p>
+                      </div>
+                      {isApplied && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)]">
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Active</span>
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-[var(--nexus-muted)] mt-1.5 leading-snug">
+                      {themeDef.description}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPreviewColorTheme(
+                          previewColorTheme === themeDef.id ? null : themeDef.id
+                        )
+                      }
+                      className="flex-1 py-1.5 px-2.5 text-[11px] font-medium rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] text-[var(--nexus-text)] hover:border-[var(--nexus-accent)] inline-flex items-center justify-center gap-1"
+                    >
+                      <Eye className="w-3 h-3" />
+                      <span>{displayedThemeId === themeDef.id && isPreviewing ? 'Stop Preview' : 'Preview'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleApplyTheme(themeDef.id)}
+                      className={`flex-1 py-1.5 px-2.5 text-[11px] font-semibold rounded-lg transition-colors ${
+                        isApplied
+                          ? 'bg-[var(--nexus-surface-subtle)] text-[var(--nexus-text)] border border-[var(--nexus-border)]'
+                          : 'bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] hover:bg-[var(--nexus-accent-hover)]'
+                      }`}
+                    >
+                      {isApplied ? 'Selected' : 'Apply'}
+                    </button>
+                  </div>
+                </div>
               );
             })}
           </div>
         </div>
       </section>
 
+      {/* Focus Timer Settings */}
+      <section className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-4">
+        <div>
+          <h2 className="text-base font-semibold">Focus Timer</h2>
+          <p className="text-xs text-[var(--nexus-muted)] mt-0.5">
+            Configure focus, short break, and long break durations, and test completion alerts.
+          </p>
+        </div>
+
+        <FocusDurationSettingsForm />
+
+        <div className="pt-3 border-t border-[var(--nexus-border)] flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="inline-flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={focusTimer.browserNotify}
+                onChange={(e) => {
+                  if (e.target.checked) void enableTimerNotifications();
+                  else void disableTimerNotifications();
+                }}
+              />
+              <span>Completion notifications</span>
+            </label>
+            <span className="text-[11px] text-[var(--nexus-muted)]">
+              Permission:{' '}
+              <strong className="text-[var(--nexus-text)]">
+                {notificationPermission === 'granted'
+                  ? 'Allowed'
+                  : notificationPermission === 'denied'
+                    ? 'Denied'
+                    : notificationPermission === 'unsupported'
+                      ? 'Unsupported'
+                      : 'Not enabled'}
+              </strong>
+            </span>
+          </div>
+
+          <button
+            type="button"
+            disabled={testingNotify}
+            onClick={() => void handleTestFocusNotification()}
+            className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--nexus-border)] hover:border-[var(--nexus-accent)] inline-flex items-center gap-1.5 disabled:opacity-50"
+          >
+            <Bell className="w-3.5 h-3.5" />
+            <span>{testingNotify ? 'Sending...' : 'Test Notification'}</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Deep Focus Native Android Do Not Disturb Settings */}
+      <section className="space-y-3">
+        <DeepFocusPanel />
+      </section>
+
+      {/* Profile */}
+      <section className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-4">
+        <h2 className="text-base font-semibold">Profile & Goals</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-medium mb-1">Display Name</label>
+            <input
+              type="text"
+              value={preferences.userName}
+              onChange={(e) => updatePreferences({ userName: e.target.value })}
+              className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] text-[var(--nexus-text)]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium mb-1">Role / Subtitle</label>
+            <input
+              type="text"
+              value={preferences.userRole}
+              onChange={(e) => updatePreferences({ userRole: e.target.value })}
+              className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] text-[var(--nexus-text)]"
+            />
+          </div>
+        </div>
+      </section>
+
       {/* Reminders & Language */}
-      <section className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-4">
+      <section className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-4">
         <h2 className="text-base font-semibold">Reminders & Language</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <label className="flex items-center gap-2.5">
@@ -275,31 +508,31 @@ export const SettingsView: React.FC = () => {
           </label>
         </div>
 
-        <div className="pt-3 border-t border-[#E9D9C7] dark:border-[#352925] flex items-center justify-between text-xs">
+        <div className="pt-3 border-t border-[var(--nexus-border)] flex items-center justify-between text-xs">
           <div>
             <p className="font-medium">Application Language</p>
-            <p className="text-[#88776E] mt-0.5">
+            <p className="text-[var(--nexus-muted)] mt-0.5">
               English (Active). Workspace architecture supports future localization.
             </p>
           </div>
-          <span className="px-3 py-1.5 rounded-lg border border-[#E9D9C7] dark:border-[#352925] font-medium">
+          <span className="px-3 py-1.5 rounded-lg border border-[var(--nexus-border)] font-medium">
             English (US)
           </span>
         </div>
       </section>
 
       {/* Data Management & Local Privacy */}
-      <section className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-4">
+      <section className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div>
             <h2 className="text-base font-semibold flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[var(--nexus-accent)]" />
+              <ShieldCheck className="w-4 h-4 text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)]" />
               <span>Local Data, Export & Backups</span>
             </h2>
-            <p className="text-xs text-[#88776E] mt-0.5">
-              All records stay inside your browser via IndexedDB & localStorage. Nothing is sent externally.
+            <p className="text-xs text-[var(--nexus-muted)] mt-0.5">
+              All records stay locally on your device via IndexedDB & localStorage. Nothing is sent externally.
             </p>
-            <p className="text-xs text-[#332823] dark:text-[#F7F1E8] mt-1.5 tabular-nums">
+            <p className="text-xs text-[var(--nexus-text)] mt-1.5 tabular-nums">
               Last backup:{' '}
               <span className="font-medium">
                 {preferences.lastBackupAt
@@ -309,7 +542,7 @@ export const SettingsView: React.FC = () => {
             </p>
           </div>
           <div className="shrink-0">
-            <label className="block text-[11px] font-medium text-[#88776E] mb-1">
+            <label className="block text-[11px] font-medium text-[var(--nexus-muted)] mb-1">
               Backup Reminder Interval
             </label>
             <select
@@ -317,7 +550,7 @@ export const SettingsView: React.FC = () => {
               onChange={(e) =>
                 updatePreferences({ backupReminderDays: Number(e.target.value) })
               }
-              className="px-3 py-1.5 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+              className="px-3 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] text-[var(--nexus-text)]"
             >
               <option value={0}>Off</option>
               <option value={7}>Every 7 days</option>
@@ -331,7 +564,7 @@ export const SettingsView: React.FC = () => {
           <button
             type="button"
             onClick={handleExport}
-            className="px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9] inline-flex items-center gap-1.5"
+            className="px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] inline-flex items-center gap-1.5"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export JSON</span>
@@ -340,7 +573,7 @@ export const SettingsView: React.FC = () => {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="px-4 py-2 text-xs font-medium rounded-lg border border-[#E9D9C7] dark:border-[#352925] inline-flex items-center gap-1.5"
+            className="px-4 py-2 text-xs font-medium rounded-lg border border-[var(--nexus-border)] inline-flex items-center gap-1.5"
           >
             <Upload className="w-3.5 h-3.5" />
             <span>Import JSON</span>
@@ -356,7 +589,7 @@ export const SettingsView: React.FC = () => {
           <button
             type="button"
             onClick={() => createBackup()}
-            className="px-4 py-2 text-xs font-medium rounded-lg border border-[#E9D9C7] dark:border-[#352925] inline-flex items-center gap-1.5"
+            className="px-4 py-2 text-xs font-medium rounded-lg border border-[var(--nexus-border)] inline-flex items-center gap-1.5"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Create Local Snapshot</span>
@@ -366,7 +599,7 @@ export const SettingsView: React.FC = () => {
             <button
               type="button"
               onClick={clearSampleData}
-              className="px-4 py-2 text-xs font-medium rounded-lg border border-[#E9D9C7] dark:border-[#352925] text-[#8B4052]"
+              className="px-4 py-2 text-xs font-medium rounded-lg border border-[var(--nexus-border)] text-[var(--nexus-accent-soft)]"
             >
               Remove Sample Data
             </button>
@@ -374,7 +607,7 @@ export const SettingsView: React.FC = () => {
             <button
               type="button"
               onClick={loadSampleData}
-              className="px-4 py-2 text-xs font-medium rounded-lg border border-[#E9D9C7] dark:border-[#352925]"
+              className="px-4 py-2 text-xs font-medium rounded-lg border border-[var(--nexus-border)]"
             >
               Load Sample Data
             </button>
@@ -398,12 +631,12 @@ export const SettingsView: React.FC = () => {
 
         {/* Saved Snapshots */}
         {db.backups.length > 0 && (
-          <div className="pt-3 border-t border-[#E9D9C7] dark:border-[#352925] space-y-2">
+          <div className="pt-3 border-t border-[var(--nexus-border)] space-y-2">
             <p className="text-xs font-semibold">Saved Local Snapshots</p>
             {db.backups.map((b) => (
               <div
                 key={b.id}
-                className="p-2.5 rounded-lg bg-[#F7F1E8]/60 dark:bg-[#2C221E] flex items-center justify-between gap-3 text-xs"
+                className="p-2.5 rounded-lg bg-[var(--nexus-surface-subtle)] flex items-center justify-between gap-3 text-xs"
               >
                 <span className="truncate">{b.label}</span>
                 <div className="flex items-center gap-2 shrink-0">
@@ -417,7 +650,7 @@ export const SettingsView: React.FC = () => {
                       });
                       if (ok) restoreBackup(b.id);
                     }}
-                    className="font-medium text-[var(--nexus-accent)] dark:text-[#E9D9C7] hover:underline"
+                    className="font-medium text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] hover:underline"
                   >
                     Restore
                   </button>

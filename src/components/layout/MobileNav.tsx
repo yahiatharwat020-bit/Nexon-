@@ -31,21 +31,21 @@ export const MobileNav: React.FC = () => {
     <>
       {drawerOpen && (
         <div
-          className="fixed inset-0 z-40 bg-[#332823]/45 dark:bg-black/65 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/45 dark:bg-black/65 lg:hidden"
           onClick={() => setDrawerOpen(false)}
         >
           <div
-            className="absolute bottom-[calc(4rem+var(--nexus-safe-bottom))] inset-x-3 bg-[#FFFDF9] dark:bg-[#1F1816] border border-[#E9D9C7] dark:border-[#352925] rounded-xl p-4 shadow-2xl max-h-[70vh] overflow-y-auto"
+            className="absolute bottom-[calc(4rem+var(--nexus-safe-bottom))] inset-x-3 bg-[var(--nexus-surface)] border border-[var(--nexus-border)] rounded-xl p-4 shadow-2xl max-h-[70vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between mb-3 pb-2 border-b border-[#E9D9C7] dark:border-[#352925]">
-              <span className="text-sm font-semibold text-[#332823] dark:text-[#F7F1E8]">
+            <div className="flex items-center justify-between mb-3 pb-2 border-b border-[var(--nexus-border)]">
+              <span className="text-sm font-semibold text-[var(--nexus-text)]">
                 All Sections
               </span>
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
-                className="p-1.5 rounded-lg text-[#88776E]"
+                className="p-1.5 rounded-lg text-[var(--nexus-muted)]"
                 aria-label="Close menu"
               >
                 <X className="w-4 h-4" />
@@ -65,8 +65,8 @@ export const MobileNav: React.FC = () => {
                     }}
                     className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-left transition-colors ${
                       active
-                        ? 'bg-[var(--nexus-accent)] text-[#FFFDF9]'
-                        : 'bg-[#F7F1E8]/70 dark:bg-[#2C221E] text-[#332823] dark:text-[#F7F1E8]'
+                        ? 'bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]'
+                        : 'bg-[var(--nexus-surface-subtle)]/70 text-[var(--nexus-text)]'
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
@@ -82,7 +82,7 @@ export const MobileNav: React.FC = () => {
                   clearSampleData();
                   setDrawerOpen(false);
                 }}
-                className="mt-3 w-full py-2 text-xs font-medium rounded-lg border border-[#E9D9C7] dark:border-[#352925] text-[#8B4052] dark:text-[#E9D9C7]"
+                className="mt-3 w-full py-2 text-xs font-medium rounded-lg border border-[var(--nexus-border)] text-[var(--nexus-accent-soft)] dark:text-[var(--nexus-text)]"
               >
                 Clear Sample Data
               </button>
@@ -92,7 +92,7 @@ export const MobileNav: React.FC = () => {
       )}
 
       <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-[calc(3.5rem+var(--nexus-safe-bottom))] pb-[var(--nexus-safe-bottom)] bg-[#FFFDF9] dark:bg-[#1F1816] border-t border-[#E9D9C7] dark:border-[#352925] flex items-center justify-around px-1"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-[calc(3.5rem+var(--nexus-safe-bottom))] pb-[var(--nexus-safe-bottom)] bg-[var(--nexus-surface)] border-t border-[var(--nexus-border)] flex items-center justify-around px-1"
         aria-label="Mobile navigation"
       >
         {PRIMARY_MOBILE.map((item) => {
@@ -108,8 +108,8 @@ export const MobileNav: React.FC = () => {
               }}
               className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-lg text-[11px] font-medium transition-colors min-w-[56px] ${
                 active
-                  ? 'text-[var(--nexus-accent)] dark:text-[#E9D9C7]'
-                  : 'text-[#88776E] dark:text-[#B5A49B]'
+                  ? 'text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)]'
+                  : 'text-[var(--nexus-muted)]'
               }`}
             >
               <Icon className="w-[18px] h-[18px]" />
@@ -123,8 +123,8 @@ export const MobileNav: React.FC = () => {
           onClick={() => setDrawerOpen((v) => !v)}
           className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-lg text-[11px] font-medium transition-colors min-w-[56px] ${
             isSecondaryActive || drawerOpen
-              ? 'text-[var(--nexus-accent)] dark:text-[#E9D9C7]'
-              : 'text-[#88776E] dark:text-[#B5A49B]'
+              ? 'text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)]'
+              : 'text-[var(--nexus-muted)]'
           }`}
         >
           <Menu className="w-[18px] h-[18px]" />

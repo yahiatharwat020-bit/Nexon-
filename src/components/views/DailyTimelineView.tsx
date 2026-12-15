@@ -120,7 +120,7 @@ export const DailyTimelineView: React.FC = () => {
           endMin: eMin,
           startTime: slot.startTime,
           endTime: slot.endTime,
-          color: c.color || '#8B4052',
+          color: c.color || 'var(--nexus-accent-soft)',
         });
       }
     }
@@ -176,7 +176,7 @@ export const DailyTimelineView: React.FC = () => {
         endMin: eMin,
         startTime: ev.startTime,
         endTime: ev.endTime,
-        color: ev.color || '#641F35',
+        color: ev.color || 'var(--nexus-accent)',
         editableEvent: ev,
       });
     }
@@ -525,16 +525,16 @@ export const DailyTimelineView: React.FC = () => {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-semibold text-[#332823] dark:text-[#F7F1E8]">
+            <h1 className="text-xl font-semibold text-[var(--nexus-text)]">
               Daily Timeline
             </h1>
             {isToday && (
-              <span className="text-xs font-medium text-[var(--nexus-accent)] dark:text-[#E9D9C7]">
+              <span className="text-xs font-medium text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)]">
                 · Today ({minutesToTime(nowMinutes)})
               </span>
             )}
           </div>
-          <p className="text-xs text-[#88776E] dark:text-[#B5A49B] mt-0.5 tabular-nums">
+          <p className="text-xs text-[var(--nexus-muted)] mt-0.5 tabular-nums">
             {formattedDate} · {formatMinutesHuman(totalScheduledMin)} scheduled ·{' '}
             {formatMinutesHuman(totalFreeMin)} available
           </p>
@@ -545,7 +545,7 @@ export const DailyTimelineView: React.FC = () => {
             <button
               type="button"
               onClick={() => setSelectedDate(addDays(selectedDate, -1))}
-              className="p-2 rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816]"
+              className="p-2 rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               aria-label="Previous day"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -553,7 +553,7 @@ export const DailyTimelineView: React.FC = () => {
             <button
               type="button"
               onClick={() => setSelectedDate(today)}
-              className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816]"
+              className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
             >
               Today
             </button>
@@ -561,12 +561,12 @@ export const DailyTimelineView: React.FC = () => {
               type="date"
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="px-2.5 py-1.5 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] tabular-nums"
+              className="px-2.5 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] tabular-nums"
             />
             <button
               type="button"
               onClick={() => setSelectedDate(addDays(selectedDate, 1))}
-              className="p-2 rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816]"
+              className="p-2 rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               aria-label="Next day"
             >
               <ChevronRight className="w-4 h-4" />
@@ -576,7 +576,7 @@ export const DailyTimelineView: React.FC = () => {
           <button
             type="button"
             onClick={() => openScheduleModal('study')}
-            className="px-3.5 py-2 text-xs font-medium rounded-lg border border-[var(--nexus-accent)] text-[var(--nexus-accent)] dark:text-[#E9D9C7] inline-flex items-center gap-1.5"
+            className="px-3.5 py-2 text-xs font-medium rounded-lg border border-[var(--nexus-accent)] text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] inline-flex items-center gap-1.5"
           >
             <BookOpen className="w-3.5 h-3.5" />
             <span>+ Study Block</span>
@@ -585,7 +585,7 @@ export const DailyTimelineView: React.FC = () => {
           <button
             type="button"
             onClick={() => openScheduleModal('event')}
-            className="px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9] inline-flex items-center gap-1.5"
+            className="px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] inline-flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>+ Event</span>
@@ -614,19 +614,19 @@ export const DailyTimelineView: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Main Chronological Stream */}
-        <div className="lg:col-span-2 rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-3">
-          <div className="flex items-center justify-between pb-3 border-b border-[#E9D9C7] dark:border-[#352925]">
+        <div className="lg:col-span-2 rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-3">
+          <div className="flex items-center justify-between pb-3 border-b border-[var(--nexus-border)]">
             <h2 className="text-sm font-semibold flex items-center gap-2">
               <Clock className="w-4 h-4 text-[var(--nexus-accent)]" />
               <span>Chronological Schedule ({schedulerPrefs.workStart} – {schedulerPrefs.workEnd})</span>
             </h2>
-            <span className="text-[11px] text-[#88776E] tabular-nums">
+            <span className="text-[11px] text-[var(--nexus-muted)] tabular-nums">
               {timedBlocks.filter((b) => b.kind !== 'break').length} blocks
             </span>
           </div>
 
           {timelineRows.length === 0 ? (
-            <div className="py-12 text-center text-xs text-[#88776E]">
+            <div className="py-12 text-center text-xs text-[var(--nexus-muted)]">
               Your day between {schedulerPrefs.workStart} and {schedulerPrefs.workEnd} is completely open.
             </div>
           ) : (
@@ -650,8 +650,8 @@ export const DailyTimelineView: React.FC = () => {
                   const eStr = minutesToTime(Math.min(g.endMin, g.startMin + 60));
                   return (
                     <React.Fragment key={`gap_${g.startMin}`}>
-                      <div className="px-3.5 py-2.5 rounded-lg border border-dashed border-[#E9D9C7] dark:border-[#352925] bg-[#F7F1E8]/35 dark:bg-[#161110]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div className="flex items-center gap-3 text-xs text-[#88776E] dark:text-[#B5A49B]">
+                      <div className="px-3.5 py-2.5 rounded-lg border border-dashed border-[var(--nexus-border)] bg-[var(--nexus-bg)]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="flex items-center gap-3 text-xs text-[var(--nexus-muted)]">
                           <span className="font-mono tabular-nums font-medium">
                             {minutesToTime(g.startMin)} – {minutesToTime(g.endMin)}
                           </span>
@@ -661,15 +661,15 @@ export const DailyTimelineView: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openScheduleModal('study', sStr, eStr)}
-                            className="text-[11px] font-medium text-[var(--nexus-accent)] dark:text-[#E9D9C7] hover:underline"
+                            className="text-[11px] font-medium text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] hover:underline"
                           >
                             + Study here
                           </button>
-                          <span className="text-[#E9D9C7] dark:text-[#352925]">|</span>
+                          <span className="text-[var(--nexus-border)]">|</span>
                           <button
                             type="button"
                             onClick={() => openScheduleModal('event', sStr, eStr)}
-                            className="text-[11px] font-medium text-[#88776E] hover:text-[#332823] dark:hover:text-[#F7F1E8] hover:underline"
+                            className="text-[11px] font-medium text-[var(--nexus-muted)] hover:text-[var(--nexus-text)] hover:underline"
                           >
                             + Event
                           </button>
@@ -696,16 +696,16 @@ export const DailyTimelineView: React.FC = () => {
                         b.hasConflict
                           ? 'border-amber-400 bg-amber-50/70 dark:bg-amber-950/25 dark:border-amber-700'
                           : isBreak
-                          ? 'border-[#E9D9C7]/60 dark:border-[#352925] bg-[#F7F1E8]/30 dark:bg-[#2C221E]/40'
-                          : 'border-[#E9D9C7] dark:border-[#352925] bg-[#F7F1E8]/55 dark:bg-[#2C221E]'
+                          ? 'border-[var(--nexus-border)]/60 bg-[var(--nexus-surface-subtle)]/30'
+                          : 'border-[var(--nexus-border)] bg-[var(--nexus-surface-subtle)]/55'
                       }`}
                     >
                       <div className="flex items-start gap-3 min-w-0">
                         <div className="w-24 shrink-0 pt-0.5">
-                          <p className="text-xs font-mono font-semibold tabular-nums text-[#332823] dark:text-[#F7F1E8]">
+                          <p className="text-xs font-mono font-semibold tabular-nums text-[var(--nexus-text)]">
                             {b.startTime}
                           </p>
-                          <p className="text-[11px] font-mono tabular-nums text-[#88776E]">
+                          <p className="text-[11px] font-mono tabular-nums text-[var(--nexus-muted)]">
                             to {b.endTime}
                           </p>
                         </div>
@@ -717,7 +717,7 @@ export const DailyTimelineView: React.FC = () => {
 
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            {isBreak && <Coffee className="w-3.5 h-3.5 text-[#88776E] shrink-0" />}
+                            {isBreak && <Coffee className="w-3.5 h-3.5 text-[var(--nexus-muted)] shrink-0" />}
                             {isFocus && <Timer className="w-3.5 h-3.5 text-[var(--nexus-accent)] shrink-0" />}
                             {b.completed && !isFocus && (
                               <CheckCircle2 className="w-3.5 h-3.5 text-[var(--nexus-accent)] shrink-0" />
@@ -725,14 +725,14 @@ export const DailyTimelineView: React.FC = () => {
                             <p
                               className={`text-sm font-medium truncate ${
                                 b.completed && !isFocus
-                                  ? 'line-through text-[#88776E]'
-                                  : 'text-[#332823] dark:text-[#F7F1E8]'
+                                  ? 'line-through text-[var(--nexus-muted)]'
+                                  : 'text-[var(--nexus-text)]'
                               }`}
                             >
                               {b.title}
                             </p>
                           </div>
-                          <p className="text-xs text-[#88776E] dark:text-[#B5A49B] mt-0.5 truncate">
+                          <p className="text-xs text-[var(--nexus-muted)] mt-0.5 truncate">
                             {b.subtitle}
                           </p>
                           {b.hasConflict && b.conflictWith && (
@@ -749,7 +749,7 @@ export const DailyTimelineView: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openEditBlock(b)}
-                            className="p-1.5 rounded-lg text-[#88776E] hover:text-[#332823] dark:hover:text-[#F7F1E8]"
+                            className="p-1.5 rounded-lg text-[var(--nexus-muted)] hover:text-[var(--nexus-text)]"
                             aria-label="Edit block"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
@@ -757,7 +757,7 @@ export const DailyTimelineView: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleDeleteBlock(b)}
-                            className="p-1.5 rounded-lg text-[#88776E] hover:text-red-700"
+                            className="p-1.5 rounded-lg text-[var(--nexus-muted)] hover:text-red-700"
                             aria-label="Delete block"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -782,13 +782,13 @@ export const DailyTimelineView: React.FC = () => {
 
         {/* Right Column: Anytime Tasks & Free Windows Summary */}
         <div className="space-y-5">
-          <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-3">
+          <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold">Flexible Tasks Due</h2>
-              <span className="text-xs text-[#88776E] tabular-nums">{anytimeTasks.length}</span>
+              <span className="text-xs text-[var(--nexus-muted)] tabular-nums">{anytimeTasks.length}</span>
             </div>
             {anytimeTasks.length === 0 ? (
-              <p className="text-xs text-[#88776E] py-4 text-center">
+              <p className="text-xs text-[var(--nexus-muted)] py-4 text-center">
                 No untimed tasks due on {selectedDate}.
               </p>
             ) : (
@@ -796,20 +796,20 @@ export const DailyTimelineView: React.FC = () => {
                 {anytimeTasks.map((t) => (
                   <div
                     key={t.id}
-                    className="p-2.5 rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#F7F1E8]/50 dark:bg-[#2C221E] flex items-center justify-between gap-2"
+                    className="p-2.5 rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface-subtle)]/50 flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
-                      <p className={`text-xs font-medium truncate ${t.completed ? 'line-through text-[#88776E]' : ''}`}>
+                      <p className={`text-xs font-medium truncate ${t.completed ? 'line-through text-[var(--nexus-muted)]' : ''}`}>
                         {t.title}
                       </p>
-                      <p className="text-[11px] text-[#88776E] tabular-nums">
+                      <p className="text-[11px] text-[var(--nexus-muted)] tabular-nums">
                         {t.category} · {t.estimatedMinutes}m est.
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => navigateTo('tasks', t.id)}
-                      className="text-[11px] font-medium text-[var(--nexus-accent)] dark:text-[#E9D9C7] shrink-0"
+                      className="text-[11px] font-medium text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] shrink-0"
                     >
                       Open
                     </button>
@@ -819,13 +819,13 @@ export const DailyTimelineView: React.FC = () => {
             )}
           </div>
 
-          <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-3">
+          <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-3">
             <h2 className="text-sm font-semibold flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[var(--nexus-accent)]" />
               <span>Open Time Windows</span>
             </h2>
             {freeWindows.length === 0 ? (
-              <p className="text-xs text-[#88776E]">
+              <p className="text-xs text-[var(--nexus-muted)]">
                 No open gaps ≥25m remain in working hours ({schedulerPrefs.workStart}–{schedulerPrefs.workEnd}).
               </p>
             ) : (
@@ -833,13 +833,13 @@ export const DailyTimelineView: React.FC = () => {
                 {freeWindows.map((g) => (
                   <div
                     key={g.startMin}
-                    className="p-2.5 rounded-lg bg-[#F7F1E8]/60 dark:bg-[#2C221E] flex items-center justify-between gap-2 text-xs"
+                    className="p-2.5 rounded-lg bg-[var(--nexus-surface-subtle)]/60 flex items-center justify-between gap-2 text-xs"
                   >
                     <div>
                       <p className="font-mono font-medium tabular-nums">
                         {minutesToTime(g.startMin)} – {minutesToTime(g.endMin)}
                       </p>
-                      <p className="text-[11px] text-[#88776E] tabular-nums">
+                      <p className="text-[11px] text-[var(--nexus-muted)] tabular-nums">
                         {formatMinutesHuman(g.durationMin)} available
                       </p>
                     </div>
@@ -852,7 +852,7 @@ export const DailyTimelineView: React.FC = () => {
                           minutesToTime(Math.min(g.endMin, g.startMin + schedulerPrefs.sessionMinutes))
                         )
                       }
-                      className="px-2.5 py-1 rounded bg-[var(--nexus-accent)] text-[#FFFDF9] text-[11px] font-medium"
+                      className="px-2.5 py-1 rounded bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] text-[11px] font-medium"
                     >
                       Fill Slot
                     </button>
@@ -862,12 +862,12 @@ export const DailyTimelineView: React.FC = () => {
             )}
           </div>
 
-          <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4 flex items-center justify-between">
-            <span className="text-xs text-[#88776E]">Need monthly overview?</span>
+          <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4 flex items-center justify-between">
+            <span className="text-xs text-[var(--nexus-muted)]">Need monthly overview?</span>
             <button
               type="button"
               onClick={() => navigateTo('calendar')}
-              className="text-xs font-medium text-[var(--nexus-accent)] dark:text-[#E9D9C7] inline-flex items-center gap-1 hover:underline"
+              className="text-xs font-medium text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] inline-flex items-center gap-1 hover:underline"
             >
               <Calendar className="w-3.5 h-3.5" />
               <span>Open Full Calendar</span>
@@ -893,14 +893,14 @@ export const DailyTimelineView: React.FC = () => {
       >
         <form onSubmit={handleSaveTimelineItem} className="space-y-4">
           {!editingEvent && !editingStudy && (
-            <div className="flex items-center gap-1 p-1 rounded-lg bg-[#E9D9C7]/55 dark:bg-[#2C221E] w-fit">
+            <div className="flex items-center gap-1 p-1 rounded-lg bg-[var(--nexus-surface-subtle)]/55 w-fit">
               <button
                 type="button"
                 onClick={() => setAddTarget('event')}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md ${
                   addTarget === 'event'
-                    ? 'bg-[#FFFDF9] dark:bg-[#1F1816] text-[#332823] dark:text-[#F7F1E8] shadow-sm'
-                    : 'text-[#88776E]'
+                    ? 'bg-[var(--nexus-surface)] text-[var(--nexus-text)] shadow-sm'
+                    : 'text-[var(--nexus-muted)]'
                 }`}
               >
                 Calendar Event
@@ -910,8 +910,8 @@ export const DailyTimelineView: React.FC = () => {
                 onClick={() => setAddTarget('study')}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md ${
                   addTarget === 'study'
-                    ? 'bg-[#FFFDF9] dark:bg-[#1F1816] text-[#332823] dark:text-[#F7F1E8] shadow-sm'
-                    : 'text-[#88776E]'
+                    ? 'bg-[var(--nexus-surface)] text-[var(--nexus-text)] shadow-sm'
+                    : 'text-[var(--nexus-muted)]'
                 }`}
               >
                 Study Session
@@ -928,7 +928,7 @@ export const DailyTimelineView: React.FC = () => {
               required
               value={formTitle}
               onChange={(e) => setFormTitle(e.target.value)}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
             />
           </div>
 
@@ -940,7 +940,7 @@ export const DailyTimelineView: React.FC = () => {
                 required
                 value={formStart}
                 onChange={(e) => setFormStart(e.target.value)}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
             <div>
@@ -950,7 +950,7 @@ export const DailyTimelineView: React.FC = () => {
                 required
                 value={formEnd}
                 onChange={(e) => setFormEnd(e.target.value)}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
             <div>
@@ -961,7 +961,7 @@ export const DailyTimelineView: React.FC = () => {
                 <select
                   value={formCourseId}
                   onChange={(e) => setFormCourseId(e.target.value)}
-                  className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 >
                   <option value="">General Study</option>
                   {db.courses.map((c) => (
@@ -974,7 +974,7 @@ export const DailyTimelineView: React.FC = () => {
                 <select
                   value={formEventType}
                   onChange={(e) => setFormEventType(e.target.value as CalendarEventType)}
-                  className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 >
                   <option value="personal">Personal</option>
                   <option value="exam">Exam</option>
@@ -994,7 +994,7 @@ export const DailyTimelineView: React.FC = () => {
               type="text"
               value={formLocation}
               onChange={(e) => setFormLocation(e.target.value)}
-              className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
             />
           </div>
 
@@ -1004,21 +1004,21 @@ export const DailyTimelineView: React.FC = () => {
               rows={2}
               value={formNotes}
               onChange={(e) => setFormNotes(e.target.value)}
-              className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#E9D9C7] dark:border-[#352925]">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[var(--nexus-border)]">
             <button
               type="button"
               onClick={() => setAddOpen(false)}
-              className="px-4 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925]"
+              className="px-4 py-2 text-xs rounded-lg border border-[var(--nexus-border)]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9]"
+              className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
             >
               Save to Timeline
             </button>

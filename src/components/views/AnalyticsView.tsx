@@ -41,14 +41,14 @@ const DeltaBadge: React.FC<{
 }> = ({ value, suffix = '', formatMinutes = false }) => {
   if (value === null) {
     return (
-      <span className="text-[11px] text-[#88776E] dark:text-[#B5A49B]">
+      <span className="text-[11px] text-[var(--nexus-muted)]">
         No prior period data
       </span>
     );
   }
   if (value === 0) {
     return (
-      <span className="text-[11px] text-[#88776E] dark:text-[#B5A49B] tabular-nums">
+      <span className="text-[11px] text-[var(--nexus-muted)] tabular-nums">
         Unchanged vs prior
       </span>
     );
@@ -63,7 +63,7 @@ const DeltaBadge: React.FC<{
       className={`inline-flex items-center gap-0.5 text-[11px] font-medium tabular-nums ${
         positive
           ? 'text-emerald-700 dark:text-emerald-400'
-          : 'text-[#8B4052] dark:text-[#E2959B]'
+          : 'text-[var(--nexus-accent-soft)]'
       }`}
     >
       {positive ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
@@ -163,7 +163,7 @@ export const AnalyticsView: React.FC = () => {
     for (const s of completed) {
       bySubject[s.subjectName] = (bySubject[s.subjectName] || 0) + s.durationMinutes;
     }
-    const palette = ['#641F35', '#8B4052', '#B77B80', '#332823', '#88776E'];
+    const palette = ['var(--nexus-accent)', 'var(--nexus-accent-soft)', 'var(--nexus-rose)', 'var(--nexus-text)', 'var(--nexus-muted)'];
     const slices = Object.entries(bySubject).map(([label, mins], idx) => ({
       label,
       value: Math.round((mins / 60) * 10) / 10,
@@ -216,15 +216,15 @@ export const AnalyticsView: React.FC = () => {
       {/* Header & View Tabs */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-[#332823] dark:text-[#F7F1E8]">
+          <h1 className="text-xl font-semibold text-[var(--nexus-text)]">
             Analytics & Reports
           </h1>
-          <p className="text-xs text-[#88776E] dark:text-[#B5A49B] mt-0.5">
+          <p className="text-xs text-[var(--nexus-muted)] mt-0.5">
             Computed deterministically from your recorded tasks, study sessions, focus blocks, habits, and grades.
           </p>
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#E9D9C7]/55 dark:bg-[#2C221E] w-fit">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-[var(--nexus-surface-subtle)]/55 w-fit">
           {(
             [
               ['monthly', 'Monthly Report'],
@@ -238,8 +238,8 @@ export const AnalyticsView: React.FC = () => {
               onClick={() => setTab(k)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
                 tab === k
-                  ? 'bg-[#FFFDF9] dark:bg-[#1F1816] text-[#332823] dark:text-[#F7F1E8] shadow-sm'
-                  : 'text-[#88776E] dark:text-[#B5A49B]'
+                  ? 'bg-[var(--nexus-surface)] text-[var(--nexus-text)] shadow-sm'
+                  : 'text-[var(--nexus-muted)]'
               }`}
             >
               {label}
@@ -252,28 +252,28 @@ export const AnalyticsView: React.FC = () => {
       {tab === 'monthly' && (
         <div className="space-y-5">
           {/* Month Navigation Toolbar */}
-          <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setSelectedMonth((m) => shiftYearMonth(m, -1))}
-                className="p-2 rounded-lg border border-[#E9D9C7] dark:border-[#352925] hover:bg-[#F7F1E8] dark:hover:bg-[#2C221E]"
+                className="p-2 rounded-lg border border-[var(--nexus-border)] hover:bg-[var(--nexus-surface-subtle)]"
                 aria-label="Previous month"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <div className="px-2 min-w-[160px] text-center">
-                <p className="text-sm font-semibold text-[#332823] dark:text-[#F7F1E8]">
+                <p className="text-sm font-semibold text-[var(--nexus-text)]">
                   {monthlyReport.monthLabel}
                 </p>
-                <p className="text-[11px] text-[#88776E] dark:text-[#B5A49B] tabular-nums">
+                <p className="text-[11px] text-[var(--nexus-muted)] tabular-nums">
                   {monthlyReport.daysInMonth} days
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedMonth((m) => shiftYearMonth(m, 1))}
-                className="p-2 rounded-lg border border-[#E9D9C7] dark:border-[#352925] hover:bg-[#F7F1E8] dark:hover:bg-[#2C221E]"
+                className="p-2 rounded-lg border border-[var(--nexus-border)] hover:bg-[var(--nexus-surface-subtle)]"
                 aria-label="Next month"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -287,14 +287,14 @@ export const AnalyticsView: React.FC = () => {
                 onChange={(e) => {
                   if (e.target.value) setSelectedMonth(e.target.value);
                 }}
-                className="px-3 py-1.5 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="px-3 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 aria-label="Select month"
               />
               {selectedMonth !== getYearMonth(today) && (
                 <button
                   type="button"
                   onClick={() => setSelectedMonth(getYearMonth(today))}
-                  className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#E9D9C7] dark:border-[#352925] hover:bg-[#F7F1E8] dark:hover:bg-[#2C221E]"
+                  className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--nexus-border)] hover:bg-[var(--nexus-surface-subtle)]"
                 >
                   Current Month
                 </button>
@@ -303,12 +303,12 @@ export const AnalyticsView: React.FC = () => {
           </div>
 
           {!monthlyReport.hasAnyMonthData ? (
-            <div className="rounded-xl border border-dashed border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-10 text-center space-y-2">
-              <Calendar className="w-6 h-6 mx-auto text-[#88776E]" />
-              <p className="text-sm font-medium text-[#332823] dark:text-[#F7F1E8]">
+            <div className="rounded-xl border border-dashed border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-10 text-center space-y-2">
+              <Calendar className="w-6 h-6 mx-auto text-[var(--nexus-muted)]" />
+              <p className="text-sm font-medium text-[var(--nexus-text)]">
                 No recorded productivity data for {monthlyReport.monthLabel}
               </p>
-              <p className="text-xs text-[#88776E] dark:text-[#B5A49B] max-w-md mx-auto">
+              <p className="text-xs text-[var(--nexus-muted)] max-w-md mx-auto">
                 NEXUS never generates synthetic history. Complete tasks, log focus blocks, study sessions, or track habits during this month to populate real metrics.
               </p>
             </div>
@@ -316,12 +316,12 @@ export const AnalyticsView: React.FC = () => {
 
           {/* Monthly KPIs with MoM Comparison */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4 space-y-1">
-              <p className="text-xs text-[#88776E] dark:text-[#B5A49B]">Monthly Completion Rate</p>
-              <p className="text-2xl font-semibold tabular-nums text-[#332823] dark:text-[#F7F1E8]">
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4 space-y-1">
+              <p className="text-xs text-[var(--nexus-muted)]">Monthly Completion Rate</p>
+              <p className="text-2xl font-semibold tabular-nums text-[var(--nexus-text)]">
                 {monthlyReport.taskCompletionRate}%
               </p>
-              <p className="text-xs text-[#88776E] dark:text-[#B5A49B] tabular-nums">
+              <p className="text-xs text-[var(--nexus-muted)] tabular-nums">
                 {monthlyReport.tasksCompleted} / {monthlyReport.tasksPlanned} planned tasks
               </p>
               <div className="pt-1">
@@ -329,12 +329,12 @@ export const AnalyticsView: React.FC = () => {
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4 space-y-1">
-              <p className="text-xs text-[#88776E] dark:text-[#B5A49B]">Focus Time Analytics</p>
-              <p className="text-2xl font-semibold tabular-nums text-[#332823] dark:text-[#F7F1E8]">
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4 space-y-1">
+              <p className="text-xs text-[var(--nexus-muted)]">Focus Time Analytics</p>
+              <p className="text-2xl font-semibold tabular-nums text-[var(--nexus-text)]">
                 {formatMinutesHuman(monthlyReport.focusTotalMinutes)}
               </p>
-              <p className="text-xs text-[#88776E] dark:text-[#B5A49B] tabular-nums">
+              <p className="text-xs text-[var(--nexus-muted)] tabular-nums">
                 {monthlyReport.focusSessionCount} sessions · avg {monthlyReport.focusDailyAvgMinutes}m/day
               </p>
               <div className="pt-1">
@@ -342,12 +342,12 @@ export const AnalyticsView: React.FC = () => {
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4 space-y-1">
-              <p className="text-xs text-[#88776E] dark:text-[#B5A49B]">Study Consistency</p>
-              <p className="text-2xl font-semibold tabular-nums text-[#332823] dark:text-[#F7F1E8]">
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4 space-y-1">
+              <p className="text-xs text-[var(--nexus-muted)]">Study Consistency</p>
+              <p className="text-2xl font-semibold tabular-nums text-[var(--nexus-text)]">
                 {formatMinutesHuman(monthlyReport.studyTotalMinutes)}
               </p>
-              <p className="text-xs text-[#88776E] dark:text-[#B5A49B] tabular-nums">
+              <p className="text-xs text-[var(--nexus-muted)] tabular-nums">
                 {monthlyReport.studySessionsCompleted}/{monthlyReport.studySessionsPlanned} sessions · {monthlyReport.studyActiveDays} active days ({monthlyReport.studyConsistencyPct}%)
               </p>
               <div className="pt-1">
@@ -355,12 +355,12 @@ export const AnalyticsView: React.FC = () => {
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4 space-y-1">
-              <p className="text-xs text-[#88776E] dark:text-[#B5A49B]">Habit Consistency</p>
-              <p className="text-2xl font-semibold tabular-nums text-[#332823] dark:text-[#F7F1E8]">
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4 space-y-1">
+              <p className="text-xs text-[var(--nexus-muted)]">Habit Consistency</p>
+              <p className="text-2xl font-semibold tabular-nums text-[var(--nexus-text)]">
                 {monthlyReport.habitConsistencyPct}%
               </p>
-              <p className="text-xs text-[#88776E] dark:text-[#B5A49B] tabular-nums">
+              <p className="text-xs text-[var(--nexus-muted)] tabular-nums">
                 {monthlyReport.habitsCompletedTotal}/{monthlyReport.habitsScheduledTotal} checks · best streak {monthlyReport.bestHabitLongestStreak}d
               </p>
               <div className="pt-1">
@@ -372,17 +372,17 @@ export const AnalyticsView: React.FC = () => {
           {/* Daily Productivity Chart + Monthly Heatmap */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Daily Productivity Interactive Chart */}
-            <section className="lg:col-span-7 rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-4">
+            <section className="lg:col-span-7 rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-semibold text-[#332823] dark:text-[#F7F1E8]">
+                  <h2 className="text-sm font-semibold text-[var(--nexus-text)]">
                     Daily Productivity Across {monthlyReport.monthLabel}
                   </h2>
-                  <p className="text-[11px] text-[#88776E] dark:text-[#B5A49B]">
+                  <p className="text-[11px] text-[var(--nexus-muted)]">
                     Hover any day column to view exact tasks, focus, and study minutes.
                   </p>
                 </div>
-                <div className="flex items-center gap-1 p-0.5 rounded-lg bg-[#F7F1E8] dark:bg-[#2C221E] w-fit">
+                <div className="flex items-center gap-1 p-0.5 rounded-lg bg-[var(--nexus-surface-subtle)] w-fit">
                   {(
                     [
                       ['combined', 'Score'],
@@ -397,8 +397,8 @@ export const AnalyticsView: React.FC = () => {
                       onClick={() => setDailyMetric(m)}
                       className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors ${
                         dailyMetric === m
-                          ? 'bg-[#FFFDF9] dark:bg-[#1F1816] text-[#332823] dark:text-[#F7F1E8] shadow-sm'
-                          : 'text-[#88776E] dark:text-[#B5A49B]'
+                          ? 'bg-[var(--nexus-surface)] text-[var(--nexus-text)] shadow-sm'
+                          : 'text-[var(--nexus-muted)]'
                       }`}
                     >
                       {label}
@@ -428,7 +428,7 @@ export const AnalyticsView: React.FC = () => {
                       onMouseLeave={() => setHoveredDayIdx(null)}
                     >
                       {hovered && (
-                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 z-20 px-2.5 py-1.5 rounded-lg bg-[#332823] text-[#FFFDF9] text-[11px] whitespace-nowrap shadow-lg pointer-events-none tabular-nums">
+                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 z-20 px-2.5 py-1.5 rounded-lg bg-[var(--nexus-text)] text-[var(--nexus-surface)] text-[11px] whitespace-nowrap shadow-lg pointer-events-none tabular-nums">
                           <p className="font-semibold">{formatShortDate(d.dateKey)}</p>
                           <p>
                             {d.tasksCompleted} tasks · {formatMinutesHuman(d.focusMinutes)} focus ·{' '}
@@ -447,14 +447,14 @@ export const AnalyticsView: React.FC = () => {
                                   ? 'rgba(139, 64, 82, 0.22)'
                                   : 'rgba(136, 119, 110, 0.14)'
                                 : dailyMetric === 'focus'
-                                  ? '#8B4052'
+                                  ? 'var(--nexus-accent-soft)'
                                   : dailyMetric === 'study'
-                                    ? '#B77B80'
+                                    ? 'var(--nexus-rose)'
                                     : 'var(--nexus-accent, #641F35)',
                           }}
                         />
                       </div>
-                      <span className="mt-1.5 text-[9px] text-[#88776E] dark:text-[#B5A49B] tabular-nums">
+                      <span className="mt-1.5 text-[9px] text-[var(--nexus-muted)] tabular-nums">
                         {d.dayNum === 1 || d.dayNum % 5 === 0 || d.dayNum === monthlyReport.daysInMonth
                           ? d.dayNum
                           : ''}
@@ -466,12 +466,12 @@ export const AnalyticsView: React.FC = () => {
             </section>
 
             {/* Monthly Contribution Heatmap */}
-            <section className="lg:col-span-5 rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-3">
+            <section className="lg:col-span-5 rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-3">
               <div>
-                <h2 className="text-sm font-semibold text-[#332823] dark:text-[#F7F1E8]">
+                <h2 className="text-sm font-semibold text-[var(--nexus-text)]">
                   Monthly Productivity Heatmap
                 </h2>
-                <p className="text-[11px] text-[#88776E] dark:text-[#B5A49B]">
+                <p className="text-[11px] text-[var(--nexus-muted)]">
                   Distinguishes days with no recorded data from tracked days with zero completed activity.
                 </p>
               </div>
@@ -481,48 +481,48 @@ export const AnalyticsView: React.FC = () => {
 
           {/* Productivity Trends, Most/Least Productive Days & Weekly Habit Slices */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <section className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-4">
+            <section className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-[#332823] dark:text-[#F7F1E8] flex items-center gap-2">
+                <h2 className="text-sm font-semibold text-[var(--nexus-text)] flex items-center gap-2">
                   <TrendingUp className="w-4 h-4 text-[var(--nexus-accent)]" />
                   <span>Productivity Trends & Highlights</span>
                 </h2>
-                <span className="text-[11px] text-[#88776E] dark:text-[#B5A49B]">
+                <span className="text-[11px] text-[var(--nexus-muted)]">
                   vs {monthlyReport.previousMonth.monthLabel}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-3.5 rounded-lg bg-[#F7F1E8]/75 dark:bg-[#2C221E] space-y-1">
-                  <p className="text-[11px] font-medium text-[#88776E] dark:text-[#B5A49B]">
+                <div className="p-3.5 rounded-lg bg-[var(--nexus-surface-subtle)]/75 space-y-1">
+                  <p className="text-[11px] font-medium text-[var(--nexus-muted)]">
                     Most Productive Day
                   </p>
                   {monthlyReport.mostProductiveDay ? (
                     <>
-                      <p className="text-sm font-semibold text-[#332823] dark:text-[#F7F1E8]">
+                      <p className="text-sm font-semibold text-[var(--nexus-text)]">
                         {formatShortDate(monthlyReport.mostProductiveDay.dateKey)}
                       </p>
-                      <p className="text-xs text-[#88776E] dark:text-[#B5A49B] tabular-nums">
+                      <p className="text-xs text-[var(--nexus-muted)] tabular-nums">
                         {monthlyReport.mostProductiveDay.tasksCompleted} tasks ·{' '}
                         {formatMinutesHuman(monthlyReport.mostProductiveDay.focusMinutes)} focus ·{' '}
                         {formatMinutesHuman(monthlyReport.mostProductiveDay.studyMinutes)} study
                       </p>
                     </>
                   ) : (
-                    <p className="text-xs text-[#88776E]">No completed activity recorded yet.</p>
+                    <p className="text-xs text-[var(--nexus-muted)]">No completed activity recorded yet.</p>
                   )}
                 </div>
 
-                <div className="p-3.5 rounded-lg bg-[#F7F1E8]/75 dark:bg-[#2C221E] space-y-1">
-                  <p className="text-[11px] font-medium text-[#88776E] dark:text-[#B5A49B]">
+                <div className="p-3.5 rounded-lg bg-[var(--nexus-surface-subtle)]/75 space-y-1">
+                  <p className="text-[11px] font-medium text-[var(--nexus-muted)]">
                     Lowest Active Day
                   </p>
                   {monthlyReport.leastProductiveDay ? (
                     <>
-                      <p className="text-sm font-semibold text-[#332823] dark:text-[#F7F1E8]">
+                      <p className="text-sm font-semibold text-[var(--nexus-text)]">
                         {formatShortDate(monthlyReport.leastProductiveDay.dateKey)}
                       </p>
-                      <p className="text-xs text-[#88776E] dark:text-[#B5A49B] tabular-nums">
+                      <p className="text-xs text-[var(--nexus-muted)] tabular-nums">
                         {monthlyReport.leastProductiveDay.tasksCompleted}/
                         {monthlyReport.leastProductiveDay.tasksPlanned} tasks ·{' '}
                         {monthlyReport.leastProductiveDay.habitsCompleted}/
@@ -530,32 +530,32 @@ export const AnalyticsView: React.FC = () => {
                       </p>
                     </>
                   ) : (
-                    <p className="text-xs text-[#88776E]">Needs 2+ tracked days to compare.</p>
+                    <p className="text-xs text-[var(--nexus-muted)]">Needs 2+ tracked days to compare.</p>
                   )}
                 </div>
               </div>
 
               {/* Month-over-Month summary bullets */}
-              <div className="pt-2 border-t border-[#E9D9C7] dark:border-[#352925] space-y-2 text-xs">
+              <div className="pt-2 border-t border-[var(--nexus-border)] space-y-2 text-xs">
                 {!monthlyReport.previousMonth.hasData ? (
-                  <p className="text-[#88776E] dark:text-[#B5A49B]">
+                  <p className="text-[var(--nexus-muted)]">
                     Previous month ({monthlyReport.previousMonth.monthLabel}) has no recorded data for trend comparison.
                   </p>
                 ) : (
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="flex items-center justify-between p-2 rounded border border-[#E9D9C7]/80 dark:border-[#352925]">
+                    <div className="flex items-center justify-between p-2 rounded border border-[var(--nexus-border)]/80">
                       <span>Task Rate</span>
                       <DeltaBadge value={monthlyReport.previousMonth.taskRateDelta} suffix=" pts" />
                     </div>
-                    <div className="flex items-center justify-between p-2 rounded border border-[#E9D9C7]/80 dark:border-[#352925]">
+                    <div className="flex items-center justify-between p-2 rounded border border-[var(--nexus-border)]/80">
                       <span>Focus Time</span>
                       <DeltaBadge value={monthlyReport.previousMonth.focusPctDelta} suffix="%" />
                     </div>
-                    <div className="flex items-center justify-between p-2 rounded border border-[#E9D9C7]/80 dark:border-[#352925]">
+                    <div className="flex items-center justify-between p-2 rounded border border-[var(--nexus-border)]/80">
                       <span>Study Time</span>
                       <DeltaBadge value={monthlyReport.previousMonth.studyPctDelta} suffix="%" />
                     </div>
-                    <div className="flex items-center justify-between p-2 rounded border border-[#E9D9C7]/80 dark:border-[#352925]">
+                    <div className="flex items-center justify-between p-2 rounded border border-[var(--nexus-border)]/80">
                       <span>Habits</span>
                       <DeltaBadge value={monthlyReport.previousMonth.habitRateDelta} suffix=" pts" />
                     </div>
@@ -565,19 +565,19 @@ export const AnalyticsView: React.FC = () => {
             </section>
 
             {/* Habit Weekly Consistency & Streak Breakdown */}
-            <section className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-4">
+            <section className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-[#332823] dark:text-[#F7F1E8] flex items-center gap-2">
-                  <Flame className="w-4 h-4 text-[#8B4052]" />
+                <h2 className="text-sm font-semibold text-[var(--nexus-text)] flex items-center gap-2">
+                  <Flame className="w-4 h-4 text-[var(--nexus-accent-soft)]" />
                   <span>Habit Weekly Consistency & Streaks</span>
                 </h2>
-                <span className="text-xs font-medium text-[#88776E] tabular-nums">
+                <span className="text-xs font-medium text-[var(--nexus-muted)] tabular-nums">
                   Current best: {monthlyReport.bestHabitCurrentStreak}d
                 </span>
               </div>
 
               {db.habits.length === 0 ? (
-                <p className="text-xs text-[#88776E] py-6 text-center">
+                <p className="text-xs text-[var(--nexus-muted)] py-6 text-center">
                   Create habits in the Habits workspace to track weekly and monthly consistency.
                 </p>
               ) : (
@@ -585,15 +585,15 @@ export const AnalyticsView: React.FC = () => {
                   {monthlyReport.weeklyHabitSlices.map((wk) => (
                     <div key={wk.label} className="space-y-1">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-medium text-[#332823] dark:text-[#F7F1E8]">
+                        <span className="font-medium text-[var(--nexus-text)]">
                           {wk.label}{' '}
-                          <span className="text-[#88776E] font-normal">({wk.rangeLabel})</span>
+                          <span className="text-[var(--nexus-muted)] font-normal">({wk.rangeLabel})</span>
                         </span>
-                        <span className="tabular-nums text-[#88776E] dark:text-[#B5A49B]">
+                        <span className="tabular-nums text-[var(--nexus-muted)]">
                           {wk.scheduled > 0 ? `${wk.completed}/${wk.scheduled} (${wk.rate}%)` : 'No scheduled days'}
                         </span>
                       </div>
-                      <div className="h-2 rounded-full bg-[#E9D9C7]/70 dark:bg-[#352925] overflow-hidden">
+                      <div className="h-2 rounded-full bg-[var(--nexus-border)]/70 overflow-hidden">
                         <div
                           className="h-full rounded-full bg-[var(--nexus-accent)] transition-all"
                           style={{ width: `${wk.rate}%` }}
@@ -612,28 +612,28 @@ export const AnalyticsView: React.FC = () => {
       {tab === 'weekly' && (
         <div className="space-y-5">
           {/* Week Navigation */}
-          <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setSelectedWeekStart((w) => addDays(w, -7))}
-                className="p-2 rounded-lg border border-[#E9D9C7] dark:border-[#352925] hover:bg-[#F7F1E8] dark:hover:bg-[#2C221E]"
+                className="p-2 rounded-lg border border-[var(--nexus-border)] hover:bg-[var(--nexus-surface-subtle)]"
                 aria-label="Previous week"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <div className="px-2 min-w-[180px] text-center">
-                <p className="text-sm font-semibold text-[#332823] dark:text-[#F7F1E8]">
+                <p className="text-sm font-semibold text-[var(--nexus-text)]">
                   {weeklyReview.rangeLabel}
                 </p>
-                <p className="text-[11px] text-[#88776E] dark:text-[#B5A49B]">
+                <p className="text-[11px] text-[var(--nexus-muted)]">
                   {selectedWeekStart === currentWeekStart ? 'Current Week' : 'Weekly Review'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedWeekStart((w) => addDays(w, 7))}
-                className="p-2 rounded-lg border border-[#E9D9C7] dark:border-[#352925] hover:bg-[#F7F1E8] dark:hover:bg-[#2C221E]"
+                className="p-2 rounded-lg border border-[var(--nexus-border)] hover:bg-[var(--nexus-surface-subtle)]"
                 aria-label="Next week"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -644,7 +644,7 @@ export const AnalyticsView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedWeekStart(currentWeekStart)}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#E9D9C7] dark:border-[#352925] hover:bg-[#F7F1E8] dark:hover:bg-[#2C221E]"
+                className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--nexus-border)] hover:bg-[var(--nexus-surface-subtle)]"
               >
                 Jump to This Week
               </button>
@@ -652,19 +652,19 @@ export const AnalyticsView: React.FC = () => {
           </div>
 
           {/* Deterministic Summary Banner */}
-          <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#F7F1E8]/80 dark:bg-[#241C19] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-bg)]/80 dark:bg-[#241C19] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold text-[#8B4052] dark:text-[#B77B80]">
+              <p className="text-xs font-semibold text-[var(--nexus-accent-soft)]">
                 Automated Weekly Summary
               </p>
-              <p className="text-sm text-[#332823] dark:text-[#F7F1E8] mt-1">
+              <p className="text-sm text-[var(--nexus-text)] mt-1">
                 {weeklyReview.summaryText}
               </p>
             </div>
             {weeklyReview.mostProductiveDay && (
-              <div className="shrink-0 px-3.5 py-2 rounded-lg bg-[#FFFDF9] dark:bg-[#1F1816] border border-[#E9D9C7] dark:border-[#352925] text-right">
-                <p className="text-[11px] text-[#88776E]">Most Productive Day</p>
-                <p className="text-xs font-semibold text-[#332823] dark:text-[#F7F1E8]">
+              <div className="shrink-0 px-3.5 py-2 rounded-lg bg-[var(--nexus-surface)] border border-[var(--nexus-border)] text-right">
+                <p className="text-[11px] text-[var(--nexus-muted)]">Most Productive Day</p>
+                <p className="text-xs font-semibold text-[var(--nexus-text)]">
                   {weeklyReview.mostProductiveDay.label} ({formatShortDate(weeklyReview.mostProductiveDay.dateKey)})
                 </p>
               </div>
@@ -673,65 +673,65 @@ export const AnalyticsView: React.FC = () => {
 
           {/* Weekly KPI Row */}
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4 space-y-1">
-              <p className="text-xs text-[#88776E]">Tasks Completed</p>
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4 space-y-1">
+              <p className="text-xs text-[var(--nexus-muted)]">Tasks Completed</p>
               <p className="text-2xl font-semibold tabular-nums">
                 {weeklyReview.tasksCompleted}
-                <span className="text-sm font-normal text-[#88776E]"> / {weeklyReview.tasksPlanned}</span>
+                <span className="text-sm font-normal text-[var(--nexus-muted)]"> / {weeklyReview.tasksPlanned}</span>
               </p>
-              <p className="text-[11px] text-[#88776E] tabular-nums">
+              <p className="text-[11px] text-[var(--nexus-muted)] tabular-nums">
                 {weeklyReview.taskCompletionRate}% completion · {weeklyReview.postponedOrOverdueCount} unfinished
               </p>
               <DeltaBadge value={weeklyReview.previousWeek.tasksCompletedDelta} />
             </div>
 
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4 space-y-1">
-              <p className="text-xs text-[#88776E]">Focus Hours</p>
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4 space-y-1">
+              <p className="text-xs text-[var(--nexus-muted)]">Focus Hours</p>
               <p className="text-2xl font-semibold tabular-nums">
                 {formatMinutesHuman(weeklyReview.focusTotalMinutes)}
               </p>
-              <p className="text-[11px] text-[#88776E] tabular-nums">
+              <p className="text-[11px] text-[var(--nexus-muted)] tabular-nums">
                 {weeklyReview.focusSessionCount} completed blocks
               </p>
               <DeltaBadge value={weeklyReview.previousWeek.focusMinutesDelta} formatMinutes />
             </div>
 
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4 space-y-1">
-              <p className="text-xs text-[#88776E]">Study Hours</p>
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4 space-y-1">
+              <p className="text-xs text-[var(--nexus-muted)]">Study Hours</p>
               <p className="text-2xl font-semibold tabular-nums">
                 {formatMinutesHuman(weeklyReview.studyTotalMinutes)}
               </p>
-              <p className="text-[11px] text-[#88776E] tabular-nums">
+              <p className="text-[11px] text-[var(--nexus-muted)] tabular-nums">
                 {weeklyReview.studySessionsCompleted}/{weeklyReview.studySessionsPlanned} sessions · {weeklyReview.revisionsLogged} revisions
               </p>
               <DeltaBadge value={weeklyReview.previousWeek.studyMinutesDelta} formatMinutes />
             </div>
 
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4 space-y-1">
-              <p className="text-xs text-[#88776E]">Habit Rate</p>
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4 space-y-1">
+              <p className="text-xs text-[var(--nexus-muted)]">Habit Rate</p>
               <p className="text-2xl font-semibold tabular-nums">
                 {weeklyReview.habitCompletionRate}%
               </p>
-              <p className="text-[11px] text-[#88776E] tabular-nums">
+              <p className="text-[11px] text-[var(--nexus-muted)] tabular-nums">
                 {weeklyReview.habitsCompleted}/{weeklyReview.habitsScheduled} scheduled
               </p>
               <DeltaBadge value={weeklyReview.previousWeek.habitRateDelta} suffix=" pts" />
             </div>
 
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4 col-span-2 lg:col-span-1 space-y-1">
-              <p className="text-xs text-[#88776E]">Worship Highlights</p>
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4 col-span-2 lg:col-span-1 space-y-1">
+              <p className="text-xs text-[var(--nexus-muted)]">Worship Highlights</p>
               <p className="text-2xl font-semibold tabular-nums">
                 {weeklyReview.prayersLogged}
-                <span className="text-xs font-normal text-[#88776E]"> prayers</span>
+                <span className="text-xs font-normal text-[var(--nexus-muted)]"> prayers</span>
               </p>
-              <p className="text-[11px] text-[#88776E] tabular-nums">
+              <p className="text-[11px] text-[var(--nexus-muted)] tabular-nums">
                 {weeklyReview.quranPagesRead} Quran pages read
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <section className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-3">
+            <section className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-3">
               <h2 className="text-sm font-semibold">
                 7-Day Output (Tasks vs Study/Focus Hours)
               </h2>
@@ -741,13 +741,13 @@ export const AnalyticsView: React.FC = () => {
               />
             </section>
 
-            <section className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-3">
+            <section className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-3">
               <h2 className="text-sm font-semibold flex items-center gap-2">
                 <Clock className="w-4 h-4 text-[var(--nexus-accent)]" />
                 <span>Areas Needing Attention</span>
               </h2>
               {weeklyReview.areasNeedingAttention.length === 0 ? (
-                <div className="py-8 text-center text-xs text-[#88776E] border border-dashed border-[#E9D9C7] dark:border-[#352925] rounded-lg">
+                <div className="py-8 text-center text-xs text-[var(--nexus-muted)] border border-dashed border-[var(--nexus-border)] rounded-lg">
                   No bottlenecks detected for this week based on your recorded tasks, study blocks, and exams.
                 </div>
               ) : (
@@ -757,16 +757,16 @@ export const AnalyticsView: React.FC = () => {
                       key={idx}
                       className={`p-3 rounded-lg border text-xs flex items-start gap-2.5 ${
                         item.severity === 'warning'
-                          ? 'bg-[#8B4052]/10 border-[#8B4052]/30'
-                          : 'bg-[#F7F1E8]/75 dark:bg-[#2C221E] border-[#E9D9C7] dark:border-[#352925]'
+                          ? 'bg-[var(--nexus-accent-soft)]/10 border-[var(--nexus-accent-soft)]/30'
+                          : 'bg-[var(--nexus-surface-subtle)]/75 border-[var(--nexus-border)]'
                       }`}
                     >
-                      <AlertTriangle className="w-4 h-4 text-[#8B4052] shrink-0 mt-0.5" />
+                      <AlertTriangle className="w-4 h-4 text-[var(--nexus-accent-soft)] shrink-0 mt-0.5" />
                       <div>
-                        <p className="font-semibold text-[#332823] dark:text-[#F7F1E8]">
+                        <p className="font-semibold text-[var(--nexus-text)]">
                           {item.title}
                         </p>
-                        <p className="text-[#88776E] dark:text-[#B5A49B] mt-0.5">
+                        <p className="text-[var(--nexus-muted)] mt-0.5">
                           {item.detail}
                         </p>
                       </div>
@@ -783,7 +783,7 @@ export const AnalyticsView: React.FC = () => {
       {tab === 'overview' && (
         <div className="space-y-6">
           <div className="flex justify-end">
-            <div className="flex items-center gap-1 p-1 rounded-lg bg-[#E9D9C7]/55 dark:bg-[#2C221E] w-fit">
+            <div className="flex items-center gap-1 p-1 rounded-lg bg-[var(--nexus-surface-subtle)]/55 w-fit">
               {(
                 [
                   ['7', '7 Days'],
@@ -798,8 +798,8 @@ export const AnalyticsView: React.FC = () => {
                   onClick={() => setRange(k)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
                     range === k
-                      ? 'bg-[#FFFDF9] dark:bg-[#1F1816] text-[#332823] dark:text-[#F7F1E8] shadow-sm'
-                      : 'text-[#88776E] dark:text-[#B5A49B]'
+                      ? 'bg-[var(--nexus-surface)] text-[var(--nexus-text)] shadow-sm'
+                      : 'text-[var(--nexus-muted)]'
                   }`}
                 >
                   {label}
@@ -809,51 +809,51 @@ export const AnalyticsView: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4">
-              <p className="text-xs text-[#88776E]">Task Completion Rate</p>
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4">
+              <p className="text-xs text-[var(--nexus-muted)]">Task Completion Rate</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums">{taskStats.rate}%</p>
-              <p className="text-[11px] text-[#88776E] mt-1 tabular-nums">
+              <p className="text-[11px] text-[var(--nexus-muted)] mt-1 tabular-nums">
                 {taskStats.completed} / {taskStats.total} · {taskStats.overdue} overdue
               </p>
             </div>
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4">
-              <p className="text-xs text-[#88776E]">Study Hours Logged</p>
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4">
+              <p className="text-xs text-[var(--nexus-muted)]">Study Hours Logged</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums">
                 {formatMinutesHuman(studyStats.totalMins)}
               </p>
-              <p className="text-[11px] text-[#88776E] mt-1 tabular-nums">
+              <p className="text-[11px] text-[var(--nexus-muted)] mt-1 tabular-nums">
                 {studyStats.completedTopics} topics done · {studyStats.consistencyPct}% days active
               </p>
             </div>
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4">
-              <p className="text-xs text-[#88776E]">Total Focus Time</p>
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4">
+              <p className="text-xs text-[var(--nexus-muted)]">Total Focus Time</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums">
                 {formatMinutesHuman(focusStats.totalMins)}
               </p>
-              <p className="text-[11px] text-[#88776E] mt-1 tabular-nums">
+              <p className="text-[11px] text-[var(--nexus-muted)] mt-1 tabular-nums">
                 {focusStats.count} sessions · avg {focusStats.avgMins}m
               </p>
             </div>
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4">
-              <p className="text-xs text-[#88776E]">Habit 30d Consistency</p>
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4">
+              <p className="text-xs text-[var(--nexus-muted)]">Habit 30d Consistency</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums">{habitSummary.avgRate}%</p>
-              <p className="text-[11px] text-[#88776E] mt-1 tabular-nums">
+              <p className="text-[11px] text-[var(--nexus-muted)] mt-1 tabular-nums">
                 Longest streak: {habitSummary.longestStreak}d
               </p>
             </div>
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4 col-span-2 lg:col-span-1">
-              <p className="text-xs text-[#88776E]">Cumulative GPA</p>
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4 col-span-2 lg:col-span-1">
+              <p className="text-xs text-[var(--nexus-muted)]">Cumulative GPA</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums">
                 {gpaResult.gpa !== null ? gpaResult.gpa.toFixed(2) : '—'}
               </p>
-              <p className="text-[11px] text-[#88776E] mt-1 tabular-nums">
+              <p className="text-[11px] text-[var(--nexus-muted)] mt-1 tabular-nums">
                 {studyStats.upcomingAssessments} upcoming assessments
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <section className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5">
+            <section className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5">
               <h2 className="text-sm font-semibold mb-3">Daily Tasks Completed</h2>
               <SimpleBarChart
                 data={taskStats.dailyBars}
@@ -861,7 +861,7 @@ export const AnalyticsView: React.FC = () => {
               />
             </section>
 
-            <section className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5">
+            <section className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5">
               <h2 className="text-sm font-semibold mb-3">Focus Minutes (Last 7 Days)</h2>
               <SimpleBarChart
                 data={focusStats.bars}
@@ -870,7 +870,7 @@ export const AnalyticsView: React.FC = () => {
               />
             </section>
 
-            <section className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5">
+            <section className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5">
               <h2 className="text-sm font-semibold mb-3">Study Time by Subject (Hours)</h2>
               <SimpleDonutChart
                 slices={studyStats.slices}
@@ -879,10 +879,10 @@ export const AnalyticsView: React.FC = () => {
               />
             </section>
 
-            <section className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5">
+            <section className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5">
               <h2 className="text-sm font-semibold mb-3">Academic Course Standing</h2>
               {gpaResult.courseSummaries.length === 0 ? (
-                <div className="h-40 flex items-center justify-center text-xs text-[#88776E] border border-dashed border-[#E9D9C7] dark:border-[#352925] rounded-lg">
+                <div className="h-40 flex items-center justify-center text-xs text-[var(--nexus-muted)] border border-dashed border-[var(--nexus-border)] rounded-lg">
                   Register courses and grades in Academics to view standing.
                 </div>
               ) : (
@@ -891,13 +891,13 @@ export const AnalyticsView: React.FC = () => {
                     <div key={cs.course.id} className="space-y-1">
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-medium truncate">{cs.course.name}</span>
-                        <span className="tabular-nums text-[#88776E]">
+                        <span className="tabular-nums text-[var(--nexus-muted)]">
                           {cs.weightedPercentage !== null
                             ? `${cs.weightedPercentage.toFixed(1)}% · ${cs.letterGrade}`
                             : 'Pending'}
                         </span>
                       </div>
-                      <div className="h-2 rounded-full bg-[#E9D9C7] dark:bg-[#352925] overflow-hidden">
+                      <div className="h-2 rounded-full bg-[var(--nexus-border)] overflow-hidden">
                         <div
                           className="h-full rounded-full"
                           style={{

@@ -144,38 +144,38 @@ export const WorshipView: React.FC = () => {
       {/* Calm Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-[#332823] dark:text-[#F7F1E8] flex items-center gap-2">
+          <h1 className="text-xl font-semibold text-[var(--nexus-text)] flex items-center gap-2">
             <Compass className="w-5 h-5 text-[var(--nexus-accent)]" />
             <span>Worship & Spiritual Reflection</span>
           </h1>
-          <p className="text-xs text-[#88776E] dark:text-[#B5A49B] mt-0.5">
+          <p className="text-xs text-[var(--nexus-muted)] mt-0.5">
             A calm space to nurture consistency in daily prayers, Quran reading, and remembrance.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="text-xs text-[#88776E]">Date:</label>
+          <label className="text-xs text-[var(--nexus-muted)]">Date:</label>
           <input
             type="date"
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
-            className="px-3 py-1.5 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816]"
+            className="px-3 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
           />
         </div>
       </div>
 
       {/* Daily Prayers Tracker */}
-      <section className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-4">
+      <section className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold">Five Daily Prayers</h2>
-            <p className="text-xs text-[#88776E] tabular-nums mt-0.5">
+            <p className="text-xs text-[var(--nexus-muted)] tabular-nums mt-0.5">
               {formatShortDate(selectedDate)}: {prayersDoneToday} of 5 recorded · 7-day total:{' '}
               {weeklyPrayerStats.completed} / {weeklyPrayerStats.totalPossible} ({weeklyPrayerStats.onTime}{' '}
               on time)
             </p>
           </div>
-          <div className="h-2 w-40 rounded-full bg-[#E9D9C7] dark:bg-[#352925] overflow-hidden">
+          <div className="h-2 w-40 rounded-full bg-[var(--nexus-border)] overflow-hidden">
             <div
               className="h-full bg-[var(--nexus-accent)] transition-all"
               style={{ width: `${(prayersDoneToday / 5) * 100}%` }}
@@ -189,7 +189,7 @@ export const WorshipView: React.FC = () => {
             return (
               <div
                 key={prayer}
-                className="p-3.5 rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#F7F1E8]/55 dark:bg-[#2C221E]/60 space-y-2.5"
+                className="p-3.5 rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface-subtle)]/55 space-y-2.5"
               >
                 <p className="text-sm font-semibold text-center">{prayer}</p>
                 <div className="grid grid-cols-1 gap-1.5">
@@ -208,9 +208,9 @@ export const WorshipView: React.FC = () => {
                       className={`py-1.5 px-2 text-[11px] rounded-md border transition-colors ${
                         current === val
                           ? val === 'none'
-                            ? 'bg-[#E9D9C7] dark:bg-[#352925] text-[#332823] dark:text-[#F7F1E8] border-transparent font-medium'
-                            : 'bg-[var(--nexus-accent)] text-[#FFFDF9] border-[var(--nexus-accent)] font-medium'
-                          : 'border-transparent text-[#88776E] hover:bg-[#FFFDF9]/70 dark:hover:bg-[#1F1816]/50'
+                            ? 'bg-[var(--nexus-border)] text-[var(--nexus-text)] border-transparent font-medium'
+                            : 'bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] border-[var(--nexus-accent)] font-medium'
+                          : 'border-transparent text-[var(--nexus-muted)] hover:bg-[var(--nexus-surface)]/70'
                       }`}
                     >
                       {label}
@@ -226,20 +226,20 @@ export const WorshipView: React.FC = () => {
       {/* Quran Tracker & Dhikr */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Quran Reading */}
-        <section className="lg:col-span-7 rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-4">
+        <section className="lg:col-span-7 rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-4">
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-base font-semibold flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-[var(--nexus-accent)]" />
                 <span>Quran Reading Tracker</span>
               </h2>
-              <p className="text-xs text-[#88776E] mt-0.5 tabular-nums">
+              <p className="text-xs text-[var(--nexus-muted)] mt-0.5 tabular-nums">
                 Today: {todayPages} / {preferences.quranDailyGoalPages} pages · Khatma:{' '}
                 {khatmaCompletedPages} / {TOTAL_MUSHAF_PAGES} pages ({khatmaProgressPct}%)
               </p>
             </div>
             <div className="flex items-center gap-1.5 text-xs">
-              <span className="text-[#88776E]">Daily Goal:</span>
+              <span className="text-[var(--nexus-muted)]">Daily Goal:</span>
               <input
                 type="number"
                 min={1}
@@ -248,21 +248,21 @@ export const WorshipView: React.FC = () => {
                 onChange={(e) =>
                   updatePreferences({ quranDailyGoalPages: Math.max(1, Number(e.target.value) || 2) })
                 }
-                className="w-14 px-2 py-1 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-transparent tabular-nums"
+                className="w-14 px-2 py-1 text-xs rounded border border-[var(--nexus-border)] bg-transparent tabular-nums"
               />
-              <span className="text-[#88776E]">pgs</span>
+              <span className="text-[var(--nexus-muted)]">pgs</span>
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <div className="h-2.5 w-full rounded-full bg-[#E9D9C7] dark:bg-[#352925] overflow-hidden">
+            <div className="h-2.5 w-full rounded-full bg-[var(--nexus-border)] overflow-hidden">
               <div
                 className="h-full bg-[var(--nexus-accent)] transition-all"
                 style={{ width: `${khatmaProgressPct}%` }}
               />
             </div>
             {estDaysToFinish !== null && remainingKhatmaPages > 0 && (
-              <p className="text-[11px] text-[#88776E] tabular-nums">
+              <p className="text-[11px] text-[var(--nexus-muted)] tabular-nums">
                 At {preferences.quranDailyGoalPages} pages/day, estimated Khatma completion in{' '}
                 {estDaysToFinish} days ({formatShortDate(addDays(today, estDaysToFinish))}).
               </p>
@@ -271,11 +271,11 @@ export const WorshipView: React.FC = () => {
 
           <form
             onSubmit={handleLogQuran}
-            className="p-3.5 rounded-lg bg-[#F7F1E8]/60 dark:bg-[#2C221E] space-y-3"
+            className="p-3.5 rounded-lg bg-[var(--nexus-surface-subtle)]/60 space-y-3"
           >
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
               <div className="sm:col-span-2">
-                <label className="block text-[11px] text-[#88776E] mb-1">Surah</label>
+                <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Surah</label>
                 <select
                   value={surahNum}
                   onChange={(e) => {
@@ -287,7 +287,7 @@ export const WorshipView: React.FC = () => {
                       setToPage(Math.min(TOTAL_MUSHAF_PAGES, s.startPage + 2));
                     }
                   }}
-                  className="w-full px-2.5 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="w-full px-2.5 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 >
                   {SURAHS.map((s) => (
                     <option key={s.number} value={s.number}>
@@ -297,25 +297,25 @@ export const WorshipView: React.FC = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] text-[#88776E] mb-1">From Page</label>
+                <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">From Page</label>
                 <input
                   type="number"
                   min={1}
                   max={TOTAL_MUSHAF_PAGES}
                   value={fromPage}
                   onChange={(e) => setFromPage(Number(e.target.value) || 1)}
-                  className="w-full px-2.5 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110] tabular-nums"
+                  className="w-full px-2.5 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)] tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-[#88776E] mb-1">To Page</label>
+                <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">To Page</label>
                 <input
                   type="number"
                   min={1}
                   max={TOTAL_MUSHAF_PAGES}
                   value={toPage}
                   onChange={(e) => setToPage(Number(e.target.value) || 1)}
-                  className="w-full px-2.5 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110] tabular-nums"
+                  className="w-full px-2.5 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)] tabular-nums"
                 />
               </div>
             </div>
@@ -325,11 +325,11 @@ export const WorshipView: React.FC = () => {
                 value={quranNotes}
                 onChange={(e) => setQuranNotes(e.target.value)}
                 placeholder="Optional reflection note..."
-                className="flex-1 px-3 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="flex-1 px-3 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
               <button
                 type="submit"
-                className="px-4 py-1.5 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9]"
+                className="px-4 py-1.5 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
               >
                 Log Reading
               </button>
@@ -337,14 +337,14 @@ export const WorshipView: React.FC = () => {
           </form>
 
           {db.quranLogs.length > 0 && (
-            <div className="divide-y divide-[#E9D9C7]/60 dark:divide-[#352925] max-h-44 overflow-y-auto">
+            <div className="divide-y divide-[var(--nexus-border)]/60 max-h-44 overflow-y-auto">
               {db.quranLogs.slice(0, 8).map((q) => (
                 <div key={q.id} className="py-2 flex items-center justify-between text-xs">
                   <div>
                     <span className="font-medium">
                       Surah {q.surahName} · pp. {q.fromPage}–{q.toPage}
                     </span>
-                    <span className="text-[#88776E] ml-2">({q.date})</span>
+                    <span className="text-[var(--nexus-muted)] ml-2">({q.date})</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="tabular-nums font-medium">{q.pagesRead} pgs</span>
@@ -356,7 +356,7 @@ export const WorshipView: React.FC = () => {
                           quranLogs: prev.quranLogs.filter((x) => x.id !== q.id),
                         }))
                       }
-                      className="text-[#88776E] hover:text-red-700"
+                      className="text-[var(--nexus-muted)] hover:text-red-700"
                       aria-label="Remove reading log"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -371,13 +371,13 @@ export const WorshipView: React.FC = () => {
         {/* Adhkar, Dhikr Counter, Sunnah & Fasting */}
         <section className="lg:col-span-5 space-y-5">
           {/* Interactive Dhikr Counter */}
-          <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-4">
+          <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold">Dhikr Counter</h2>
               <button
                 type="button"
                 onClick={() => updateDayLog((prev) => ({ ...prev, dhikrCount: 0 }))}
-                className="text-xs text-[#88776E] hover:text-[#332823] inline-flex items-center gap-1"
+                className="text-xs text-[var(--nexus-muted)] hover:text-[var(--nexus-text)] inline-flex items-center gap-1"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>Reset</span>
@@ -387,7 +387,7 @@ export const WorshipView: React.FC = () => {
             <select
               value={dayLog.dhikrPhrase}
               onChange={(e) => updateDayLog((prev) => ({ ...prev, dhikrPhrase: e.target.value }))}
-              className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
             >
               {DHIKR_PHRASES.map((ph) => (
                 <option key={ph} value={ph}>
@@ -401,19 +401,19 @@ export const WorshipView: React.FC = () => {
               onClick={() =>
                 updateDayLog((prev) => ({ ...prev, dhikrCount: prev.dhikrCount + 1 }))
               }
-              className="w-full py-6 rounded-xl bg-[#F7F1E8] dark:bg-[#2C221E] border border-[#E9D9C7] dark:border-[#352925] hover:border-[var(--nexus-accent)] transition-colors text-center"
+              className="w-full py-6 rounded-xl bg-[var(--nexus-surface-subtle)] border border-[var(--nexus-border)] hover:border-[var(--nexus-accent)] transition-colors text-center"
             >
-              <span className="block text-4xl font-semibold font-mono tabular-nums text-[var(--nexus-accent)] dark:text-[#F7F1E8]">
+              <span className="block text-4xl font-semibold font-mono tabular-nums text-[var(--nexus-accent)] dark:text-[var(--nexus-text)]">
                 {dayLog.dhikrCount}
               </span>
-              <span className="block text-xs text-[#88776E] mt-1">
+              <span className="block text-xs text-[var(--nexus-muted)] mt-1">
                 Tap to count · {dayLog.dhikrPhrase}
               </span>
             </button>
           </div>
 
           {/* Adhkar, Sunnah, Fasting & Spiritual Goals */}
-          <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5 space-y-3">
+          <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-3">
             <h2 className="text-base font-semibold">Daily Devotions & Goals</h2>
 
             <div className="grid grid-cols-2 gap-2 text-xs">
@@ -431,8 +431,8 @@ export const WorshipView: React.FC = () => {
                   onClick={handler as () => void}
                   className={`p-2.5 rounded-lg border text-left flex items-center gap-2 transition-colors ${
                     active
-                      ? 'bg-[var(--nexus-accent)] text-[#FFFDF9] border-[var(--nexus-accent)]'
-                      : 'border-[#E9D9C7] dark:border-[#352925]'
+                      ? 'bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] border-[var(--nexus-accent)]'
+                      : 'border-[var(--nexus-border)]'
                   }`}
                 >
                   <Check className={`w-3.5 h-3.5 ${active ? 'opacity-100' : 'opacity-25'}`} />
@@ -442,18 +442,18 @@ export const WorshipView: React.FC = () => {
             </div>
 
             {/* Custom Spiritual Goals */}
-            <div className="pt-3 border-t border-[#E9D9C7] dark:border-[#352925] space-y-2">
+            <div className="pt-3 border-t border-[var(--nexus-border)] space-y-2">
               <form onSubmit={handleAddSpiritualGoal} className="flex gap-2">
                 <input
                   type="text"
                   value={goalTitle}
                   onChange={(e) => setGoalTitle(e.target.value)}
                   placeholder="Add personal spiritual goal..."
-                  className="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 />
                 <button
                   type="submit"
-                  className="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9]"
+                  className="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
@@ -474,7 +474,7 @@ export const WorshipView: React.FC = () => {
                     >
                       <span
                         className={`w-4 h-4 rounded border flex items-center justify-center ${
-                          checked ? 'bg-[var(--nexus-accent)] border-[var(--nexus-accent)] text-[#FFFDF9]' : 'border-[#88776E]'
+                          checked ? 'bg-[var(--nexus-accent)] border-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]' : 'border-[var(--nexus-muted)]'
                         }`}
                       >
                         {checked && <Check className="w-3 h-3" />}
@@ -489,7 +489,7 @@ export const WorshipView: React.FC = () => {
                           spiritualGoals: prev.spiritualGoals.filter((x) => x.id !== g.id),
                         }))
                       }
-                      className="text-[#88776E] hover:text-red-700"
+                      className="text-[var(--nexus-muted)] hover:text-red-700"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -499,15 +499,15 @@ export const WorshipView: React.FC = () => {
             </div>
 
             {/* Gentle Reminder Note */}
-            <div className="pt-3 border-t border-[#E9D9C7] dark:border-[#352925]">
-              <label className="block text-[11px] text-[#88776E] mb-1">
+            <div className="pt-3 border-t border-[var(--nexus-border)]">
+              <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">
                 Personal Reminder Note
               </label>
               <input
                 type="text"
                 value={reminderPrefs.prayerReminderNote}
                 onChange={(e) => updateReminderPrefs({ prayerReminderNote: e.target.value })}
-                className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
           </div>

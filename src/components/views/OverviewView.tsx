@@ -464,12 +464,12 @@ export const OverviewView: React.FC = () => {
 
   const getWidgetSurfaceClass = (appearance: DashboardWidgetConfig['appearance']) => {
     if (appearance === 'ivory') {
-      return 'bg-[#F7F1E8]/85 dark:bg-[#241C19] border border-[#E9D9C7] dark:border-[#352925]';
+      return 'bg-[var(--nexus-bg)]/85 dark:bg-[#241C19] border border-[var(--nexus-border)]';
     }
     if (appearance === 'bordered') {
-      return 'bg-transparent border border-[#E9D9C7] dark:border-[#352925]';
+      return 'bg-transparent border border-[var(--nexus-border)]';
     }
-    return 'bg-[#FFFDF9] dark:bg-[#1F1816] border border-[#E9D9C7] dark:border-[#352925]';
+    return 'bg-[var(--nexus-surface)] border border-[var(--nexus-border)]';
   };
 
   const renderWidgetBody = (widget: DashboardWidgetConfig) => {
@@ -478,15 +478,15 @@ export const OverviewView: React.FC = () => {
         return (
           <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
             <div className="md:col-span-1 flex flex-col justify-between">
-              <span className="text-xs font-medium text-[#88776E] dark:text-[#B5A49B]">
+              <span className="text-xs font-medium text-[var(--nexus-muted)]">
                 Overall Daily Completion
               </span>
               <div className="mt-2 flex items-baseline gap-2">
-                <span className="text-3xl font-semibold text-[#332823] dark:text-[#F7F1E8] tabular-nums">
+                <span className="text-3xl font-semibold text-[var(--nexus-text)] tabular-nums">
                   {overallDailyPct}%
                 </span>
               </div>
-              <div className="mt-3 h-2 w-full rounded-full bg-[#E9D9C7] dark:bg-[#352925] overflow-hidden">
+              <div className="mt-3 h-2 w-full rounded-full bg-[var(--nexus-border)] overflow-hidden">
                 <div
                   className="h-full rounded-full bg-[var(--nexus-accent)] transition-all duration-300"
                   style={{ width: `${overallDailyPct}%` }}
@@ -494,31 +494,31 @@ export const OverviewView: React.FC = () => {
               </div>
             </div>
 
-            <div className="md:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 md:pt-0 md:pl-5 border-t md:border-t-0 md:border-l border-[#E9D9C7] dark:border-[#352925]">
+            <div className="md:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 md:pt-0 md:pl-5 border-t md:border-t-0 md:border-l border-[var(--nexus-border)]">
               <div>
-                <p className="text-xs text-[#88776E] dark:text-[#B5A49B]">Tasks Today</p>
-                <p className="mt-1 text-xl font-semibold text-[#332823] dark:text-[#F7F1E8] tabular-nums">
+                <p className="text-xs text-[var(--nexus-muted)]">Tasks Today</p>
+                <p className="mt-1 text-xl font-semibold text-[var(--nexus-text)] tabular-nums">
                   {todayCompletedTasks} / {todayDueTasks.length}
                 </p>
-                <p className="text-xs text-[#88776E] dark:text-[#B5A49B] mt-1">
+                <p className="text-xs text-[var(--nexus-muted)] mt-1">
                   {db.tasks.filter((t) => !t.completed).length} open across workspace
                 </p>
               </div>
               <div>
-                <p className="text-xs text-[#88776E] dark:text-[#B5A49B]">Study Progress</p>
-                <p className="mt-1 text-xl font-semibold text-[#332823] dark:text-[#F7F1E8] tabular-nums">
+                <p className="text-xs text-[var(--nexus-muted)]">Study Progress</p>
+                <p className="mt-1 text-xl font-semibold text-[var(--nexus-text)] tabular-nums">
                   {formatMinutesHuman(completedStudyMinutes)}
                 </p>
-                <p className="text-xs text-[#88776E] dark:text-[#B5A49B] mt-1 tabular-nums">
+                <p className="text-xs text-[var(--nexus-muted)] mt-1 tabular-nums">
                   of {formatMinutesHuman(plannedStudyMinutes)} planned today
                 </p>
               </div>
               <div>
-                <p className="text-xs text-[#88776E] dark:text-[#B5A49B]">Habit Completion</p>
-                <p className="mt-1 text-xl font-semibold text-[#332823] dark:text-[#F7F1E8] tabular-nums">
+                <p className="text-xs text-[var(--nexus-muted)]">Habit Completion</p>
+                <p className="mt-1 text-xl font-semibold text-[var(--nexus-text)] tabular-nums">
                   {todayCompletedHabitsCount} / {todayScheduledHabits.length}
                 </p>
-                <p className="text-xs text-[#88776E] dark:text-[#B5A49B] mt-1">
+                <p className="text-xs text-[var(--nexus-muted)] mt-1">
                   scheduled for today
                 </p>
               </div>
@@ -535,11 +535,11 @@ export const OverviewView: React.FC = () => {
                 value={quickTaskTitle}
                 onChange={(e) => setQuickTaskTitle(e.target.value)}
                 placeholder="Quick add a task for today..."
-                className="flex-1 min-w-0 px-3 py-2 text-sm rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110] text-[#332823] dark:text-[#F7F1E8] placeholder:text-[#88776E] focus:outline-none focus:border-[var(--nexus-accent)]"
+                className="flex-1 min-w-0 px-3 py-2 text-sm rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] text-[var(--nexus-text)] placeholder:text-[var(--nexus-muted)] focus:outline-none focus:border-[var(--nexus-accent)]"
               />
               <button
                 type="submit"
-                className="px-3.5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9] hover:bg-[var(--nexus-accent-hover)] transition-colors inline-flex items-center gap-1.5 shrink-0"
+                className="px-3.5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] hover:bg-[var(--nexus-accent-hover)] transition-colors inline-flex items-center gap-1.5 shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add</span>
@@ -548,19 +548,19 @@ export const OverviewView: React.FC = () => {
 
             {todaysTasks.length === 0 ? (
               <div className="py-8 text-center">
-                <p className="text-sm text-[#88776E] dark:text-[#B5A49B]">
+                <p className="text-sm text-[var(--nexus-muted)]">
                   No tasks scheduled for today yet.
                 </p>
                 <button
                   type="button"
                   onClick={() => setActiveSection('tasks')}
-                  className="mt-2 text-xs font-medium text-[var(--nexus-accent)] dark:text-[#E9D9C7] hover:underline"
+                  className="mt-2 text-xs font-medium text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] hover:underline"
                 >
                   Open Task Manager
                 </button>
               </div>
             ) : (
-              <div className="divide-y divide-[#E9D9C7]/70 dark:divide-[#352925]">
+              <div className="divide-y divide-[var(--nexus-border)]/70">
                 {todaysTasks.slice(0, 6).map((task) => (
                   <div key={task.id} className="py-2.5 flex items-center justify-between gap-3">
                     <button
@@ -571,19 +571,19 @@ export const OverviewView: React.FC = () => {
                       {task.completed ? (
                         <CheckCircle2 className="w-4 h-4 text-[var(--nexus-accent)] shrink-0" />
                       ) : (
-                        <Circle className="w-4 h-4 text-[#88776E] group-hover:text-[var(--nexus-accent)] shrink-0" />
+                        <Circle className="w-4 h-4 text-[var(--nexus-muted)] group-hover:text-[var(--nexus-accent)] shrink-0" />
                       )}
                       <div className="min-w-0">
                         <p
                           className={`text-sm truncate ${
                             task.completed
-                              ? 'line-through text-[#88776E]'
-                              : 'text-[#332823] dark:text-[#F7F1E8]'
+                              ? 'line-through text-[var(--nexus-muted)]'
+                              : 'text-[var(--nexus-text)]'
                           }`}
                         >
                           {task.title}
                         </p>
-                        <p className="text-xs text-[#88776E] dark:text-[#B5A49B]">
+                        <p className="text-xs text-[var(--nexus-muted)]">
                           <span className="capitalize">{task.priority}</span>
                           <span aria-hidden="true"> · </span>
                           <span>{task.category}</span>
@@ -599,7 +599,7 @@ export const OverviewView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setActiveSection('tasks')}
-                      className="text-xs text-[#88776E] hover:text-[var(--nexus-accent)] shrink-0"
+                      className="text-xs text-[var(--nexus-muted)] hover:text-[var(--nexus-accent)] shrink-0"
                     >
                       Edit
                     </button>
@@ -613,21 +613,21 @@ export const OverviewView: React.FC = () => {
       case 'upcoming_deadlines':
         return upcomingDeadlines.length === 0 ? (
           <div className="py-10 text-center">
-            <p className="text-sm text-[#88776E] dark:text-[#B5A49B]">
+            <p className="text-sm text-[var(--nexus-muted)]">
               No upcoming assignments, exams, or task deadlines.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-[#E9D9C7]/70 dark:divide-[#352925]">
+          <div className="divide-y divide-[var(--nexus-border)]/70">
             {upcomingDeadlines.map((item) => {
               const daysLeft = getDaysRemaining(item.date, today);
               return (
                 <div key={item.id} className="py-2.5 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#332823] dark:text-[#F7F1E8] truncate">
+                    <p className="text-sm font-medium text-[var(--nexus-text)] truncate">
                       {item.title}
                     </p>
-                    <p className="text-xs text-[#88776E] dark:text-[#B5A49B] capitalize truncate">
+                    <p className="text-xs text-[var(--nexus-muted)] capitalize truncate">
                       {item.subtitle}
                     </p>
                   </div>
@@ -636,12 +636,12 @@ export const OverviewView: React.FC = () => {
                       className={`text-xs font-medium tabular-nums ${
                         daysLeft <= 2
                           ? 'text-red-700 dark:text-red-300'
-                          : 'text-[var(--nexus-accent)] dark:text-[#E9D9C7]'
+                          : 'text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)]'
                       }`}
                     >
                       {daysLeft === 0 ? 'Today' : daysLeft === 1 ? 'Tomorrow' : `${daysLeft}d left`}
                     </span>
-                    <p className="text-[11px] text-[#88776E] dark:text-[#B5A49B] tabular-nums">
+                    <p className="text-[11px] text-[var(--nexus-muted)] tabular-nums">
                       {formatShortDate(item.date)}
                     </p>
                   </div>
@@ -654,7 +654,7 @@ export const OverviewView: React.FC = () => {
       case 'study_overview':
         return (
           <div className="space-y-4">
-            <div className="flex items-center justify-between text-xs text-[#88776E] dark:text-[#B5A49B]">
+            <div className="flex items-center justify-between text-xs text-[var(--nexus-muted)]">
               <span>Completed: {formatMinutesHuman(completedStudyMinutes)}</span>
               <span className="tabular-nums">
                 Remaining:{' '}
@@ -663,13 +663,13 @@ export const OverviewView: React.FC = () => {
             </div>
             {todayStudySessions.length === 0 ? (
               <div className="py-6 text-center">
-                <p className="text-sm text-[#88776E] dark:text-[#B5A49B]">
+                <p className="text-sm text-[var(--nexus-muted)]">
                   No study sessions scheduled for today.
                 </p>
                 <button
                   type="button"
                   onClick={() => setActiveSection('study')}
-                  className="mt-2 text-xs font-medium text-[var(--nexus-accent)] dark:text-[#E9D9C7] hover:underline"
+                  className="mt-2 text-xs font-medium text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] hover:underline"
                 >
                   Plan study sessions
                 </button>
@@ -679,17 +679,17 @@ export const OverviewView: React.FC = () => {
                 {todayStudySessions.map((ss) => (
                   <div
                     key={ss.id}
-                    className="p-3 rounded-lg bg-[#F7F1E8]/70 dark:bg-[#2C221E] flex items-center justify-between gap-3"
+                    className="p-3 rounded-lg bg-[var(--nexus-surface-subtle)]/70 flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#332823] dark:text-[#F7F1E8] truncate">
+                      <p className="text-sm font-medium text-[var(--nexus-text)] truncate">
                         {ss.topic}
                       </p>
-                      <p className="text-xs text-[#88776E] dark:text-[#B5A49B] tabular-nums">
+                      <p className="text-xs text-[var(--nexus-muted)] tabular-nums">
                         {ss.subjectName} · {ss.startTime} · {ss.durationMinutes}m
                       </p>
                     </div>
-                    <span className="text-xs font-medium text-[var(--nexus-accent)] dark:text-[#E9D9C7] shrink-0">
+                    <span className="text-xs font-medium text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] shrink-0">
                       {ss.completed ? 'Done' : 'Planned'}
                     </span>
                   </div>
@@ -704,20 +704,20 @@ export const OverviewView: React.FC = () => {
           <div className="flex flex-col justify-between gap-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <p className="text-xs text-[#88776E] dark:text-[#B5A49B]">Focus Time Today</p>
-                <p className="mt-1 text-2xl font-semibold text-[#332823] dark:text-[#F7F1E8] tabular-nums">
+                <p className="text-xs text-[var(--nexus-muted)]">Focus Time Today</p>
+                <p className="mt-1 text-2xl font-semibold text-[var(--nexus-text)] tabular-nums">
                   {formatMinutesHuman(todayFocusMinutes)}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-[#88776E] dark:text-[#B5A49B]">Completed Sessions</p>
-                <p className="mt-1 text-2xl font-semibold text-[#332823] dark:text-[#F7F1E8] tabular-nums">
+                <p className="text-xs text-[var(--nexus-muted)]">Completed Sessions</p>
+                <p className="mt-1 text-2xl font-semibold text-[var(--nexus-text)] tabular-nums">
                   {todayFocusSessions.length}
                 </p>
               </div>
             </div>
-            <div className="pt-3 border-t border-[#E9D9C7] dark:border-[#352925] flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs text-[#88776E] dark:text-[#B5A49B] tabular-nums">
+            <div className="pt-3 border-t border-[var(--nexus-border)] flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs text-[var(--nexus-muted)] tabular-nums">
                 <Clock className="w-4 h-4" />
                 <span>
                   {focusTimer.isRunning
@@ -731,7 +731,7 @@ export const OverviewView: React.FC = () => {
                   if (!focusTimer.isRunning) startFocusTimer();
                   setActiveSection('focus');
                 }}
-                className="px-3.5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9] hover:bg-[var(--nexus-accent-hover)] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="px-3.5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] hover:bg-[var(--nexus-accent-hover)] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <Play className="w-3.5 h-3.5" />
                 <span>{focusTimer.isRunning ? 'Open Timer' : 'Quick Start'}</span>
@@ -754,8 +754,8 @@ export const OverviewView: React.FC = () => {
                     onClick={() => setActiveSection('worship')}
                     className={`py-2 px-1 rounded-lg text-center border transition-colors ${
                       done
-                        ? 'bg-[var(--nexus-accent)] text-[#FFFDF9] border-[var(--nexus-accent)]'
-                        : 'border-[#E9D9C7] dark:border-[#352925] text-[#332823] dark:text-[#F7F1E8]'
+                        ? 'bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] border-[var(--nexus-accent)]'
+                        : 'border-[var(--nexus-border)] text-[var(--nexus-text)]'
                     }`}
                   >
                     <p className="text-[11px] font-medium">{prayer}</p>
@@ -766,7 +766,7 @@ export const OverviewView: React.FC = () => {
                 );
               })}
             </div>
-            <div className="flex items-center justify-between text-xs text-[#88776E] dark:text-[#B5A49B] pt-2 border-t border-[#E9D9C7] dark:border-[#352925] tabular-nums">
+            <div className="flex items-center justify-between text-xs text-[var(--nexus-muted)] pt-2 border-t border-[var(--nexus-border)] tabular-nums">
               <span>Prayers today: {prayersCompletedCount} / 5</span>
               <span>
                 Quran today: {todayQuranPages} / {preferences.quranDailyGoalPages} pages · Total{' '}
@@ -779,13 +779,13 @@ export const OverviewView: React.FC = () => {
       case 'habit_overview':
         return todayScheduledHabits.length === 0 ? (
           <div className="py-6 text-center">
-            <p className="text-sm text-[#88776E] dark:text-[#B5A49B]">
+            <p className="text-sm text-[var(--nexus-muted)]">
               No habits scheduled for today.
             </p>
             <button
               type="button"
               onClick={() => setActiveSection('habits')}
-              className="mt-2 text-xs font-medium text-[var(--nexus-accent)] dark:text-[#E9D9C7] hover:underline"
+              className="mt-2 text-xs font-medium text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] hover:underline"
             >
               Create a Habit
             </button>
@@ -810,18 +810,18 @@ export const OverviewView: React.FC = () => {
                     <span
                       className={`w-5 h-5 rounded-md flex items-center justify-center border transition-colors ${
                         done
-                          ? 'bg-[var(--nexus-accent)] border-[var(--nexus-accent)] text-[#FFFDF9]'
-                          : 'border-[#88776E]/50 text-transparent'
+                          ? 'bg-[var(--nexus-accent)] border-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]'
+                          : 'border-[var(--nexus-muted)]/50 text-transparent'
                       }`}
                     >
                       <Check className="w-3.5 h-3.5" />
                     </span>
-                    <span className="text-sm text-[#332823] dark:text-[#F7F1E8] truncate">
+                    <span className="text-sm text-[var(--nexus-text)] truncate">
                       {habit.name}
                     </span>
                   </button>
-                  <span className="inline-flex items-center gap-1 text-xs text-[#88776E] dark:text-[#B5A49B] tabular-nums shrink-0">
-                    <Flame className="w-3.5 h-3.5 text-[#8B4052]" />
+                  <span className="inline-flex items-center gap-1 text-xs text-[var(--nexus-muted)] tabular-nums shrink-0">
+                    <Flame className="w-3.5 h-3.5 text-[var(--nexus-accent-soft)]" />
                     {stats.currentStreak}d
                   </span>
                 </div>
@@ -834,7 +834,7 @@ export const OverviewView: React.FC = () => {
         return (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <p className="text-xs font-medium text-[#88776E] dark:text-[#B5A49B] mb-2">
+              <p className="text-xs font-medium text-[var(--nexus-muted)] mb-2">
                 Tasks Completed (Last 7 Days)
               </p>
               <SimpleBarChart
@@ -844,7 +844,7 @@ export const OverviewView: React.FC = () => {
               />
             </div>
             <div>
-              <p className="text-xs font-medium text-[#88776E] dark:text-[#B5A49B] mb-2">
+              <p className="text-xs font-medium text-[var(--nexus-muted)] mb-2">
                 Study Hours (Burgundy) & Focus Hours (Rose)
               </p>
               <SimpleBarChart
@@ -863,29 +863,29 @@ export const OverviewView: React.FC = () => {
             <button
               type="button"
               onClick={() => setQuickAddOpen(true)}
-              className="p-3 rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] hover:border-[var(--nexus-accent)] text-left transition-colors"
+              className="p-3 rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] hover:border-[var(--nexus-accent)] text-left transition-colors"
             >
               <Plus className="w-4 h-4 text-[var(--nexus-accent)] mb-1.5" />
-              <p className="text-xs font-semibold text-[#332823] dark:text-[#F7F1E8]">Quick Add</p>
-              <p className="text-[11px] text-[#88776E]">Task, note, goal</p>
+              <p className="text-xs font-semibold text-[var(--nexus-text)]">Quick Add</p>
+              <p className="text-[11px] text-[var(--nexus-muted)]">Task, note, goal</p>
             </button>
             <button
               type="button"
               onClick={() => setActiveSection('timeline')}
-              className="p-3 rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] hover:border-[var(--nexus-accent)] text-left transition-colors"
+              className="p-3 rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] hover:border-[var(--nexus-accent)] text-left transition-colors"
             >
               <Clock className="w-4 h-4 text-[var(--nexus-accent)] mb-1.5" />
-              <p className="text-xs font-semibold text-[#332823] dark:text-[#F7F1E8]">Daily Timeline</p>
-              <p className="text-[11px] text-[#88776E]">Hour-by-hour view</p>
+              <p className="text-xs font-semibold text-[var(--nexus-text)]">Daily Timeline</p>
+              <p className="text-[11px] text-[var(--nexus-muted)]">Hour-by-hour view</p>
             </button>
             <button
               type="button"
               onClick={() => setActiveSection('study')}
-              className="p-3 rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] hover:border-[var(--nexus-accent)] text-left transition-colors"
+              className="p-3 rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] hover:border-[var(--nexus-accent)] text-left transition-colors"
             >
               <BookOpen className="w-4 h-4 text-[var(--nexus-accent)] mb-1.5" />
-              <p className="text-xs font-semibold text-[#332823] dark:text-[#F7F1E8]">Study Planner</p>
-              <p className="text-[11px] text-[#88776E]">Auto-plan & reschedule</p>
+              <p className="text-xs font-semibold text-[var(--nexus-text)]">Study Planner</p>
+              <p className="text-[11px] text-[var(--nexus-muted)]">Auto-plan & reschedule</p>
             </button>
             <button
               type="button"
@@ -893,33 +893,33 @@ export const OverviewView: React.FC = () => {
                 if (!focusTimer.isRunning) startFocusTimer();
                 setActiveSection('focus');
               }}
-              className="p-3 rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] hover:border-[var(--nexus-accent)] text-left transition-colors"
+              className="p-3 rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] hover:border-[var(--nexus-accent)] text-left transition-colors"
             >
               <Play className="w-4 h-4 text-[var(--nexus-accent)] mb-1.5" />
-              <p className="text-xs font-semibold text-[#332823] dark:text-[#F7F1E8]">
+              <p className="text-xs font-semibold text-[var(--nexus-text)]">
                 {focusTimer.isRunning ? 'Focus Active' : 'Start Focus'}
               </p>
-              <p className="text-[11px] text-[#88776E] tabular-nums">
+              <p className="text-[11px] text-[var(--nexus-muted)] tabular-nums">
                 {focusTimer.focusMinutes}m block
               </p>
             </button>
             <button
               type="button"
               onClick={() => setActiveSection('goals')}
-              className="p-3 rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] hover:border-[var(--nexus-accent)] text-left transition-colors"
+              className="p-3 rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] hover:border-[var(--nexus-accent)] text-left transition-colors"
             >
               <Target className="w-4 h-4 text-[var(--nexus-accent)] mb-1.5" />
-              <p className="text-xs font-semibold text-[#332823] dark:text-[#F7F1E8]">Goals</p>
-              <p className="text-[11px] text-[#88776E]">Milestones & targets</p>
+              <p className="text-xs font-semibold text-[var(--nexus-text)]">Goals</p>
+              <p className="text-[11px] text-[var(--nexus-muted)]">Milestones & targets</p>
             </button>
             <button
               type="button"
               onClick={() => setActiveSection('analytics')}
-              className="p-3 rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] hover:border-[var(--nexus-accent)] text-left transition-colors"
+              className="p-3 rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] hover:border-[var(--nexus-accent)] text-left transition-colors"
             >
               <Calendar className="w-4 h-4 text-[var(--nexus-accent)] mb-1.5" />
-              <p className="text-xs font-semibold text-[#332823] dark:text-[#F7F1E8]">Reports</p>
-              <p className="text-[11px] text-[#88776E]">Monthly & Weekly</p>
+              <p className="text-xs font-semibold text-[var(--nexus-text)]">Reports</p>
+              <p className="text-[11px] text-[var(--nexus-muted)]">Monthly & Weekly</p>
             </button>
           </div>
         );
@@ -927,35 +927,35 @@ export const OverviewView: React.FC = () => {
       case 'todays_schedule':
         return todaysCombinedSchedule.length === 0 ? (
           <div className="py-8 text-center">
-            <p className="text-sm text-[#88776E] dark:text-[#B5A49B]">
+            <p className="text-sm text-[var(--nexus-muted)]">
               No timed classes, study sessions, or events scheduled for today.
             </p>
             <button
               type="button"
               onClick={() => setActiveSection('timeline')}
-              className="mt-2 text-xs font-medium text-[var(--nexus-accent)] dark:text-[#E9D9C7] hover:underline"
+              className="mt-2 text-xs font-medium text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] hover:underline"
             >
               Open Daily Timeline
             </button>
           </div>
         ) : (
-          <div className="divide-y divide-[#E9D9C7]/70 dark:divide-[#352925]">
+          <div className="divide-y divide-[var(--nexus-border)]/70">
             {todaysCombinedSchedule.slice(0, 6).map((entry) => (
               <div key={entry.id} className="py-2.5 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="text-xs font-semibold tabular-nums text-[var(--nexus-accent)] dark:text-[#E9D9C7] w-11 shrink-0">
+                  <span className="text-xs font-semibold tabular-nums text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] w-11 shrink-0">
                     {entry.time}
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#332823] dark:text-[#F7F1E8] truncate">
+                    <p className="text-sm font-medium text-[var(--nexus-text)] truncate">
                       {entry.title}
                     </p>
-                    <p className="text-xs text-[#88776E] dark:text-[#B5A49B] truncate">
+                    <p className="text-xs text-[var(--nexus-muted)] truncate">
                       {entry.meta}
                     </p>
                   </div>
                 </div>
-                <span className="text-[11px] px-2 py-0.5 rounded bg-[#F7F1E8] dark:bg-[#2C221E] text-[#88776E] shrink-0">
+                <span className="text-[11px] px-2 py-0.5 rounded bg-[var(--nexus-surface-subtle)] text-[var(--nexus-muted)] shrink-0">
                   {entry.kind}
                 </span>
               </div>
@@ -966,7 +966,7 @@ export const OverviewView: React.FC = () => {
       case 'exam_countdown':
         return upcomingExams.length === 0 ? (
           <div className="py-8 text-center">
-            <p className="text-sm text-[#88776E] dark:text-[#B5A49B]">
+            <p className="text-sm text-[var(--nexus-muted)]">
               No upcoming quizzes or exams scheduled.
             </p>
           </div>
@@ -978,15 +978,15 @@ export const OverviewView: React.FC = () => {
                 onClick={() => navigateTo('academics', course?.id || null)}
                 className={`p-3 rounded-lg border cursor-pointer transition-colors flex items-center justify-between gap-3 ${
                   daysLeft <= 7
-                    ? 'border-[#8B4052]/50 bg-[#8B4052]/10'
-                    : 'border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9]/80 dark:bg-[#1F1816]'
+                    ? 'border-[var(--nexus-accent-soft)]/50 bg-[var(--nexus-accent-soft)]/10'
+                    : 'border-[var(--nexus-border)] bg-[var(--nexus-surface)]/80'
                 }`}
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-[#332823] dark:text-[#F7F1E8] truncate">
+                  <p className="text-sm font-medium text-[var(--nexus-text)] truncate">
                     {exam.title}
                   </p>
-                  <p className="text-xs text-[#88776E] dark:text-[#B5A49B] truncate">
+                  <p className="text-xs text-[var(--nexus-muted)] truncate">
                     {course ? course.code || course.name : 'Course'} · {exam.weight}% weight
                     {unfinishedPct !== null ? ` · ${unfinishedPct}% syllabus left` : ''}
                   </p>
@@ -996,12 +996,12 @@ export const OverviewView: React.FC = () => {
                     className={`text-xs font-semibold tabular-nums ${
                       daysLeft <= 7
                         ? 'text-red-700 dark:text-red-300'
-                        : 'text-[var(--nexus-accent)] dark:text-[#E9D9C7]'
+                        : 'text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)]'
                     }`}
                   >
                     {daysLeft === 0 ? 'Today' : daysLeft === 1 ? 'Tomorrow' : `${daysLeft}d left`}
                   </span>
-                  <p className="text-[11px] text-[#88776E] tabular-nums">
+                  <p className="text-[11px] text-[var(--nexus-muted)] tabular-nums">
                     {formatShortDate(exam.dueDate)}
                   </p>
                 </div>
@@ -1013,13 +1013,13 @@ export const OverviewView: React.FC = () => {
       case 'goal_progress':
         return activeGoalsWithProgress.length === 0 ? (
           <div className="py-8 text-center">
-            <p className="text-sm text-[#88776E] dark:text-[#B5A49B]">
+            <p className="text-sm text-[var(--nexus-muted)]">
               No active goals yet.
             </p>
             <button
               type="button"
               onClick={() => setActiveSection('goals')}
-              className="mt-2 text-xs font-medium text-[var(--nexus-accent)] dark:text-[#E9D9C7] hover:underline"
+              className="mt-2 text-xs font-medium text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] hover:underline"
             >
               Create a Goal
             </button>
@@ -1029,20 +1029,20 @@ export const OverviewView: React.FC = () => {
             {activeGoalsWithProgress.map(({ goal, progress }) => (
               <div key={goal.id} className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-medium text-[#332823] dark:text-[#F7F1E8] truncate">
+                  <span className="font-medium text-[var(--nexus-text)] truncate">
                     {goal.title}
                   </span>
-                  <span className="tabular-nums font-semibold text-[var(--nexus-accent)] dark:text-[#E9D9C7] shrink-0">
+                  <span className="tabular-nums font-semibold text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] shrink-0">
                     {progress.percentage}%
                   </span>
                 </div>
-                <div className="h-2 rounded-full bg-[#E9D9C7] dark:bg-[#352925] overflow-hidden">
+                <div className="h-2 rounded-full bg-[var(--nexus-border)] overflow-hidden">
                   <div
                     className="h-full rounded-full bg-[var(--nexus-accent)] transition-all"
                     style={{ width: `${progress.percentage}%` }}
                   />
                 </div>
-                <p className="text-[11px] text-[#88776E] dark:text-[#B5A49B] truncate">
+                <p className="text-[11px] text-[var(--nexus-muted)] truncate">
                   {goal.timeframe.replace('_', '-')} · {progress.sourceSummary}
                 </p>
               </div>
@@ -1055,32 +1055,32 @@ export const OverviewView: React.FC = () => {
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <p className="text-[11px] text-[#88776E]">Cumulative GPA</p>
-                <p className="text-xl font-semibold tabular-nums text-[#332823] dark:text-[#F7F1E8] mt-0.5">
+                <p className="text-[11px] text-[var(--nexus-muted)]">Cumulative GPA</p>
+                <p className="text-xl font-semibold tabular-nums text-[var(--nexus-text)] mt-0.5">
                   {academicOverview.cumGpa.gpa !== null
                     ? academicOverview.cumGpa.gpa.toFixed(2)
                     : '—'}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#88776E]">
+                <p className="text-[11px] text-[var(--nexus-muted)]">
                   {academicOverview.activeSem ? academicOverview.activeSem.name : 'Semester GPA'}
                 </p>
-                <p className="text-xl font-semibold tabular-nums text-[#332823] dark:text-[#F7F1E8] mt-0.5">
+                <p className="text-xl font-semibold tabular-nums text-[var(--nexus-text)] mt-0.5">
                   {academicOverview.semGpa?.gpa !== null && academicOverview.semGpa?.gpa !== undefined
                     ? academicOverview.semGpa.gpa.toFixed(2)
                     : '—'}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#88776E]">Syllabus Done</p>
-                <p className="text-xl font-semibold tabular-nums text-[#332823] dark:text-[#F7F1E8] mt-0.5">
+                <p className="text-[11px] text-[var(--nexus-muted)]">Syllabus Done</p>
+                <p className="text-xl font-semibold tabular-nums text-[var(--nexus-text)] mt-0.5">
                   {academicOverview.syllabusPct}%
                 </p>
               </div>
             </div>
-            <div className="space-y-1.5 pt-2 border-t border-[#E9D9C7] dark:border-[#352925]">
-              <div className="flex items-center justify-between text-xs text-[#88776E]">
+            <div className="space-y-1.5 pt-2 border-t border-[var(--nexus-border)]">
+              <div className="flex items-center justify-between text-xs text-[var(--nexus-muted)]">
                 <span className="inline-flex items-center gap-1.5">
                   <GraduationCap className="w-3.5 h-3.5 text-[var(--nexus-accent)]" />
                   <span>
@@ -1091,7 +1091,7 @@ export const OverviewView: React.FC = () => {
                   {academicOverview.doneTopics}/{academicOverview.totalTopics} topics
                 </span>
               </div>
-              <div className="h-2 rounded-full bg-[#E9D9C7] dark:bg-[#352925] overflow-hidden">
+              <div className="h-2 rounded-full bg-[var(--nexus-border)] overflow-hidden">
                 <div
                   className="h-full rounded-full bg-[var(--nexus-accent)]"
                   style={{ width: `${academicOverview.syllabusPct}%` }}
@@ -1105,39 +1105,39 @@ export const OverviewView: React.FC = () => {
         return (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div className="lg:col-span-5 grid grid-cols-2 gap-3">
-              <div className="p-3 rounded-lg bg-[#F7F1E8]/75 dark:bg-[#2C221E]">
-                <p className="text-[11px] text-[#88776E]">Task Completion</p>
+              <div className="p-3 rounded-lg bg-[var(--nexus-surface-subtle)]/75">
+                <p className="text-[11px] text-[var(--nexus-muted)]">Task Completion</p>
                 <p className="text-xl font-semibold tabular-nums mt-0.5">
                   {currentMonthReport.taskCompletionRate}%
                 </p>
-                <p className="text-[11px] text-[#88776E] tabular-nums">
+                <p className="text-[11px] text-[var(--nexus-muted)] tabular-nums">
                   {currentMonthReport.tasksCompleted}/{currentMonthReport.tasksPlanned} tasks
                 </p>
               </div>
-              <div className="p-3 rounded-lg bg-[#F7F1E8]/75 dark:bg-[#2C221E]">
-                <p className="text-[11px] text-[#88776E]">Focus Logged</p>
+              <div className="p-3 rounded-lg bg-[var(--nexus-surface-subtle)]/75">
+                <p className="text-[11px] text-[var(--nexus-muted)]">Focus Logged</p>
                 <p className="text-xl font-semibold tabular-nums mt-0.5">
                   {formatMinutesHuman(currentMonthReport.focusTotalMinutes)}
                 </p>
-                <p className="text-[11px] text-[#88776E] tabular-nums">
+                <p className="text-[11px] text-[var(--nexus-muted)] tabular-nums">
                   avg {currentMonthReport.focusDailyAvgMinutes}m/day
                 </p>
               </div>
-              <div className="p-3 rounded-lg bg-[#F7F1E8]/75 dark:bg-[#2C221E]">
-                <p className="text-[11px] text-[#88776E]">Study Hours</p>
+              <div className="p-3 rounded-lg bg-[var(--nexus-surface-subtle)]/75">
+                <p className="text-[11px] text-[var(--nexus-muted)]">Study Hours</p>
                 <p className="text-xl font-semibold tabular-nums mt-0.5">
                   {formatMinutesHuman(currentMonthReport.studyTotalMinutes)}
                 </p>
-                <p className="text-[11px] text-[#88776E] tabular-nums">
+                <p className="text-[11px] text-[var(--nexus-muted)] tabular-nums">
                   {currentMonthReport.studyActiveDays} active days
                 </p>
               </div>
-              <div className="p-3 rounded-lg bg-[#F7F1E8]/75 dark:bg-[#2C221E]">
-                <p className="text-[11px] text-[#88776E]">Habit Consistency</p>
+              <div className="p-3 rounded-lg bg-[var(--nexus-surface-subtle)]/75">
+                <p className="text-[11px] text-[var(--nexus-muted)]">Habit Consistency</p>
                 <p className="text-xl font-semibold tabular-nums mt-0.5">
                   {currentMonthReport.habitConsistencyPct}%
                 </p>
-                <p className="text-[11px] text-[#88776E] tabular-nums">
+                <p className="text-[11px] text-[var(--nexus-muted)] tabular-nums">
                   best streak {currentMonthReport.bestHabitLongestStreak}d
                 </p>
               </div>
@@ -1157,9 +1157,9 @@ export const OverviewView: React.FC = () => {
     <div className="space-y-6">
       {/* Backup Reminder Banner if overdue */}
       {backupOverdueDays !== null && !backupBannerDismissed && (
-        <div className="rounded-xl border border-[#8B4052]/40 bg-[#F7F1E8] dark:bg-[#241C19] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-xl border border-[var(--nexus-accent-soft)]/40 bg-[var(--nexus-surface-subtle)] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start sm:items-center gap-2.5 text-xs">
-            <ShieldAlert className="w-4 h-4 text-[#8B4052] shrink-0 mt-0.5 sm:mt-0" />
+            <ShieldAlert className="w-4 h-4 text-[var(--nexus-accent-soft)] shrink-0 mt-0.5 sm:mt-0" />
             <span>
               {preferences.lastBackupAt
                 ? `Your last workspace backup was ${backupOverdueDays} days ago.`
@@ -1171,7 +1171,7 @@ export const OverviewView: React.FC = () => {
             <button
               type="button"
               onClick={handleQuickExportBackup}
-              className="px-3 py-1.5 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9]"
+              className="px-3 py-1.5 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
             >
               Export JSON
             </button>
@@ -1181,14 +1181,14 @@ export const OverviewView: React.FC = () => {
                 createBackup();
                 setBackupBannerDismissed(true);
               }}
-              className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#E9D9C7] dark:border-[#352925]"
+              className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--nexus-border)]"
             >
               Save Snapshot
             </button>
             <button
               type="button"
               onClick={() => setBackupBannerDismissed(true)}
-              className="px-2 py-1.5 text-xs text-[#88776E] hover:text-[#332823] dark:hover:text-[#F7F1E8]"
+              className="px-2 py-1.5 text-xs text-[var(--nexus-muted)] hover:text-[var(--nexus-text)]"
             >
               Dismiss
             </button>
@@ -1197,16 +1197,16 @@ export const OverviewView: React.FC = () => {
       )}
 
       {/* Welcome & Daily Goal Header */}
-      <section className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-6">
+      <section className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <p className="text-xs font-medium text-[#8B4052] dark:text-[#B77B80]">
+            <p className="text-xs font-medium text-[var(--nexus-accent-soft)]">
               {formatLongDate()}
             </p>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#332823] dark:text-[#F7F1E8]">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--nexus-text)]">
               {getTimeGreeting()}, {preferences.userName || 'Yahia'}
             </h1>
-            <p className="text-sm text-[#88776E] dark:text-[#B5A49B] max-w-2xl">
+            <p className="text-sm text-[var(--nexus-muted)] max-w-2xl">
               {quote}
             </p>
           </div>
@@ -1216,7 +1216,7 @@ export const OverviewView: React.FC = () => {
               <button
                 type="button"
                 onClick={loadSampleData}
-                className="px-4 py-2 text-xs font-medium rounded-lg border border-[#E9D9C7] dark:border-[#352925] text-[#332823] dark:text-[#F7F1E8] hover:bg-[#F7F1E8] dark:hover:bg-[#2C221E] transition-colors whitespace-nowrap"
+                className="px-4 py-2 text-xs font-medium rounded-lg border border-[var(--nexus-border)] text-[var(--nexus-text)] hover:bg-[var(--nexus-surface-subtle)] transition-colors whitespace-nowrap"
               >
                 Load Sample Workspace
               </button>
@@ -1224,7 +1224,7 @@ export const OverviewView: React.FC = () => {
             <button
               type="button"
               onClick={() => setCustomizeOpen(true)}
-              className="px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9] hover:bg-[var(--nexus-accent-hover)] transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+              className="px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] hover:bg-[var(--nexus-accent-hover)] transition-colors inline-flex items-center gap-2 whitespace-nowrap"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>Customize Dashboard</span>
@@ -1233,9 +1233,9 @@ export const OverviewView: React.FC = () => {
         </div>
 
         {/* Customizable Daily Goal */}
-        <div className="mt-5 pt-4 border-t border-[#E9D9C7] dark:border-[#352925] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="mt-5 pt-4 border-t border-[var(--nexus-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex-1 min-w-0">
-            <span className="text-xs font-medium text-[#88776E] dark:text-[#B5A49B]">
+            <span className="text-xs font-medium text-[var(--nexus-muted)]">
               Today&apos;s Primary Focus
             </span>
             {editingGoal ? (
@@ -1251,25 +1251,25 @@ export const OverviewView: React.FC = () => {
                   type="text"
                   value={goalDraft}
                   onChange={(e) => setGoalDraft(e.target.value)}
-                  className="flex-1 px-3 py-1.5 text-sm rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110] text-[#332823] dark:text-[#F7F1E8]"
+                  className="flex-1 px-3 py-1.5 text-sm rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] text-[var(--nexus-text)]"
                   autoFocus
                 />
                 <button
                   type="submit"
-                  className="px-3 py-1.5 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9]"
+                  className="px-3 py-1.5 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
                 >
                   Save
                 </button>
                 <button
                   type="button"
                   onClick={() => setEditingGoal(false)}
-                  className="px-3 py-1.5 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925]"
+                  className="px-3 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)]"
                 >
                   Cancel
                 </button>
               </form>
             ) : (
-              <p className="text-sm font-medium text-[#332823] dark:text-[#F7F1E8] mt-0.5">
+              <p className="text-sm font-medium text-[var(--nexus-text)] mt-0.5">
                 {preferences.dailyGoal}
               </p>
             )}
@@ -1281,7 +1281,7 @@ export const OverviewView: React.FC = () => {
                 setGoalDraft(preferences.dailyGoal);
                 setEditingGoal(true);
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--nexus-accent)] dark:text-[#E9D9C7] hover:underline shrink-0"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] hover:underline shrink-0"
             >
               <Edit3 className="w-3.5 h-3.5" />
               <span>Edit Daily Goal</span>
@@ -1302,7 +1302,7 @@ export const OverviewView: React.FC = () => {
               } ${getWidgetSurfaceClass(widget.appearance)}`}
             >
               <div className="flex items-center justify-between gap-3 mb-4">
-                <h2 className="text-base font-semibold text-[#332823] dark:text-[#F7F1E8]">
+                <h2 className="text-base font-semibold text-[var(--nexus-text)]">
                   {widget.title}
                 </h2>
                 <div className="flex items-center gap-1 text-xs">
@@ -1310,7 +1310,7 @@ export const OverviewView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setActiveSection('tasks')}
-                      className="text-[#8B4052] dark:text-[#B77B80] hover:underline"
+                      className="text-[var(--nexus-accent-soft)] hover:underline"
                     >
                       View all
                     </button>
@@ -1319,7 +1319,7 @@ export const OverviewView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setActiveSection('calendar')}
-                      className="text-[#8B4052] dark:text-[#B77B80] hover:underline"
+                      className="text-[var(--nexus-accent-soft)] hover:underline"
                     >
                       Calendar
                     </button>
@@ -1328,7 +1328,7 @@ export const OverviewView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setActiveSection('worship')}
-                      className="text-[#8B4052] dark:text-[#B77B80] hover:underline"
+                      className="text-[var(--nexus-accent-soft)] hover:underline"
                     >
                       Open Worship
                     </button>
@@ -1337,7 +1337,7 @@ export const OverviewView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setActiveSection('habits')}
-                      className="text-[#8B4052] dark:text-[#B77B80] hover:underline"
+                      className="text-[var(--nexus-accent-soft)] hover:underline"
                     >
                       All Habits
                     </button>
@@ -1346,7 +1346,7 @@ export const OverviewView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setActiveSection('timeline')}
-                      className="text-[#8B4052] dark:text-[#B77B80] hover:underline"
+                      className="text-[var(--nexus-accent-soft)] hover:underline"
                     >
                       Daily Timeline
                     </button>
@@ -1355,7 +1355,7 @@ export const OverviewView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setActiveSection('goals')}
-                      className="text-[#8B4052] dark:text-[#B77B80] hover:underline"
+                      className="text-[var(--nexus-accent-soft)] hover:underline"
                     >
                       All Goals
                     </button>
@@ -1364,7 +1364,7 @@ export const OverviewView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setActiveSection('academics')}
-                      className="text-[#8B4052] dark:text-[#B77B80] hover:underline"
+                      className="text-[var(--nexus-accent-soft)] hover:underline"
                     >
                       Academics
                     </button>
@@ -1373,7 +1373,7 @@ export const OverviewView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setActiveSection('analytics')}
-                      className="text-[#8B4052] dark:text-[#B77B80] hover:underline"
+                      className="text-[var(--nexus-accent-soft)] hover:underline"
                     >
                       Full Report
                     </button>
@@ -1396,7 +1396,7 @@ export const OverviewView: React.FC = () => {
           {sortedWidgets.map((w, idx) => (
             <div
               key={w.id}
-              className="p-3 rounded-lg border border-[#E9D9C7] dark:border-[#352925] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              className="p-3 rounded-lg border border-[var(--nexus-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <button
@@ -1404,14 +1404,14 @@ export const OverviewView: React.FC = () => {
                   onClick={() => updateWidget(w.id, { visible: !w.visible })}
                   className={`p-1.5 rounded-md ${
                     w.visible
-                      ? 'bg-[var(--nexus-accent)] text-[#FFFDF9]'
-                      : 'bg-[#F7F1E8] dark:bg-[#2C221E] text-[#88776E]'
+                      ? 'bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]'
+                      : 'bg-[var(--nexus-surface-subtle)] text-[var(--nexus-muted)]'
                   }`}
                   aria-label={w.visible ? 'Hide widget' : 'Show widget'}
                 >
                   {w.visible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
                 </button>
-                <span className="text-sm font-medium text-[#332823] dark:text-[#F7F1E8] truncate">
+                <span className="text-sm font-medium text-[var(--nexus-text)] truncate">
                   {w.title}
                 </span>
               </div>
@@ -1422,7 +1422,7 @@ export const OverviewView: React.FC = () => {
                   onChange={(e) =>
                     updateWidget(w.id, { size: e.target.value as 'half' | 'full' })
                   }
-                  className="px-2 py-1 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="px-2 py-1 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   aria-label="Widget width"
                 >
                   <option value="half">Half Width</option>
@@ -1435,7 +1435,7 @@ export const OverviewView: React.FC = () => {
                       appearance: e.target.value as DashboardWidgetConfig['appearance'],
                     })
                   }
-                  className="px-2 py-1 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="px-2 py-1 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   aria-label="Widget appearance"
                 >
                   <option value="cream">Soft Cream</option>
@@ -1446,7 +1446,7 @@ export const OverviewView: React.FC = () => {
                   type="button"
                   onClick={() => moveWidget(w.id, -1)}
                   disabled={idx === 0}
-                  className="p-1.5 rounded border border-[#E9D9C7] dark:border-[#352925] disabled:opacity-30"
+                  className="p-1.5 rounded border border-[var(--nexus-border)] disabled:opacity-30"
                   aria-label="Move widget up"
                 >
                   <ArrowUp className="w-3.5 h-3.5" />
@@ -1455,7 +1455,7 @@ export const OverviewView: React.FC = () => {
                   type="button"
                   onClick={() => moveWidget(w.id, 1)}
                   disabled={idx === sortedWidgets.length - 1}
-                  className="p-1.5 rounded border border-[#E9D9C7] dark:border-[#352925] disabled:opacity-30"
+                  className="p-1.5 rounded border border-[var(--nexus-border)] disabled:opacity-30"
                   aria-label="Move widget down"
                 >
                   <ArrowDown className="w-3.5 h-3.5" />
@@ -1464,14 +1464,14 @@ export const OverviewView: React.FC = () => {
             </div>
           ))}
 
-          <div className="pt-3 flex items-center justify-between border-t border-[#E9D9C7] dark:border-[#352925]">
+          <div className="pt-3 flex items-center justify-between border-t border-[var(--nexus-border)]">
             <button
               type="button"
               onClick={() => {
                 updateDb((prev) => ({ ...prev, dashboardWidgets: DEFAULT_WIDGETS }));
                 toast('Dashboard layout reset to default.', 'info');
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#88776E] hover:text-[#332823] dark:hover:text-[#F7F1E8]"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--nexus-muted)] hover:text-[var(--nexus-text)]"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset Default Layout</span>
@@ -1479,7 +1479,7 @@ export const OverviewView: React.FC = () => {
             <button
               type="button"
               onClick={() => setCustomizeOpen(false)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9]"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
             >
               <LayoutGrid className="w-3.5 h-3.5" />
               <span>Done</span>

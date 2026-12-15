@@ -483,7 +483,7 @@ export const StudyPlannerView: React.FC = () => {
     for (const s of completed) {
       bySubjectMap[s.subjectName] = (bySubjectMap[s.subjectName] || 0) + s.durationMinutes;
     }
-    const palette = ['#641F35', '#8B4052', '#B77B80', '#332823', '#88776E'];
+    const palette = ['var(--nexus-accent)', 'var(--nexus-accent-soft)', 'var(--nexus-rose)', 'var(--nexus-text)', 'var(--nexus-muted)'];
     const subjectSlices = Object.entries(bySubjectMap).map(([label, mins], idx) => ({
       label,
       value: Math.round((mins / 60) * 10) / 10,
@@ -525,10 +525,10 @@ export const StudyPlannerView: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-[#332823] dark:text-[#F7F1E8]">
+          <h1 className="text-xl font-semibold text-[var(--nexus-text)]">
             Study Planner & Rule-Based Scheduler
           </h1>
-          <p className="text-xs text-[#88776E] dark:text-[#B5A49B] mt-0.5 tabular-nums">
+          <p className="text-xs text-[var(--nexus-muted)] mt-0.5 tabular-nums">
             {formatMinutesHuman(stats.totalMinutes)} completed total · {stats.remainingTopics}{' '}
             remaining syllabus topics
           </p>
@@ -541,7 +541,7 @@ export const StudyPlannerView: React.FC = () => {
               setReschedulerOpen(true);
               runSmartRescheduler();
             }}
-            className="px-3.5 py-2 text-xs font-medium rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] hover:bg-[#F7F1E8] dark:hover:bg-[#2C221E] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="px-3.5 py-2 text-xs font-medium rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] hover:bg-[var(--nexus-surface-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <RefreshCw className="w-3.5 h-3.5 text-[var(--nexus-accent)]" />
             <span>Smart Reschedule</span>
@@ -552,7 +552,7 @@ export const StudyPlannerView: React.FC = () => {
               setSchedulerOpen(true);
               runSmartScheduler();
             }}
-            className="px-4 py-2 text-xs font-medium rounded-lg border border-[var(--nexus-accent)] text-[var(--nexus-accent)] dark:text-[#F7F1E8] dark:border-[#B77B80] hover:bg-[#F7F1E8] dark:hover:bg-[#2C221E] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="px-4 py-2 text-xs font-medium rounded-lg border border-[var(--nexus-accent)] text-[var(--nexus-accent)] dark:text-[var(--nexus-text)] dark:border-[var(--nexus-rose)] hover:bg-[var(--nexus-surface-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <CalendarClock className="w-4 h-4" />
             <span>Smart Schedule (Rule-Based)</span>
@@ -560,7 +560,7 @@ export const StudyPlannerView: React.FC = () => {
           <button
             type="button"
             onClick={openNewSession}
-            className="px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9] hover:bg-[var(--nexus-accent-hover)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] hover:bg-[var(--nexus-accent-hover)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>New Session</span>
@@ -569,7 +569,7 @@ export const StudyPlannerView: React.FC = () => {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-1 p-1 rounded-lg bg-[#E9D9C7]/55 dark:bg-[#2C221E] w-fit">
+      <div className="flex items-center gap-1 p-1 rounded-lg bg-[var(--nexus-surface-subtle)]/55 w-fit">
         {(
           [
             ['sessions', 'Study Sessions'],
@@ -583,8 +583,8 @@ export const StudyPlannerView: React.FC = () => {
             onClick={() => setTab(k)}
             className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors ${
               tab === k
-                ? 'bg-[#FFFDF9] dark:bg-[#1F1816] text-[#332823] dark:text-[#F7F1E8] shadow-sm'
-                : 'text-[#88776E] dark:text-[#B5A49B]'
+                ? 'bg-[var(--nexus-surface)] text-[var(--nexus-text)] shadow-sm'
+                : 'text-[var(--nexus-muted)]'
             }`}
           >
             {label}
@@ -594,16 +594,16 @@ export const StudyPlannerView: React.FC = () => {
 
       {/* Sessions List */}
       {tab === 'sessions' && (
-        <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816]">
+        <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)]">
           {sortedSessions.length === 0 ? (
             <div className="py-14 text-center px-4">
               <p className="text-sm font-medium">No study sessions scheduled yet</p>
-              <p className="text-xs text-[#88776E] mt-1">
+              <p className="text-xs text-[var(--nexus-muted)] mt-1">
                 Create a study session manually or use the rule-based Smart Scheduler to map open time slots.
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-[#E9D9C7]/70 dark:divide-[#352925]">
+            <div className="divide-y divide-[var(--nexus-border)]/70">
               {sortedSessions.map((ss) => (
                 <div key={ss.id} className="p-4 flex items-start justify-between gap-4">
                   <div className="flex items-start gap-3 min-w-0">
@@ -616,26 +616,26 @@ export const StudyPlannerView: React.FC = () => {
                       {ss.completed ? (
                         <CheckCircle2 className="w-5 h-5 text-[var(--nexus-accent)]" />
                       ) : (
-                        <Circle className="w-5 h-5 text-[#88776E]" />
+                        <Circle className="w-5 h-5 text-[var(--nexus-muted)]" />
                       )}
                     </button>
                     <div className="min-w-0">
                       <p
                         className={`text-sm font-medium ${
                           ss.completed
-                            ? 'line-through text-[#88776E]'
-                            : 'text-[#332823] dark:text-[#F7F1E8]'
+                            ? 'line-through text-[var(--nexus-muted)]'
+                            : 'text-[var(--nexus-text)]'
                         }`}
                       >
                         {ss.topic}
                       </p>
-                      <p className="text-xs text-[#88776E] dark:text-[#B5A49B] mt-0.5 tabular-nums">
+                      <p className="text-xs text-[var(--nexus-muted)] mt-0.5 tabular-nums">
                         {ss.subjectName} · {ss.chapter || 'General'} · {formatShortDate(ss.date)} at{' '}
                         {ss.startTime} ({ss.durationMinutes}m) · {ss.method} · Difficulty{' '}
                         {ss.difficulty}/5
                       </p>
                       {ss.schedulerReason && (
-                        <p className="text-[11px] text-[#8B4052] dark:text-[#B77B80] mt-1">
+                        <p className="text-[11px] text-[var(--nexus-accent-soft)] mt-1">
                           Scheduler rationale: {ss.schedulerReason}
                         </p>
                       )}
@@ -646,14 +646,14 @@ export const StudyPlannerView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openEditSession(ss)}
-                      className="p-1.5 rounded-lg text-[#88776E] hover:text-[#332823] dark:hover:text-[#F7F1E8]"
+                      className="p-1.5 rounded-lg text-[var(--nexus-muted)] hover:text-[var(--nexus-text)]"
                     >
                       <Edit3 className="w-4 h-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => deleteSession(ss)}
-                      className="p-1.5 rounded-lg text-[#88776E] hover:text-red-700"
+                      className="p-1.5 rounded-lg text-[var(--nexus-muted)] hover:text-red-700"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -672,15 +672,15 @@ export const StudyPlannerView: React.FC = () => {
             <button
               type="button"
               onClick={() => setTopicModalOpen(true)}
-              className="px-3.5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9] inline-flex items-center gap-1.5"
+              className="px-3.5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] inline-flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Syllabus Topic</span>
             </button>
           </div>
-          <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] divide-y divide-[#E9D9C7]/70 dark:divide-[#352925]">
+          <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] divide-y divide-[var(--nexus-border)]/70">
             {db.syllabusTopics.length === 0 ? (
-              <div className="py-12 text-center text-sm text-[#88776E]">
+              <div className="py-12 text-center text-sm text-[var(--nexus-muted)]">
                 Add course syllabus topics with difficulty and estimated hours so the Smart Scheduler can plan them automatically.
               </div>
             ) : (
@@ -707,17 +707,17 @@ export const StudyPlannerView: React.FC = () => {
                       {topic.completed ? (
                         <CheckCircle2 className="w-4 h-4 mt-0.5 text-[var(--nexus-accent)] shrink-0" />
                       ) : (
-                        <Circle className="w-4 h-4 mt-0.5 text-[#88776E] shrink-0" />
+                        <Circle className="w-4 h-4 mt-0.5 text-[var(--nexus-muted)] shrink-0" />
                       )}
                       <div className="min-w-0">
                         <p
                           className={`text-sm font-medium ${
-                            topic.completed ? 'line-through text-[#88776E]' : ''
+                            topic.completed ? 'line-through text-[var(--nexus-muted)]' : ''
                           }`}
                         >
                           {topic.title}
                         </p>
-                        <p className="text-xs text-[#88776E] tabular-nums">
+                        <p className="text-xs text-[var(--nexus-muted)] tabular-nums">
                           {course ? course.code || course.name : 'General'} ·{' '}
                           <span className="capitalize">{topic.itemKind || 'topic'}</span> ·{' '}
                           {topic.chapter} · Est. {topic.estimatedHours}h · Difficulty{' '}
@@ -737,7 +737,7 @@ export const StudyPlannerView: React.FC = () => {
                       <select
                         value={status}
                         onChange={(e) => updateTopicStatus(topic.id, e.target.value as SyllabusStatus)}
-                        className="px-2 py-1 text-[11px] rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                        className="px-2 py-1 text-[11px] rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                       >
                         <option value="not_started">Not Started</option>
                         <option value="in_progress">In Progress</option>
@@ -747,7 +747,7 @@ export const StudyPlannerView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => quickLogRevision(topic)}
-                        className="px-2.5 py-1 text-[11px] font-medium rounded border border-[#E9D9C7] dark:border-[#352925] hover:bg-[#F7F1E8] dark:hover:bg-[#2C221E] whitespace-nowrap"
+                        className="px-2.5 py-1 text-[11px] font-medium rounded border border-[var(--nexus-border)] hover:bg-[var(--nexus-surface-subtle)] whitespace-nowrap"
                       >
                         + Log Rev #{revs.length + 1}
                       </button>
@@ -759,7 +759,7 @@ export const StudyPlannerView: React.FC = () => {
                             syllabusTopics: prev.syllabusTopics.filter((t) => t.id !== topic.id),
                           }))
                         }
-                        className="p-1.5 text-[#88776E] hover:text-red-700"
+                        className="p-1.5 text-[var(--nexus-muted)] hover:text-red-700"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -776,34 +776,34 @@ export const StudyPlannerView: React.FC = () => {
       {tab === 'stats' && (
         <div className="space-y-5">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4">
-              <p className="text-xs text-[#88776E]">Total Study Hours</p>
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4">
+              <p className="text-xs text-[var(--nexus-muted)]">Total Study Hours</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums">
                 {formatMinutesHuman(stats.totalMinutes)}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4">
-              <p className="text-xs text-[#88776E]">Weekly Study Hours</p>
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4">
+              <p className="text-xs text-[var(--nexus-muted)]">Weekly Study Hours</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums">
                 {formatMinutesHuman(stats.weeklyMinutes)}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4">
-              <p className="text-xs text-[#88776E]">Completed Sessions</p>
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4">
+              <p className="text-xs text-[var(--nexus-muted)]">Completed Sessions</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums">{stats.completedCount}</p>
             </div>
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4">
-              <p className="text-xs text-[#88776E]">7-Day Consistency</p>
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4">
+              <p className="text-xs text-[var(--nexus-muted)]">7-Day Consistency</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums">{stats.consistencyPct}%</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5">
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5">
               <h3 className="text-sm font-semibold mb-3">Weekly Study Hours</h3>
               <SimpleBarChart data={stats.weeklyBars} unit="h" />
             </div>
-            <div className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5">
+            <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5">
               <h3 className="text-sm font-semibold mb-3">Subject Distribution (Hours)</h3>
               <SimpleDonutChart
                 slices={stats.subjectSlices}
@@ -842,7 +842,7 @@ export const StudyPlannerView: React.FC = () => {
                     subjectName: crs ? crs.name : sessionForm.subjectName,
                   });
                 }}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               >
                 <option value="">Custom Subject</option>
                 {db.courses.map((c) => (
@@ -859,7 +859,7 @@ export const StudyPlannerView: React.FC = () => {
                 required
                 value={sessionForm.subjectName}
                 onChange={(e) => setSessionForm({ ...sessionForm, subjectName: e.target.value })}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
           </div>
@@ -872,7 +872,7 @@ export const StudyPlannerView: React.FC = () => {
                 required
                 value={sessionForm.topic}
                 onChange={(e) => setSessionForm({ ...sessionForm, topic: e.target.value })}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
             <div>
@@ -881,7 +881,7 @@ export const StudyPlannerView: React.FC = () => {
                 type="text"
                 value={sessionForm.chapter}
                 onChange={(e) => setSessionForm({ ...sessionForm, chapter: e.target.value })}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
           </div>
@@ -907,7 +907,7 @@ export const StudyPlannerView: React.FC = () => {
                     )
                   );
                 }}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
             <div>
@@ -930,7 +930,7 @@ export const StudyPlannerView: React.FC = () => {
                     )
                   );
                 }}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
             <div>
@@ -941,7 +941,7 @@ export const StudyPlannerView: React.FC = () => {
                 max={240}
                 value={sessionForm.durationMinutes}
                 onChange={(e) => setSessionForm({ ...sessionForm, durationMinutes: Number(e.target.value) || 45 })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
           </div>
@@ -952,7 +952,7 @@ export const StudyPlannerView: React.FC = () => {
               <select
                 value={sessionForm.method}
                 onChange={(e) => setSessionForm({ ...sessionForm, method: e.target.value as StudyMethod })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               >
                 {STUDY_METHODS.map((m) => (
                   <option key={m} value={m}>
@@ -974,7 +974,7 @@ export const StudyPlannerView: React.FC = () => {
                     difficulty: Math.min(5, Math.max(1, Number(e.target.value) || 3)) as 1 | 2 | 3 | 4 | 5,
                   })
                 }
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
             <div>
@@ -982,7 +982,7 @@ export const StudyPlannerView: React.FC = () => {
               <select
                 value={sessionForm.priority}
                 onChange={(e) => setSessionForm({ ...sessionForm, priority: e.target.value as Priority })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               >
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -1001,17 +1001,17 @@ export const StudyPlannerView: React.FC = () => {
             <span>Mark as Revision Session</span>
           </label>
 
-          <div className="flex justify-end gap-3 pt-2 border-t border-[#E9D9C7] dark:border-[#352925]">
+          <div className="flex justify-end gap-3 pt-2 border-t border-[var(--nexus-border)]">
             <button
               type="button"
               onClick={() => setSessionModalOpen(false)}
-              className="px-4 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925]"
+              className="px-4 py-2 text-xs rounded-lg border border-[var(--nexus-border)]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9]"
+              className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
             >
               {editingSession ? 'Save Changes' : 'Add Session'}
             </button>
@@ -1032,7 +1032,7 @@ export const StudyPlannerView: React.FC = () => {
               <select
                 value={topicForm.courseId}
                 onChange={(e) => setTopicForm({ ...topicForm, courseId: e.target.value })}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               >
                 <option value="">General</option>
                 {db.courses.map((c) => (
@@ -1049,7 +1049,7 @@ export const StudyPlannerView: React.FC = () => {
                 onChange={(e) =>
                   setTopicForm({ ...topicForm, itemKind: e.target.value as SyllabusItemKind })
                 }
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               >
                 <option value="topic">Topic</option>
                 <option value="lecture">Lecture</option>
@@ -1066,7 +1066,7 @@ export const StudyPlannerView: React.FC = () => {
               required
               value={topicForm.title}
               onChange={(e) => setTopicForm({ ...topicForm, title: e.target.value })}
-              className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
             />
           </div>
           <div className="grid grid-cols-3 gap-3">
@@ -1076,7 +1076,7 @@ export const StudyPlannerView: React.FC = () => {
                 type="text"
                 value={topicForm.chapter}
                 onChange={(e) => setTopicForm({ ...topicForm, chapter: e.target.value })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
             <div>
@@ -1092,7 +1092,7 @@ export const StudyPlannerView: React.FC = () => {
                     difficulty: Math.min(5, Math.max(1, Number(e.target.value) || 3)) as 1 | 2 | 3 | 4 | 5,
                   })
                 }
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
             <div>
@@ -1104,7 +1104,7 @@ export const StudyPlannerView: React.FC = () => {
                 max={20}
                 value={topicForm.estimatedHours}
                 onChange={(e) => setTopicForm({ ...topicForm, estimatedHours: Number(e.target.value) || 1 })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
           </div>
@@ -1112,13 +1112,13 @@ export const StudyPlannerView: React.FC = () => {
             <button
               type="button"
               onClick={() => setTopicModalOpen(false)}
-              className="px-4 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925]"
+              className="px-4 py-2 text-xs rounded-lg border border-[var(--nexus-border)]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9]"
+              className="px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
             >
               Save Topic
             </button>
@@ -1136,7 +1136,7 @@ export const StudyPlannerView: React.FC = () => {
       >
         <div className="space-y-5">
           {/* Scheduler Parameters */}
-          <div className="p-4 rounded-xl bg-[#F7F1E8]/70 dark:bg-[#2C221E] border border-[#E9D9C7] dark:border-[#352925] space-y-3">
+          <div className="p-4 rounded-xl bg-[var(--nexus-surface-subtle)]/70 border border-[var(--nexus-border)] space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold inline-flex items-center gap-1.5">
                 <Sliders className="w-3.5 h-3.5" />
@@ -1145,7 +1145,7 @@ export const StudyPlannerView: React.FC = () => {
               <button
                 type="button"
                 onClick={runSmartScheduler}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9] inline-flex items-center gap-1.5"
+                className="px-3 py-1.5 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] inline-flex items-center gap-1.5"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Recompute Plan</span>
@@ -1154,25 +1154,25 @@ export const StudyPlannerView: React.FC = () => {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
-                <label className="block text-[11px] text-[#88776E] mb-1">Work Start</label>
+                <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Work Start</label>
                 <input
                   type="time"
                   value={schedulerPrefs.workStart}
                   onChange={(e) => updateSchedulerPrefs({ workStart: e.target.value })}
-                  className="w-full px-2 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="w-full px-2 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-[#88776E] mb-1">Work End</label>
+                <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Work End</label>
                 <input
                   type="time"
                   value={schedulerPrefs.workEnd}
                   onChange={(e) => updateSchedulerPrefs({ workEnd: e.target.value })}
-                  className="w-full px-2 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="w-full px-2 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-[#88776E] mb-1">Preferred Window</label>
+                <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Preferred Window</label>
                 <select
                   value={schedulerPrefs.preferredStudyPeriod}
                   onChange={(e) =>
@@ -1180,7 +1180,7 @@ export const StudyPlannerView: React.FC = () => {
                       preferredStudyPeriod: e.target.value as typeof schedulerPrefs.preferredStudyPeriod,
                     })
                   }
-                  className="w-full px-2 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="w-full px-2 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 >
                   <option value="morning">Morning</option>
                   <option value="afternoon">Afternoon</option>
@@ -1189,7 +1189,7 @@ export const StudyPlannerView: React.FC = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] text-[#88776E] mb-1">Max Daily Hours</label>
+                <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Max Daily Hours</label>
                 <input
                   type="number"
                   min={1}
@@ -1198,11 +1198,11 @@ export const StudyPlannerView: React.FC = () => {
                   onChange={(e) =>
                     updateSchedulerPrefs({ maxDailyStudyHours: Number(e.target.value) || 4 })
                   }
-                  className="w-full px-2 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="w-full px-2 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-[#88776E] mb-1">Session (min)</label>
+                <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Session (min)</label>
                 <input
                   type="number"
                   min={25}
@@ -1211,11 +1211,11 @@ export const StudyPlannerView: React.FC = () => {
                   onChange={(e) =>
                     updateSchedulerPrefs({ sessionMinutes: Number(e.target.value) || 50 })
                   }
-                  className="w-full px-2 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="w-full px-2 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-[#88776E] mb-1">Break (min)</label>
+                <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Break (min)</label>
                 <input
                   type="number"
                   min={5}
@@ -1224,11 +1224,11 @@ export const StudyPlannerView: React.FC = () => {
                   onChange={(e) =>
                     updateSchedulerPrefs({ breakMinutes: Number(e.target.value) || 10 })
                   }
-                  className="w-full px-2 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="w-full px-2 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-[#88776E] mb-1">Buffer (min)</label>
+                <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Buffer (min)</label>
                 <input
                   type="number"
                   min={0}
@@ -1237,18 +1237,18 @@ export const StudyPlannerView: React.FC = () => {
                   onChange={(e) =>
                     updateSchedulerPrefs({ bufferMinutes: Number(e.target.value) || 15 })
                   }
-                  className="w-full px-2 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="w-full px-2 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-[#88776E] mb-1">Horizon (Days)</label>
+                <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Horizon (Days)</label>
                 <input
                   type="number"
                   min={1}
                   max={14}
                   value={horizonDays}
                   onChange={(e) => setHorizonDays(Math.max(1, Math.min(14, Number(e.target.value) || 5)))}
-                  className="w-full px-2 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="w-full px-2 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 />
               </div>
             </div>
@@ -1274,7 +1274,7 @@ export const StudyPlannerView: React.FC = () => {
           )}
 
           {planResult && planResult.unscheduledWarnings.length > 0 && (
-            <div className="p-3 rounded-lg bg-[#F7F1E8] dark:bg-[#2C221E] border border-[#E9D9C7] dark:border-[#352925] text-xs space-y-1">
+            <div className="p-3 rounded-lg bg-[var(--nexus-surface-subtle)] border border-[var(--nexus-border)] text-xs space-y-1">
               <p className="font-semibold">Capacity Warnings (Unscheduled Items):</p>
               {planResult.unscheduledWarnings.map((w, i) => (
                 <p key={i}>• {w}</p>
@@ -1285,7 +1285,7 @@ export const StudyPlannerView: React.FC = () => {
           {/* Proposed Blocks */}
           <div className="space-y-2.5 max-h-[42vh] overflow-y-auto pr-1">
             {!planResult || planResult.proposedBlocks.length === 0 ? (
-              <div className="py-10 text-center text-xs text-[#88776E]">
+              <div className="py-10 text-center text-xs text-[var(--nexus-muted)]">
                 No open syllabus topics or pending tasks found to schedule. Add tasks or syllabus topics first.
               </div>
             ) : (
@@ -1294,8 +1294,8 @@ export const StudyPlannerView: React.FC = () => {
                   key={block.tempId}
                   className={`p-3.5 rounded-lg border transition-colors ${
                     block.accepted
-                      ? 'border-[var(--nexus-accent)]/40 bg-[#FFFDF9] dark:bg-[#161110]'
-                      : 'border-[#E9D9C7] dark:border-[#352925] opacity-55'
+                      ? 'border-[var(--nexus-accent)]/40 bg-[var(--nexus-surface)]'
+                      : 'border-[var(--nexus-border)] opacity-55'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -1305,19 +1305,19 @@ export const StudyPlannerView: React.FC = () => {
                         onClick={() => updateProposedBlock(block.tempId, { accepted: !block.accepted })}
                         className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 ${
                           block.accepted
-                            ? 'bg-[var(--nexus-accent)] border-[var(--nexus-accent)] text-[#FFFDF9]'
-                            : 'border-[#88776E]'
+                            ? 'bg-[var(--nexus-accent)] border-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]'
+                            : 'border-[var(--nexus-muted)]'
                         }`}
                         aria-label={block.accepted ? 'Exclude block' : 'Include block'}
                       >
                         {block.accepted && <Check className="w-3.5 h-3.5" />}
                       </button>
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-[#332823] dark:text-[#F7F1E8]">
+                        <p className="text-sm font-medium text-[var(--nexus-text)]">
                           {block.topic}
                         </p>
-                        <p className="text-xs text-[#88776E] mt-0.5">{block.subjectName}</p>
-                        <p className="text-[11px] text-[#8B4052] dark:text-[#B77B80] mt-1">
+                        <p className="text-xs text-[var(--nexus-muted)] mt-0.5">{block.subjectName}</p>
+                        <p className="text-[11px] text-[var(--nexus-accent-soft)] mt-1">
                           Why: {block.explanation}
                         </p>
                       </div>
@@ -1328,13 +1328,13 @@ export const StudyPlannerView: React.FC = () => {
                         type="date"
                         value={block.date}
                         onChange={(e) => updateProposedBlock(block.tempId, { date: e.target.value })}
-                        className="px-2 py-1 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-transparent tabular-nums"
+                        className="px-2 py-1 text-xs rounded border border-[var(--nexus-border)] bg-transparent tabular-nums"
                       />
                       <input
                         type="time"
                         value={block.startTime}
                         onChange={(e) => updateProposedBlock(block.tempId, { startTime: e.target.value })}
-                        className="px-2 py-1 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-transparent tabular-nums"
+                        className="px-2 py-1 text-xs rounded border border-[var(--nexus-border)] bg-transparent tabular-nums"
                       />
                     </div>
                   </div>
@@ -1343,15 +1343,15 @@ export const StudyPlannerView: React.FC = () => {
             )}
           </div>
 
-          <div className="flex items-center justify-between pt-3 border-t border-[#E9D9C7] dark:border-[#352925]">
-            <span className="text-xs text-[#88776E] tabular-nums">
+          <div className="flex items-center justify-between pt-3 border-t border-[var(--nexus-border)]">
+            <span className="text-xs text-[var(--nexus-muted)] tabular-nums">
               {planResult?.proposedBlocks.filter((b) => b.accepted).length || 0} blocks selected
             </span>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setSchedulerOpen(false)}
-                className="px-4 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925]"
+                className="px-4 py-2 text-xs rounded-lg border border-[var(--nexus-border)]"
               >
                 Discard
               </button>
@@ -1359,7 +1359,7 @@ export const StudyPlannerView: React.FC = () => {
                 type="button"
                 onClick={approveAndSaveSchedule}
                 disabled={!planResult || planResult.proposedBlocks.filter((b) => b.accepted).length === 0}
-                className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9] disabled:opacity-40"
+                className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] disabled:opacity-40"
               >
                 Approve & Save Schedule
               </button>
@@ -1377,13 +1377,13 @@ export const StudyPlannerView: React.FC = () => {
         maxWidthClass="max-w-3xl"
       >
         <div className="space-y-4">
-          <div className="p-4 rounded-xl bg-[#F7F1E8]/70 dark:bg-[#2C221E] border border-[#E9D9C7] dark:border-[#352925] space-y-3">
+          <div className="p-4 rounded-xl bg-[var(--nexus-surface-subtle)]/70 border border-[var(--nexus-border)] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold">Select Rescheduling Scenario</span>
               <button
                 type="button"
                 onClick={() => runSmartRescheduler()}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9] inline-flex items-center gap-1.5"
+                className="px-3 py-1.5 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] inline-flex items-center gap-1.5"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Calculate Adjustments</span>
@@ -1409,8 +1409,8 @@ export const StudyPlannerView: React.FC = () => {
                   }}
                   className={`px-3 py-2 text-xs font-medium rounded-lg border text-left transition-colors ${
                     reschedTrigger === key
-                      ? 'bg-[var(--nexus-accent)] border-[var(--nexus-accent)] text-[#FFFDF9]'
-                      : 'border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]'
+                      ? 'bg-[var(--nexus-accent)] border-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]'
+                      : 'border-[var(--nexus-border)] bg-[var(--nexus-surface)]'
                   }`}
                 >
                   {label}
@@ -1419,13 +1419,13 @@ export const StudyPlannerView: React.FC = () => {
             </div>
 
             {reschedTrigger === 'overrun_task' && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#E9D9C7] dark:border-[#352925]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[var(--nexus-border)]">
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] text-[#88776E] mb-1">Task or Study Session</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Task or Study Session</label>
                   <select
                     value={overrunItemId}
                     onChange={(e) => setOverrunItemId(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   >
                     <option value="">General Work Extension</option>
                     {db.tasks
@@ -1445,7 +1445,7 @@ export const StudyPlannerView: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">Extra Minutes Needed</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Extra Minutes Needed</label>
                   <input
                     type="number"
                     min={15}
@@ -1453,52 +1453,52 @@ export const StudyPlannerView: React.FC = () => {
                     step={15}
                     value={extraMinutes}
                     onChange={(e) => setExtraMinutes(Number(e.target.value) || 45)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110] tabular-nums"
+                    className="w-full px-2.5 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)] tabular-nums"
                   />
                 </div>
               </div>
             )}
 
             {reschedTrigger === 'unexpected_event' && (
-              <div className="grid grid-cols-3 gap-3 pt-2 border-t border-[#E9D9C7] dark:border-[#352925]">
+              <div className="grid grid-cols-3 gap-3 pt-2 border-t border-[var(--nexus-border)]">
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">Date</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Date</label>
                   <input
                     type="date"
                     value={unexpectedDate}
                     onChange={(e) => setUnexpectedDate(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">Start</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Start</label>
                   <input
                     type="time"
                     value={unexpectedStart}
                     onChange={(e) => setUnexpectedStart(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">End</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">End</label>
                   <input
                     type="time"
                     value={unexpectedEnd}
                     onChange={(e) => setUnexpectedEnd(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   />
                 </div>
               </div>
             )}
 
             {reschedTrigger === 'changed_deadline' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#E9D9C7] dark:border-[#352925]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[var(--nexus-border)]">
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">Task or Assessment</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Task or Assessment</label>
                   <select
                     value={changedTaskId}
                     onChange={(e) => setChangedTaskId(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   >
                     <option value="">General Priority Prep</option>
                     {db.tasks
@@ -1518,30 +1518,30 @@ export const StudyPlannerView: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">New Deadline Date</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">New Deadline Date</label>
                   <input
                     type="date"
                     value={newDeadlineDate}
                     onChange={(e) => setNewDeadlineDate(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   />
                 </div>
               </div>
             )}
 
             {reschedTrigger === 'reduced_availability' && (
-              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#E9D9C7] dark:border-[#352925]">
+              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[var(--nexus-border)]">
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">Constrained Date</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Constrained Date</label>
                   <input
                     type="date"
                     value={reducedDate}
                     onChange={(e) => setReducedDate(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">Available Study Hours</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Available Study Hours</label>
                   <input
                     type="number"
                     min={0}
@@ -1549,7 +1549,7 @@ export const StudyPlannerView: React.FC = () => {
                     step={0.5}
                     value={reducedMaxHours}
                     onChange={(e) => setReducedMaxHours(Number(e.target.value) || 0)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110] tabular-nums"
+                    className="w-full px-2.5 py-1.5 text-xs rounded border border-[var(--nexus-border)] bg-[var(--nexus-surface)] tabular-nums"
                   />
                 </div>
               </div>
@@ -1557,7 +1557,7 @@ export const StudyPlannerView: React.FC = () => {
           </div>
 
           {reschedPlan && (
-            <div className="text-xs font-medium text-[#332823] dark:text-[#F7F1E8]">
+            <div className="text-xs font-medium text-[var(--nexus-text)]">
               {reschedPlan.summary}
             </div>
           )}
@@ -1577,8 +1577,8 @@ export const StudyPlannerView: React.FC = () => {
                   key={sug.tempId}
                   className={`p-3.5 rounded-lg border transition-colors ${
                     sug.accepted
-                      ? 'border-[var(--nexus-accent)]/40 bg-[#FFFDF9] dark:bg-[#161110]'
-                      : 'border-[#E9D9C7] dark:border-[#352925] opacity-55'
+                      ? 'border-[var(--nexus-accent)]/40 bg-[var(--nexus-surface)]'
+                      : 'border-[var(--nexus-border)] opacity-55'
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -1588,23 +1588,23 @@ export const StudyPlannerView: React.FC = () => {
                         onClick={() => updateReschedSuggestion(sug.tempId, { accepted: !sug.accepted })}
                         className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 ${
                           sug.accepted
-                            ? 'bg-[var(--nexus-accent)] border-[var(--nexus-accent)] text-[#FFFDF9]'
-                            : 'border-[#88776E]'
+                            ? 'bg-[var(--nexus-accent)] border-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]'
+                            : 'border-[var(--nexus-muted)]'
                         }`}
                       >
                         {sug.accepted && <Check className="w-3.5 h-3.5" />}
                       </button>
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-[#332823] dark:text-[#F7F1E8]">
+                        <p className="text-sm font-medium text-[var(--nexus-text)]">
                           {sug.topic}
                         </p>
-                        <p className="text-xs text-[#88776E] tabular-nums mt-0.5">
+                        <p className="text-xs text-[var(--nexus-muted)] tabular-nums mt-0.5">
                           {sug.action === 'move_session' && sug.originalDate
                             ? `Moving from ${sug.originalDate} ${sug.originalTime || ''} → `
                             : 'New block · '}
                           {sug.durationMinutes}m · {sug.subjectName}
                         </p>
-                        <p className="text-[11px] text-[#8B4052] dark:text-[#B77B80] mt-1">
+                        <p className="text-[11px] text-[var(--nexus-accent-soft)] mt-1">
                           Why: {sug.explanation}
                         </p>
                       </div>
@@ -1617,7 +1617,7 @@ export const StudyPlannerView: React.FC = () => {
                         onChange={(e) =>
                           updateReschedSuggestion(sug.tempId, { proposedDate: e.target.value })
                         }
-                        className="px-2 py-1 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-transparent tabular-nums"
+                        className="px-2 py-1 text-xs rounded border border-[var(--nexus-border)] bg-transparent tabular-nums"
                       />
                       <input
                         type="time"
@@ -1625,28 +1625,28 @@ export const StudyPlannerView: React.FC = () => {
                         onChange={(e) =>
                           updateReschedSuggestion(sug.tempId, { proposedStartTime: e.target.value })
                         }
-                        className="px-2 py-1 text-xs rounded border border-[#E9D9C7] dark:border-[#352925] bg-transparent tabular-nums"
+                        className="px-2 py-1 text-xs rounded border border-[var(--nexus-border)] bg-transparent tabular-nums"
                       />
                     </div>
                   </div>
                 </div>
               ))
             ) : (
-              <div className="py-8 text-center text-xs text-[#88776E]">
+              <div className="py-8 text-center text-xs text-[var(--nexus-muted)]">
                 Adjust parameters above and click Calculate Adjustments to review proposals.
               </div>
             )}
           </div>
 
-          <div className="flex items-center justify-between pt-3 border-t border-[#E9D9C7] dark:border-[#352925]">
-            <span className="text-xs text-[#88776E] tabular-nums">
+          <div className="flex items-center justify-between pt-3 border-t border-[var(--nexus-border)]">
+            <span className="text-xs text-[var(--nexus-muted)] tabular-nums">
               {reschedPlan?.suggestions.filter((s) => s.accepted).length || 0} changes selected
             </span>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setReschedulerOpen(false)}
-                className="px-4 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925]"
+                className="px-4 py-2 text-xs rounded-lg border border-[var(--nexus-border)]"
               >
                 Cancel
               </button>
@@ -1656,7 +1656,7 @@ export const StudyPlannerView: React.FC = () => {
                 disabled={
                   !reschedPlan || reschedPlan.suggestions.filter((s) => s.accepted).length === 0
                 }
-                className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9] disabled:opacity-40"
+                className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] disabled:opacity-40"
               >
                 Review & Apply Changes
               </button>

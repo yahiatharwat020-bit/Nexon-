@@ -258,8 +258,8 @@ export const QuickAddModal: React.FC = () => {
                 onClick={() => setKind(t.key)}
                 className={`flex flex-col items-center justify-center gap-1 py-2 px-2 rounded-lg border text-xs font-medium transition-colors ${
                   active
-                    ? 'bg-[var(--nexus-accent)] border-[var(--nexus-accent)] text-[#FFFDF9]'
-                    : 'border-[#E9D9C7] dark:border-[#352925] text-[#332823] dark:text-[#E9D9C7] hover:bg-[#F7F1E8] dark:hover:bg-[#2C221E]'
+                    ? 'bg-[var(--nexus-accent)] border-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]'
+                    : 'border-[var(--nexus-border)] text-[var(--nexus-text)] hover:bg-[var(--nexus-surface-subtle)]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -281,16 +281,16 @@ export const QuickAddModal: React.FC = () => {
                   value={taskTitle}
                   onChange={(e) => setTaskTitle(e.target.value)}
                   placeholder="What needs to get done?"
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 />
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">Category</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Category</label>
                   <select
                     value={taskCategory}
                     onChange={(e) => setTaskCategory(e.target.value)}
-                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   >
                     {db.categories.map((c) => (
                       <option key={c} value={c}>
@@ -300,11 +300,11 @@ export const QuickAddModal: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">Priority</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Priority</label>
                   <select
                     value={taskPriority}
                     onChange={(e) => setTaskPriority(e.target.value as Priority)}
-                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
@@ -313,21 +313,21 @@ export const QuickAddModal: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">Due Date</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Due Date</label>
                   <input
                     type="date"
                     value={taskDueDate}
                     onChange={(e) => setTaskDueDate(e.target.value)}
-                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">Time (opt.)</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Time (opt.)</label>
                   <input
                     type="time"
                     value={taskDueTime}
                     onChange={(e) => setTaskDueTime(e.target.value)}
-                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   />
                 </div>
               </div>
@@ -346,7 +346,7 @@ export const QuickAddModal: React.FC = () => {
                     value={noteTitle}
                     onChange={(e) => setNoteTitle(e.target.value)}
                     placeholder="Quick thought or lecture note"
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   />
                 </div>
                 <div>
@@ -354,7 +354,7 @@ export const QuickAddModal: React.FC = () => {
                   <select
                     value={noteType}
                     onChange={(e) => setNoteType(e.target.value as NoteType)}
-                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   >
                     <option value="quick">Quick Note</option>
                     <option value="academic">Academic</option>
@@ -370,7 +370,7 @@ export const QuickAddModal: React.FC = () => {
                   value={noteContent}
                   onChange={(e) => setNoteContent(e.target.value)}
                   placeholder="Write your note..."
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 />
               </div>
             </>
@@ -388,7 +388,7 @@ export const QuickAddModal: React.FC = () => {
                     value={evTitle}
                     onChange={(e) => setEvTitle(e.target.value)}
                     placeholder="Meeting, exam, or personal block"
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   />
                 </div>
                 <div>
@@ -396,7 +396,7 @@ export const QuickAddModal: React.FC = () => {
                   <select
                     value={evType}
                     onChange={(e) => setEvType(e.target.value as CalendarEventType)}
-                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   >
                     <option value="personal">Personal</option>
                     <option value="exam">Exam</option>
@@ -409,30 +409,30 @@ export const QuickAddModal: React.FC = () => {
               </div>
               <div className="grid grid-cols-3 gap-2.5">
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">Date</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Date</label>
                   <input
                     type="date"
                     value={evDate}
                     onChange={(e) => setEvDate(e.target.value)}
-                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">Start</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Start</label>
                   <input
                     type="time"
                     value={evStart}
                     onChange={(e) => setEvStart(e.target.value)}
-                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">End</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">End</label>
                   <input
                     type="time"
                     value={evEnd}
                     onChange={(e) => setEvEnd(e.target.value)}
-                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   />
                 </div>
               </div>
@@ -451,7 +451,7 @@ export const QuickAddModal: React.FC = () => {
                     value={studyTopic}
                     onChange={(e) => setStudyTopic(e.target.value)}
                     placeholder="e.g., Dynamic Programming Practice"
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   />
                 </div>
                 <div>
@@ -459,7 +459,7 @@ export const QuickAddModal: React.FC = () => {
                   <select
                     value={studyCourseId}
                     onChange={(e) => setStudyCourseId(e.target.value)}
-                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   >
                     <option value="">General Study</option>
                     {db.courses.map((c) => (
@@ -472,32 +472,32 @@ export const QuickAddModal: React.FC = () => {
               </div>
               <div className="grid grid-cols-3 gap-2.5">
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">Date</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Date</label>
                   <input
                     type="date"
                     value={studyDate}
                     onChange={(e) => setStudyDate(e.target.value)}
-                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">Start Time</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Start Time</label>
                   <input
                     type="time"
                     value={studyStart}
                     onChange={(e) => setStudyStart(e.target.value)}
-                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">Minutes</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Minutes</label>
                   <input
                     type="number"
                     min={15}
                     max={240}
                     value={studyMinutes}
                     onChange={(e) => setStudyMinutes(Number(e.target.value) || 50)}
-                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110] tabular-nums"
+                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] tabular-nums"
                   />
                 </div>
               </div>
@@ -515,7 +515,7 @@ export const QuickAddModal: React.FC = () => {
                   value={habitName}
                   onChange={(e) => setHabitName(e.target.value)}
                   placeholder="e.g., Evening Review (15 min)"
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 />
               </div>
               <div>
@@ -523,7 +523,7 @@ export const QuickAddModal: React.FC = () => {
                 <select
                   value={habitCategory}
                   onChange={(e) => setHabitCategory(e.target.value)}
-                  className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 >
                   {db.habitCategories.map((c) => (
                     <option key={c} value={c}>
@@ -546,16 +546,16 @@ export const QuickAddModal: React.FC = () => {
                   value={goalTitle}
                   onChange={(e) => setGoalTitle(e.target.value)}
                   placeholder="e.g., Complete Algorithms Chapter 7 & Practice"
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                 />
               </div>
               <div className="grid grid-cols-3 gap-2.5">
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">Timeframe</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Timeframe</label>
                   <select
                     value={goalTimeframe}
                     onChange={(e) => setGoalTimeframe(e.target.value as GoalTimeframe)}
-                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   >
                     <option value="daily">Daily</option>
                     <option value="weekly">Weekly</option>
@@ -565,11 +565,11 @@ export const QuickAddModal: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">Category</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Category</label>
                   <select
                     value={goalCategory}
                     onChange={(e) => setGoalCategory(e.target.value as GoalCategory)}
-                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   >
                     <option value="Academic">Academic</option>
                     <option value="Personal">Personal</option>
@@ -579,29 +579,29 @@ export const QuickAddModal: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#88776E] mb-1">Target Date</label>
+                  <label className="block text-[11px] text-[var(--nexus-muted)] mb-1">Target Date</label>
                   <input
                     type="date"
                     value={goalTargetDate}
                     onChange={(e) => setGoalTargetDate(e.target.value)}
-                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                    className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
                   />
                 </div>
               </div>
             </>
           )}
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#E9D9C7] dark:border-[#352925]">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[var(--nexus-border)]">
             <button
               type="button"
               onClick={() => setQuickAddOpen(false)}
-              className="px-4 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925]"
+              className="px-4 py-2 text-xs rounded-lg border border-[var(--nexus-border)]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9]"
+              className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
             >
               Save {tabs.find((t) => t.key === kind)?.label}
             </button>

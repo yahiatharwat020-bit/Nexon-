@@ -2,15 +2,36 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  --nexus-bg: #F7F1E8;
+  --nexus-surface: #FFFDF9;
+  --nexus-surface-subtle: #EFE4D6;
+  --nexus-border: #E9D9C7;
+  --nexus-text: #332823;
+  --nexus-muted: #88776E;
   --nexus-accent: #641F35;
   --nexus-accent-hover: #52182B;
+  --nexus-accent-contrast: #FFFDF9;
   --nexus-accent-soft: #8B4052;
   --nexus-rose: #B77B80;
-  --nexus-ivory: #F7F1E8;
-  --nexus-cream: #FFFDF9;
-  --nexus-sand: #E9D9C7;
-  --nexus-espresso: #332823;
-  --nexus-taupe: #88776E;
+
+  --nexus-heatmap-1-bg: #E9D9C7;
+  --nexus-heatmap-1-border: #D8C1AA;
+  --nexus-heatmap-2-bg: rgba(183, 123, 128, 0.65);
+  --nexus-heatmap-2-border: rgba(183, 123, 128, 0.85);
+  --nexus-heatmap-3-bg: #8B4052;
+  --nexus-heatmap-3-border: #8B4052;
+  --nexus-heatmap-3-text: #FFFDF9;
+  --nexus-heatmap-4-bg: #641F35;
+  --nexus-heatmap-4-border: #641F35;
+  --nexus-heatmap-4-text: #FFFDF9;
+
+  /* Legacy aliases */
+  --nexus-ivory: var(--nexus-bg);
+  --nexus-cream: var(--nexus-surface);
+  --nexus-sand: var(--nexus-border);
+  --nexus-espresso: var(--nexus-text);
+  --nexus-taupe: var(--nexus-muted);
+
   --nexus-font: 'Manrope', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --nexus-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --nexus-safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
@@ -19,11 +40,28 @@
 }
 
 .dark {
-  --nexus-ivory: #161110;
-  --nexus-cream: #1F1816;
-  --nexus-sand: #352925;
-  --nexus-espresso: #F7F1E8;
-  --nexus-taupe: #B5A49B;
+  --nexus-bg: #161110;
+  --nexus-surface: #1F1816;
+  --nexus-surface-subtle: #2C221E;
+  --nexus-border: #352925;
+  --nexus-text: #F7F1E8;
+  --nexus-muted: #B5A49B;
+  --nexus-accent: #641F35;
+  --nexus-accent-hover: #7B2843;
+  --nexus-accent-contrast: #FFFDF9;
+  --nexus-accent-soft: #B77B80;
+  --nexus-rose: #B77B80;
+
+  --nexus-heatmap-1-bg: #492530;
+  --nexus-heatmap-1-border: #643240;
+  --nexus-heatmap-2-bg: #733245;
+  --nexus-heatmap-2-border: #8B4052;
+  --nexus-heatmap-3-bg: #8B4052;
+  --nexus-heatmap-3-border: #8B4052;
+  --nexus-heatmap-3-text: #FFFDF9;
+  --nexus-heatmap-4-bg: #B77B80;
+  --nexus-heatmap-4-border: #B77B80;
+  --nexus-heatmap-4-text: #161110;
 }
 
 html,
@@ -34,9 +72,10 @@ body {
 
 body {
   font-family: var(--nexus-font);
-  background-color: var(--nexus-ivory);
-  color: var(--nexus-espresso);
+  background-color: var(--nexus-bg);
+  color: var(--nexus-text);
   overflow-x: hidden;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
 .tabular-nums {
@@ -58,12 +97,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(136, 119, 110, 0.3);
+  background: color-mix(in oklab, var(--nexus-muted) 35%, transparent);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 31, 53, 0.45);
+  background: color-mix(in oklab, var(--nexus-accent) 55%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

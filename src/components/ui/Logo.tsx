@@ -24,7 +24,7 @@ export const NexusLogo: React.FC<LogoProps> = ({
         aria-label="NEXUS emblem"
         className="shrink-0"
       >
-        {/* Architectural rounded square base in Deep Burgundy */}
+        {/* Architectural rounded square base in active theme accent */}
         <rect
           x="2"
           y="2"
@@ -40,34 +40,34 @@ export const NexusLogo: React.FC<LogoProps> = ({
           width="48"
           height="48"
           rx="10"
-          stroke="#F7F1E8"
-          strokeOpacity="0.22"
+          stroke="var(--nexus-accent-contrast, #FFFDF9)"
+          strokeOpacity="0.24"
           strokeWidth="1.25"
         />
         {/* Connected geometric N-axis representing structure, connection, and upward growth */}
         <path
           d="M19 45V21L45 43V19"
-          stroke="#F7F1E8"
+          stroke="var(--nexus-accent-contrast, #FFFDF9)"
           strokeWidth="4.25"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         {/* Growth pinnacle & origin nodes */}
-        <circle cx="19" cy="45" r="2.75" fill="#E9D9C7" />
-        <circle cx="45" cy="19" r="2.75" fill="#E9D9C7" />
+        <circle cx="19" cy="45" r="2.75" fill="var(--nexus-accent-contrast, #FFFDF9)" fillOpacity="0.82" />
+        <circle cx="45" cy="19" r="2.75" fill="var(--nexus-accent-contrast, #FFFDF9)" fillOpacity="0.82" />
         {/* Central Nexus convergence diamond/node */}
         <circle
           cx="32"
           cy="32"
           r="5"
           fill="var(--nexus-accent, #641F35)"
-          stroke="#F7F1E8"
+          stroke="var(--nexus-accent-contrast, #FFFDF9)"
           strokeWidth="2.75"
         />
       </svg>
 
       {showWordmark && (
-        <span className="text-[19px] font-semibold tracking-[0.14em] text-[#332823] dark:text-[#F7F1E8] whitespace-nowrap">
+        <span className="text-[19px] font-semibold tracking-[0.14em] text-[var(--nexus-text)] whitespace-nowrap">
           NEXUS
         </span>
       )}

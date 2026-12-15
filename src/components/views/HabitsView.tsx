@@ -182,17 +182,17 @@ export const HabitsView: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-[#332823] dark:text-[#F7F1E8]">
+          <h1 className="text-xl font-semibold text-[var(--nexus-text)]">
             Habit Tracker
           </h1>
-          <p className="text-xs text-[#88776E] dark:text-[#B5A49B] mt-0.5">
+          <p className="text-xs text-[var(--nexus-muted)] mt-0.5">
             Streaks preserve scheduled rest days automatically.
           </p>
         </div>
         <button
           type="button"
           onClick={openCreateModal}
-          className="px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9] inline-flex items-center gap-1.5 self-start sm:self-auto"
+          className="px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] inline-flex items-center gap-1.5 self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
           <span>New Habit</span>
@@ -200,27 +200,27 @@ export const HabitsView: React.FC = () => {
       </div>
 
       {/* 30-Day Consistency Heatmap */}
-      <section className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-5">
+      <section className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-sm font-semibold">30-Day Habit Consistency Heatmap</h2>
-          <span className="text-xs text-[#88776E] tabular-nums">
+          <span className="text-xs text-[var(--nexus-muted)] tabular-nums">
             {addDays(today, -29)} to {today}
           </span>
         </div>
         <div className="grid grid-cols-10 sm:grid-cols-15 gap-1.5">
           {monthlyHeatmapStats.map((cell) => {
-            let bg = 'bg-[#E9D9C7]/45 dark:bg-[#2C221E]';
+            let bg = 'bg-[var(--nexus-surface-subtle)]/45';
             if (cell.total > 0 && cell.ratio > 0) {
               if (cell.ratio >= 0.9) bg = 'bg-[var(--nexus-accent)]';
-              else if (cell.ratio >= 0.5) bg = 'bg-[#8B4052]';
-              else bg = 'bg-[#B77B80]';
+              else if (cell.ratio >= 0.5) bg = 'bg-[var(--nexus-accent-soft)]';
+              else bg = 'bg-[var(--nexus-rose)]';
             }
             return (
               <div
                 key={cell.dateKey}
                 title={`${cell.dateKey}: ${cell.done}/${cell.total} completed`}
                 className={`h-7 rounded-md ${bg} flex items-center justify-center text-[10px] tabular-nums ${
-                  cell.ratio >= 0.5 ? 'text-[#FFFDF9]' : 'text-[#88776E]'
+                  cell.ratio >= 0.5 ? 'text-[var(--nexus-accent-contrast)]' : 'text-[var(--nexus-muted)]'
                 }`}
               >
                 {parseDateKey(cell.dateKey).getDate()}
@@ -232,15 +232,15 @@ export const HabitsView: React.FC = () => {
 
       {/* Habits List with Weekly Grid */}
       {db.habits.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] py-14 text-center px-4">
+        <div className="rounded-xl border border-dashed border-[var(--nexus-border)] bg-[var(--nexus-surface)] py-14 text-center px-4">
           <p className="text-sm font-medium">No habits tracked yet</p>
-          <p className="text-xs text-[#88776E] mt-1">
+          <p className="text-xs text-[var(--nexus-muted)] mt-1">
             Add daily or custom-day habits to monitor streaks and monthly consistency.
           </p>
           <button
             type="button"
             onClick={openCreateModal}
-            className="mt-4 px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9]"
+            className="mt-4 px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
           >
             Create First Habit
           </button>
@@ -253,27 +253,27 @@ export const HabitsView: React.FC = () => {
             return (
               <div
                 key={habit.id}
-                className="rounded-xl border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#1F1816] p-4 sm:p-5"
+                className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4 sm:p-5"
               >
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div className="flex items-start gap-3 min-w-0">
                     <div
-                      className="w-9 h-9 rounded-lg flex items-center justify-center text-[#FFFDF9] shrink-0"
+                      className="w-9 h-9 rounded-lg flex items-center justify-center text-white shrink-0"
                       style={{ backgroundColor: habit.color }}
                     >
                       <IconComp className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="text-sm font-semibold text-[#332823] dark:text-[#F7F1E8]">
+                      <h3 className="text-sm font-semibold text-[var(--nexus-text)]">
                         {habit.name}
                       </h3>
                       {habit.description && (
-                        <p className="text-xs text-[#88776E] mt-0.5">{habit.description}</p>
+                        <p className="text-xs text-[var(--nexus-muted)] mt-0.5">{habit.description}</p>
                       )}
-                      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#88776E] tabular-nums">
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--nexus-muted)] tabular-nums">
                         <span>{habit.category}</span>
                         <span>·</span>
-                        <span className="inline-flex items-center gap-1 text-[var(--nexus-accent)] dark:text-[#E9D9C7] font-medium">
+                        <span className="inline-flex items-center gap-1 text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] font-medium">
                           <Flame className="w-3.5 h-3.5" />
                           {stats.currentStreak}d streak
                         </span>
@@ -302,10 +302,10 @@ export const HabitsView: React.FC = () => {
                             title={`${dk}${scheduled ? '' : ' (Rest day)'}`}
                             className={`w-8 h-10 rounded-lg border flex flex-col items-center justify-center text-[10px] transition-colors ${
                               done
-                                ? 'bg-[var(--nexus-accent)] border-[var(--nexus-accent)] text-[#FFFDF9]'
+                                ? 'bg-[var(--nexus-accent)] border-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]'
                                 : scheduled
-                                ? 'border-[#E9D9C7] dark:border-[#352925] text-[#332823] dark:text-[#F7F1E8] hover:border-[var(--nexus-accent)]'
-                                : 'border-dashed border-[#E9D9C7]/60 dark:border-[#352925]/60 text-[#88776E] opacity-55'
+                                ? 'border-[var(--nexus-border)] text-[var(--nexus-text)] hover:border-[var(--nexus-accent)]'
+                                : 'border-dashed border-[var(--nexus-border)]/60/60 text-[var(--nexus-muted)] opacity-55'
                             }`}
                           >
                             <span>{DAY_LABELS[dow]}</span>
@@ -321,7 +321,7 @@ export const HabitsView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => openEditModal(habit)}
-                        className="p-1.5 rounded-lg text-[#88776E] hover:text-[#332823] dark:hover:text-[#F7F1E8]"
+                        className="p-1.5 rounded-lg text-[var(--nexus-muted)] hover:text-[var(--nexus-text)]"
                         aria-label="Edit habit"
                       >
                         <Edit3 className="w-4 h-4" />
@@ -329,7 +329,7 @@ export const HabitsView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleDeleteHabit(habit)}
-                        className="p-1.5 rounded-lg text-[#88776E] hover:text-red-700"
+                        className="p-1.5 rounded-lg text-[var(--nexus-muted)] hover:text-red-700"
                         aria-label="Delete habit"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -357,7 +357,7 @@ export const HabitsView: React.FC = () => {
               required
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
             />
           </div>
 
@@ -367,7 +367,7 @@ export const HabitsView: React.FC = () => {
               type="text"
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="w-full px-3 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
             />
           </div>
 
@@ -377,7 +377,7 @@ export const HabitsView: React.FC = () => {
               <select
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               >
                 {db.habitCategories.map((c) => (
                   <option key={c} value={c}>
@@ -391,7 +391,7 @@ export const HabitsView: React.FC = () => {
               <select
                 value={form.icon}
                 onChange={(e) => setForm({ ...form, icon: e.target.value })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               >
                 {HABIT_ICONS.map((i) => (
                   <option key={i.key} value={i.key}>
@@ -406,7 +406,7 @@ export const HabitsView: React.FC = () => {
                 type="color"
                 value={form.color}
                 onChange={(e) => setForm({ ...form, color: e.target.value })}
-                className="w-full h-9 p-1 rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full h-9 p-1 rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
           </div>
@@ -417,12 +417,12 @@ export const HabitsView: React.FC = () => {
               value={newCategory}
               onChange={(e) => setNewCategory(e.target.value)}
               placeholder="New habit category..."
-              className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+              className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
             />
             <button
               type="button"
               onClick={addCustomCategory}
-              className="px-3 py-1.5 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925]"
+              className="px-3 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)]"
             >
               Add Category
             </button>
@@ -434,7 +434,7 @@ export const HabitsView: React.FC = () => {
               <select
                 value={form.frequency}
                 onChange={(e) => setForm({ ...form, frequency: e.target.value as HabitFrequency })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               >
                 <option value="daily">Daily</option>
                 <option value="custom_days">Specific Days</option>
@@ -447,7 +447,7 @@ export const HabitsView: React.FC = () => {
                 type="date"
                 value={form.startDate}
                 onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
             <div>
@@ -456,7 +456,7 @@ export const HabitsView: React.FC = () => {
                 type="time"
                 value={form.reminderTime}
                 onChange={(e) => setForm({ ...form, reminderTime: e.target.value })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
           </div>
@@ -481,8 +481,8 @@ export const HabitsView: React.FC = () => {
                       }
                       className={`flex-1 py-1.5 text-xs rounded-md border ${
                         active
-                          ? 'bg-[var(--nexus-accent)] text-[#FFFDF9] border-[var(--nexus-accent)]'
-                          : 'border-[#E9D9C7] dark:border-[#352925]'
+                          ? 'bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] border-[var(--nexus-accent)]'
+                          : 'border-[var(--nexus-border)]'
                       }`}
                     >
                       {d}
@@ -502,22 +502,22 @@ export const HabitsView: React.FC = () => {
                 max={7}
                 value={form.targetPerWeek}
                 onChange={(e) => setForm({ ...form, targetPerWeek: Number(e.target.value) || 3 })}
-                className="w-28 px-3 py-1.5 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925] bg-[#FFFDF9] dark:bg-[#161110]"
+                className="w-28 px-3 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
               />
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#E9D9C7] dark:border-[#352925]">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[var(--nexus-border)]">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 text-xs rounded-lg border border-[#E9D9C7] dark:border-[#352925]"
+              className="px-4 py-2 text-xs rounded-lg border border-[var(--nexus-border)]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[#FFFDF9]"
+              className="px-5 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]"
             >
               {editingHabit ? 'Save Changes' : 'Create Habit'}
             </button>

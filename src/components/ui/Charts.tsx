@@ -19,20 +19,17 @@ export const SimpleBarChart: React.FC<{
   height = 170,
   unit = '',
   primaryColor = 'var(--nexus-accent, #641F35)',
-  secondaryColor = '#B77B80',
+  secondaryColor = 'var(--nexus-rose, #B77B80)',
   emptyText = 'No recorded activity yet.',
 }) => {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
-  const maxVal = Math.max(
-    1,
-    ...data.map((d) => Math.max(d.value, d.secondaryValue || 0))
-  );
+  const maxVal = Math.max(1, ...data.map((d) => Math.max(d.value, d.secondaryValue || 0)));
   const allZero = data.every((d) => d.value === 0 && (d.secondaryValue || 0) === 0);
 
   if (data.length === 0 || allZero) {
     return (
       <div
-        className="flex items-center justify-center text-xs text-[#88776E] dark:text-[#B5A49B] border border-dashed border-[#E9D9C7] dark:border-[#352925] rounded-lg"
+        className="flex items-center justify-center text-xs text-[var(--nexus-muted)] border border-dashed border-[var(--nexus-border)] rounded-lg"
         style={{ height }}
       >
         {emptyText}
@@ -58,7 +55,7 @@ export const SimpleBarChart: React.FC<{
               onMouseLeave={() => setHoverIdx(null)}
             >
               {hoverIdx === idx && (
-                <div className="absolute -top-1 left-1/2 -translate-x-1/2 z-10 px-2 py-1 rounded bg-[#332823] text-[#FFFDF9] text-[11px] whitespace-nowrap shadow-md tabular-nums pointer-events-none">
+                <div className="absolute -top-1 left-1/2 -translate-x-1/2 z-10 px-2 py-1 rounded bg-[var(--nexus-text)] text-[var(--nexus-surface)] text-[11px] whitespace-nowrap shadow-md tabular-nums pointer-events-none">
                   {item.hint || `${item.label}: ${item.value}${unit}`}
                 </div>
               )}
@@ -67,7 +64,10 @@ export const SimpleBarChart: React.FC<{
                   className="w-full max-w-[24px] rounded-t-md transition-opacity duration-150 group-hover:opacity-85"
                   style={{
                     height: `${item.value === 0 ? 2 : pct}%`,
-                    backgroundColor: item.value === 0 ? 'rgba(136,119,110,0.2)' : primaryColor,
+                    backgroundColor:
+                      item.value === 0
+                        ? 'color-mix(in oklab, var(--nexus-muted) 22%, transparent)'
+                        : primaryColor,
                   }}
                 />
                 {secPct !== null && (
@@ -76,12 +76,14 @@ export const SimpleBarChart: React.FC<{
                     style={{
                       height: `${item.secondaryValue === 0 ? 2 : secPct}%`,
                       backgroundColor:
-                        item.secondaryValue === 0 ? 'rgba(136,119,110,0.2)' : secondaryColor,
+                        item.secondaryValue === 0
+                          ? 'color-mix(in oklab, var(--nexus-muted) 22%, transparent)'
+                          : secondaryColor,
                     }}
                   />
                 )}
               </div>
-              <span className="mt-2 text-[11px] text-[#88776E] dark:text-[#B5A49B] truncate max-w-full tabular-nums">
+              <span className="mt-2 text-[11px] text-[var(--nexus-muted)] truncate max-w-full tabular-nums">
                 {item.label}
               </span>
             </div>
@@ -107,7 +109,7 @@ export const SimpleDonutChart: React.FC<{
 
   if (total <= 0) {
     return (
-      <div className="flex items-center justify-center h-40 text-xs text-[#88776E] dark:text-[#B5A49B] border border-dashed border-[#E9D9C7] dark:border-[#352925] rounded-lg">
+      <div className="flex items-center justify-center h-40 text-xs text-[var(--nexus-muted)] border border-dashed border-[var(--nexus-border)] rounded-lg">
         No distribution data yet.
       </div>
     );
@@ -143,12 +145,12 @@ export const SimpleDonutChart: React.FC<{
         {(centerValue || centerLabel) && (
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
             {centerValue && (
-              <span className="text-lg font-semibold text-[#332823] dark:text-[#F7F1E8] tabular-nums">
+              <span className="text-lg font-semibold text-[var(--nexus-text)] tabular-nums">
                 {centerValue}
               </span>
             )}
             {centerLabel && (
-              <span className="text-[11px] text-[#88776E] dark:text-[#B5A49B]">{centerLabel}</span>
+              <span className="text-[11px] text-[var(--nexus-muted)]">{centerLabel}</span>
             )}
           </div>
         )}
@@ -164,9 +166,9 @@ export const SimpleDonutChart: React.FC<{
                   className="w-2.5 h-2.5 rounded-sm shrink-0"
                   style={{ backgroundColor: s.color }}
                 />
-                <span className="text-[#332823] dark:text-[#F7F1E8] truncate">{s.label}</span>
+                <span className="text-[var(--nexus-text)] truncate">{s.label}</span>
               </div>
-              <span className="text-[#88776E] dark:text-[#B5A49B] tabular-nums shrink-0">
+              <span className="text-[var(--nexus-muted)] tabular-nums shrink-0">
                 {s.value} ({pct}%)
               </span>
             </div>
