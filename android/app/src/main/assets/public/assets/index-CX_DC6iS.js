@@ -11955,6 +11955,16 @@ var Check = createLucideIcon("check", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ChevronDown = createLucideIcon("chevron-down", [["path", {
+	d: "m6 9 6 6 6-6",
+	key: "qrunsl"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var ChevronLeft = createLucideIcon("chevron-left", [["path", {
 	d: "m15 18-6-6 6-6",
 	key: "1wnfg3"
@@ -12090,24 +12100,6 @@ var Compass = createLucideIcon("compass", [["path", {
 	cy: "12",
 	r: "10",
 	key: "1mglay"
-}]]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var Copy = createLucideIcon("copy", [["rect", {
-	width: "14",
-	height: "14",
-	x: "8",
-	y: "8",
-	rx: "2",
-	ry: "2",
-	key: "17jyea"
-}], ["path", {
-	d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2",
-	key: "zix9uf"
 }]]);
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12510,6 +12502,16 @@ var Minimize2 = createLucideIcon("minimize-2", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Minus = createLucideIcon("minus", [["path", {
+	d: "M5 12h14",
+	key: "1ays0h"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Moon = createLucideIcon("moon", [["path", {
 	d: "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401",
 	key: "kfwtm"
@@ -12659,30 +12661,6 @@ var RefreshCw = createLucideIcon("refresh-cw", [
 	["path", {
 		d: "M8 16H3v5",
 		key: "1cv678"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var Repeat = createLucideIcon("repeat", [
-	["path", {
-		d: "m17 2 4 4-4 4",
-		key: "nntrym"
-	}],
-	["path", {
-		d: "M3 11v-1a4 4 0 0 1 4-4h14",
-		key: "84bu3i"
-	}],
-	["path", {
-		d: "m7 22-4-4 4-4",
-		key: "1wqhfi"
-	}],
-	["path", {
-		d: "M21 13v1a4 4 0 0 1-4 4H3",
-		key: "1rx37r"
 	}]
 ]);
 /**
@@ -13821,7 +13799,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-DYPND0pl.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-YaA7_h0j.js").then((m) => new m.AppWeb()), []) });
 // node_modules/@capacitor/local-notifications/dist/esm/definitions.js
 /**
 * Day of the week. Used for scheduling notifications on a particular weekday.
@@ -13837,7 +13815,7 @@ var Weekday;
 	Weekday[Weekday["Saturday"] = 7] = "Saturday";
 })(Weekday || (Weekday = {}));
 // node_modules/@capacitor/local-notifications/dist/esm/index.js
-var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-NlpGXZez.js").then((m) => new m.LocalNotificationsWeb()), []) });
+var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-DrzRijNX.js").then((m) => new m.LocalNotificationsWeb()), []) });
 // src/utils/date.ts
 function toDateKey(date = /* @__PURE__ */ new Date()) {
 	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -13996,6 +13974,126 @@ async function disableNativeDeepFocus() {
 		deactivated: false
 	};
 	return await DeepFocusNative.disableDeepFocus();
+}
+// src/utils/focusDailyCounter.ts
+var DAILY_FOCUS_COUNTER_KEY = "nexus_daily_focus_counter_v1";
+function clampDailyGoal(goal) {
+	const num = typeof goal === "number" ? goal : Number(goal);
+	if (!Number.isFinite(num) || Number.isNaN(num)) return 4;
+	return Math.max(1, Math.min(20, Math.round(num)));
+}
+function createDefaultDailyCounterState(todayKey = toDateKey()) {
+	return {
+		activeDateKey: todayKey,
+		carriedOverCount: 0,
+		resetBaselineOffset: 0,
+		promptHandledDateKey: null,
+		dailyGoalSessions: 4
+	};
+}
+function loadDailyCounterState(todayKey = toDateKey()) {
+	try {
+		const raw = localStorage.getItem(DAILY_FOCUS_COUNTER_KEY);
+		if (!raw) return createDefaultDailyCounterState(todayKey);
+		const parsed = JSON.parse(raw);
+		return {
+			activeDateKey: typeof parsed.activeDateKey === "string" && parsed.activeDateKey ? parsed.activeDateKey : todayKey,
+			carriedOverCount: typeof parsed.carriedOverCount === "number" && parsed.carriedOverCount >= 0 ? Math.floor(parsed.carriedOverCount) : 0,
+			resetBaselineOffset: typeof parsed.resetBaselineOffset === "number" && parsed.resetBaselineOffset >= 0 ? Math.floor(parsed.resetBaselineOffset) : 0,
+			promptHandledDateKey: typeof parsed.promptHandledDateKey === "string" && parsed.promptHandledDateKey ? parsed.promptHandledDateKey : null,
+			dailyGoalSessions: clampDailyGoal(parsed.dailyGoalSessions)
+		};
+	} catch {
+		return createDefaultDailyCounterState(todayKey);
+	}
+}
+function saveDailyCounterState(state) {
+	try {
+		localStorage.setItem(DAILY_FOCUS_COUNTER_KEY, JSON.stringify(state));
+	} catch {}
+}
+function countFocusSessionsOnDate(focusSessions, dateKey) {
+	let count = 0;
+	for (const s of focusSessions) if (s.mode === "focus" && s.date === dateKey) count += 1;
+	return count;
+}
+/**
+* Computes the user-visible daily focus session count.
+* When activeDateKey === todayKey, reflects carriedOver + (sessionsToday - resetBaselineOffset).
+* Before a midnight prompt is answered, also exposes previousCount for the prompt context.
+*/
+function getDisplayedDailyFocusCount(state, focusSessions, todayKey = toDateKey()) {
+	if (todayKey > state.activeDateKey) {
+		const prevRaw = countFocusSessionsOnDate(focusSessions, state.activeDateKey);
+		return state.carriedOverCount + Math.max(0, prevRaw - state.resetBaselineOffset) + countFocusSessionsOnDate(focusSessions, todayKey);
+	}
+	const todayRaw = countFocusSessionsOnDate(focusSessions, todayKey);
+	return state.carriedOverCount + Math.max(0, todayRaw - state.resetBaselineOffset);
+}
+/**
+* Checks whether a local calendar day rollover occurred and whether the Midnight Dialog should show.
+* Returns either a MidnightPromptInfo or a silent auto-advance state if there was nothing active/carried.
+*/
+function evaluateMidnightRollover(state, focusSessions, timerIsActive, todayKey = toDateKey()) {
+	if (state.activeDateKey === todayKey) return {
+		prompt: null,
+		autoUpdatedState: null
+	};
+	if (todayKey < state.activeDateKey) return {
+		prompt: null,
+		autoUpdatedState: {
+			...state,
+			activeDateKey: todayKey,
+			resetBaselineOffset: 0,
+			promptHandledDateKey: null
+		}
+	};
+	const prevRaw = countFocusSessionsOnDate(focusSessions, state.activeDateKey);
+	const previousCount = state.carriedOverCount + Math.max(0, prevRaw - state.resetBaselineOffset);
+	if (state.promptHandledDateKey === todayKey) return {
+		prompt: null,
+		autoUpdatedState: null
+	};
+	if (previousCount > 0 || timerIsActive) return {
+		prompt: {
+			previousDateKey: state.activeDateKey,
+			todayDateKey: todayKey,
+			previousCount,
+			timerIsActive
+		},
+		autoUpdatedState: null
+	};
+	return {
+		prompt: null,
+		autoUpdatedState: {
+			...state,
+			activeDateKey: todayKey,
+			carriedOverCount: 0,
+			resetBaselineOffset: 0,
+			promptHandledDateKey: todayKey
+		}
+	};
+}
+function resolveMidnightContinue(state, focusSessions, todayKey = toDateKey()) {
+	const prevRaw = countFocusSessionsOnDate(focusSessions, state.activeDateKey);
+	const carriedCount = state.activeDateKey === todayKey ? state.carriedOverCount : state.carriedOverCount + Math.max(0, prevRaw - state.resetBaselineOffset);
+	return {
+		...state,
+		activeDateKey: todayKey,
+		carriedOverCount: carriedCount,
+		resetBaselineOffset: 0,
+		promptHandledDateKey: todayKey
+	};
+}
+function resolveMidnightStartNewDay(state, focusSessions, todayKey = toDateKey()) {
+	const alreadyRecordedToday = countFocusSessionsOnDate(focusSessions, todayKey);
+	return {
+		...state,
+		activeDateKey: todayKey,
+		carriedOverCount: 0,
+		resetBaselineOffset: alreadyRecordedToday,
+		promptHandledDateKey: todayKey
+	};
 }
 // src/utils/focusNotifications.ts
 var FOCUS_CHANNEL_ID = "nexus_focus_timer";
@@ -14370,6 +14468,75 @@ function computePhaseCompletionTransition(prev, nowMs = Date.now()) {
 			lastCompletedEndMs: completedEndMs
 		}
 	};
+}
+// src/utils/nativeFocusTimer.ts
+var NexusFocusTimerNative = registerPlugin("NexusFocusTimer");
+function isAndroidNativeFocusTimerAvailable() {
+	return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+}
+async function startNativeFocusTimerService(options) {
+	if (!isAndroidNativeFocusTimerAvailable()) return false;
+	try {
+		const res = await NexusFocusTimerNative.startTimer(options);
+		return Boolean(res?.started);
+	} catch {
+		return false;
+	}
+}
+async function pauseNativeFocusTimerService() {
+	if (!isAndroidNativeFocusTimerAvailable()) return false;
+	try {
+		const res = await NexusFocusTimerNative.pauseTimer();
+		return Boolean(res?.paused);
+	} catch {
+		return false;
+	}
+}
+async function resetNativeFocusTimerService() {
+	if (!isAndroidNativeFocusTimerAvailable()) return false;
+	try {
+		const res = await NexusFocusTimerNative.resetTimer();
+		return Boolean(res?.reset);
+	} catch {
+		return false;
+	}
+}
+async function dismissNativeFocusAlarm() {
+	if (!isAndroidNativeFocusTimerAvailable()) return false;
+	try {
+		const res = await NexusFocusTimerNative.dismissAlarm();
+		return Boolean(res?.dismissed);
+	} catch {
+		return false;
+	}
+}
+async function getNativeFocusTimerSnapshot() {
+	if (!isAndroidNativeFocusTimerAvailable()) return null;
+	try {
+		return await NexusFocusTimerNative.getState();
+	} catch {
+		return null;
+	}
+}
+async function consumePendingNativeFocusCompletion() {
+	if (!isAndroidNativeFocusTimerAvailable()) return null;
+	try {
+		const res = await NexusFocusTimerNative.consumePendingCompletion();
+		return res?.hasPending ? res : null;
+	} catch {
+		return null;
+	}
+}
+async function subscribeNativeFocusTimerChanges(onChanged) {
+	if (!isAndroidNativeFocusTimerAvailable()) return null;
+	try {
+		const handle = await NexusFocusTimerNative.addListener("timerStateChanged", onChanged);
+		return () => {
+			handle.remove();
+		};
+	} catch {
+		return null;
+	}
 }
 // src/utils/storage.ts
 var DB_NAME = "nexus_workspace_db";
@@ -16505,6 +16672,27 @@ var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = require_react_jsx_runtime_production();
 })))();
 var NexusContext = (0, import_react.createContext)(null);
+var HANDLED_COMPLETIONS_STORAGE_KEY = "nexus_handled_focus_completions_v1";
+function loadHandledCompletionSet(seedMs) {
+	const set = /* @__PURE__ */ new Set();
+	try {
+		const raw = localStorage.getItem(HANDLED_COMPLETIONS_STORAGE_KEY);
+		if (raw) {
+			const arr = JSON.parse(raw);
+			if (Array.isArray(arr)) {
+				for (const item of arr) if (typeof item === "number" && Number.isFinite(item) && item > 0) set.add(item);
+			}
+		}
+	} catch {}
+	if (typeof seedMs === "number" && Number.isFinite(seedMs) && seedMs > 0) set.add(seedMs);
+	return set;
+}
+function saveHandledCompletionSet(set) {
+	try {
+		const trimmed = Array.from(set).slice(-20);
+		localStorage.setItem(HANDLED_COMPLETIONS_STORAGE_KEY, JSON.stringify(trimmed));
+	} catch {}
+}
 var NexusProvider = ({ children }) => {
 	const [db, setDb] = (0, import_react.useState)(DEFAULT_DATABASE);
 	const [loading, setLoading] = (0, import_react.useState)(true);
@@ -16563,6 +16751,13 @@ var NexusProvider = ({ children }) => {
 	const focusTimerRef = (0, import_react.useRef)(focusTimer);
 	focusTimerRef.current = focusTimer;
 	const handledCompletionEndMsRef = (0, import_react.useRef)(focusTimer.lastCompletedEndMs);
+	const handledCompletionSetRef = (0, import_react.useRef)(loadHandledCompletionSet(focusTimer.lastCompletedEndMs));
+	const initialNativeReconcileDoneRef = (0, import_react.useRef)(!isAndroidNativeFocusTimerAvailable());
+	const lastNativeCommandAtRef = (0, import_react.useRef)(0);
+	const [dailyCounterState, setDailyCounterState] = (0, import_react.useState)(() => loadDailyCounterState());
+	const dailyCounterStateRef = (0, import_react.useRef)(dailyCounterState);
+	dailyCounterStateRef.current = dailyCounterState;
+	const [midnightPrompt, setMidnightPrompt] = (0, import_react.useState)(null);
 	(0, import_react.useEffect)(() => {
 		let mounted = true;
 		loadDatabase().then((loaded) => {
@@ -16939,6 +17134,10 @@ var NexusProvider = ({ children }) => {
 			title: "",
 			body: ""
 		});
+		if (isAndroidNativeFocusTimerAvailable()) {
+			lastNativeCommandAtRef.current = Date.now();
+			dismissNativeFocusAlarm();
+		}
 	}, []);
 	const refreshNotificationPermissions = (0, import_react.useCallback)(async () => {
 		const perm = await getFocusNotificationPermission();
@@ -17040,8 +17239,36 @@ var NexusProvider = ({ children }) => {
 			localStorage.setItem("nexus_focus_timer", JSON.stringify(focusTimer));
 		} catch {}
 	}, [focusTimer]);
+	const resolveFocusTargetLabel = (0, import_react.useCallback)((state) => {
+		const database = latestDbRef.current;
+		const taskTitle = database.tasks.find((t) => t.id === state.linkedTaskId)?.title;
+		if (taskTitle) return taskTitle;
+		const course = database.courses.find((c) => c.id === state.linkedCourseId);
+		if (course) return course.code ? `${course.code} — ${course.name}` : course.name;
+		if (state.linkedProject) return state.linkedProject;
+		return "";
+	}, []);
+	const syncNativeStart = (0, import_react.useCallback)((state) => {
+		if (!isAndroidNativeFocusTimerAvailable() || !state.targetEndMs) return;
+		lastNativeCommandAtRef.current = Date.now();
+		startNativeFocusTimerService({
+			mode: state.mode,
+			preset: state.preset,
+			targetLabel: resolveFocusTargetLabel(state),
+			focusMinutes: state.focusMinutes,
+			shortBreakMinutes: state.shortBreakMinutes,
+			longBreakMinutes: state.longBreakMinutes,
+			remainingSeconds: state.remainingSeconds,
+			targetEndMs: state.targetEndMs,
+			completedFocusCycles: state.completedFocusCycles,
+			autoBreak: state.autoBreak,
+			soundEnabled: state.soundEnabled,
+			alarmSound: state.alarmSound
+		});
+	}, [resolveFocusTargetLabel]);
 	const recordCompletedFocus = (0, import_react.useCallback)((state, actualMinutes) => {
 		if (state.mode !== "focus" || actualMinutes < 1) return;
+		const todayKey = toDateKey();
 		const record = {
 			id: createId("foc"),
 			preset: state.preset,
@@ -17053,39 +17280,66 @@ var NexusProvider = ({ children }) => {
 			linkedProject: state.linkedProject || void 0,
 			notes: state.notes,
 			completedAt: (/* @__PURE__ */ new Date()).toISOString(),
-			date: toDateKey()
+			date: todayKey
 		};
 		updateDb((prev) => ({
 			...prev,
 			focusSessions: [record, ...prev.focusSessions]
 		}));
 	}, [updateDb]);
-	const evaluateFocusTimerTick = (0, import_react.useCallback)(() => {
-		const current = focusTimerRef.current;
-		if (!current.isRunning || !current.targetEndMs) return;
-		const now = Date.now();
-		const remaining = computeRemainingSeconds(current.targetEndMs, current.remainingSeconds, now);
-		if (remaining > 0) {
-			if (current.remainingSeconds !== remaining) setFocusTimer((prev) => prev.isRunning && prev.targetEndMs === current.targetEndMs && prev.remainingSeconds !== remaining ? {
-				...prev,
-				remainingSeconds: remaining
-			} : prev);
+	const checkMidnightRollover = (0, import_react.useCallback)(() => {
+		if (loading) return;
+		const todayKey = toDateKey();
+		const curTimer = focusTimerRef.current;
+		const phaseMax = getPhaseDurationMinutes(curTimer) * 60;
+		const timerIsActive = curTimer.isRunning || curTimer.remainingSeconds > 0 && curTimer.remainingSeconds < phaseMax;
+		const { prompt, autoUpdatedState } = evaluateMidnightRollover(dailyCounterStateRef.current, latestDbRef.current.focusSessions, timerIsActive, todayKey);
+		if (autoUpdatedState) {
+			dailyCounterStateRef.current = autoUpdatedState;
+			setDailyCounterState(autoUpdatedState);
+			saveDailyCounterState(autoUpdatedState);
+			setMidnightPrompt(null);
 			return;
 		}
-		if (handledCompletionEndMsRef.current === current.targetEndMs || current.lastCompletedEndMs === current.targetEndMs) return;
-		const transition = computePhaseCompletionTransition(current, now);
-		if (!transition) return;
-		handledCompletionEndMsRef.current = transition.completedEndMs;
-		focusTimerRef.current = transition.nextState;
-		setFocusTimer(transition.nextState);
-		const overdueMs = now - transition.completedEndMs;
-		const copy = getFocusCompletionCopy(transition.completedMode);
-		if (transition.completedMode === "focus") {
-			recordCompletedFocus(current, current.focusMinutes);
-			toast(`Focus session complete (${current.focusMinutes} min logged).`, "success");
+		if (prompt) setMidnightPrompt((prev) => prev && prev.previousDateKey === prompt.previousDateKey && prev.todayDateKey === prompt.todayDateKey && prev.previousCount === prompt.previousCount && prev.timerIsActive === prompt.timerIsActive ? prev : prompt);
+	}, [loading]);
+	(0, import_react.useEffect)(() => {
+		if (!loading) checkMidnightRollover();
+	}, [loading, checkMidnightRollover]);
+	const resolveMidnightPrompt = (0, import_react.useCallback)((choice) => {
+		const todayKey = toDateKey();
+		const sessions = latestDbRef.current.focusSessions;
+		const nextState = choice === "continue" ? resolveMidnightContinue(dailyCounterStateRef.current, sessions, todayKey) : resolveMidnightStartNewDay(dailyCounterStateRef.current, sessions, todayKey);
+		dailyCounterStateRef.current = nextState;
+		setDailyCounterState(nextState);
+		saveDailyCounterState(nextState);
+		setMidnightPrompt(null);
+		toast(choice === "continue" ? "Continuing daily session counter into the new day." : "Daily session counter reset for the new day.", "info");
+	}, [toast]);
+	const setDailyFocusGoal = (0, import_react.useCallback)((goal) => {
+		const clamped = clampDailyGoal(goal);
+		setDailyCounterState((prev) => {
+			const next = {
+				...prev,
+				dailyGoalSessions: clamped
+			};
+			dailyCounterStateRef.current = next;
+			saveDailyCounterState(next);
+			return next;
+		});
+	}, []);
+	const dailyFocusSessionsCount = (0, import_react.useMemo)(() => getDisplayedDailyFocusCount(dailyCounterState, db.focusSessions), [dailyCounterState, db.focusSessions]);
+	const handlePhaseCompletionEffects = (0, import_react.useCallback)((completedState, completedMode, completedEndMs, actualMinutes, overdueMs, nextState, showAlarmBanner = true) => {
+		const copy = getFocusCompletionCopy(completedMode);
+		if (completedMode === "focus") {
+			recordCompletedFocus({
+				...completedState,
+				mode: "focus"
+			}, actualMinutes);
+			toast(`Focus session complete (${actualMinutes} min logged).`, "success");
 			pushNotification({
 				title: copy.title,
-				message: `Logged ${current.focusMinutes} minutes of focused work.`,
+				message: `Logged ${actualMinutes} minutes of focused work.`,
 				category: "system",
 				targetSection: "focus"
 			});
@@ -17099,27 +17353,36 @@ var NexusProvider = ({ children }) => {
 				targetSection: "focus"
 			});
 		}
-		if (current.soundEnabled) {
+		if (isAndroidNativeFocusTimerAvailable()) {
+			if (showAlarmBanner && completedState.soundEnabled && overdueMs <= 18e4) setAlarmRinging({
+				active: true,
+				mode: completedMode,
+				title: copy.title,
+				body: copy.body
+			});
+			return;
+		}
+		if (completedState.soundEnabled) {
 			if (overdueMs <= 12e4) {
 				setAlarmRinging({
 					active: true,
-					mode: transition.completedMode,
+					mode: completedMode,
 					title: copy.title,
 					body: copy.body
 				});
-				startRepeatingAlarm(current.alarmSound, () => {
+				startRepeatingAlarm(completedState.alarmSound, () => {
 					setAlarmRinging((prev) => ({
 						...prev,
 						active: false
 					}));
 				});
-			} else playAlarmPattern(current.alarmSound);
+			} else playAlarmPattern(completedState.alarmSound);
 		}
-		if (current.browserNotify) {
-			if (!Capacitor.isNativePlatform()) showWebCompletionNotification(transition.completedMode);
-			if (transition.nextState.isRunning && transition.nextState.targetEndMs) scheduleFocusCompletionNotification({
-				targetEndMs: transition.nextState.targetEndMs,
-				mode: transition.nextState.mode
+		if (completedState.browserNotify) {
+			showWebCompletionNotification(completedMode);
+			if (nextState.isRunning && nextState.targetEndMs) scheduleFocusCompletionNotification({
+				targetEndMs: nextState.targetEndMs,
+				mode: nextState.mode
 			});
 		}
 	}, [
@@ -17128,12 +17391,167 @@ var NexusProvider = ({ children }) => {
 		recordCompletedFocus,
 		toast
 	]);
+	const isCompletionEndMsHandled = (0, import_react.useCallback)((endMs) => {
+		if (!endMs || endMs <= 0) return false;
+		return handledCompletionEndMsRef.current === endMs || handledCompletionSetRef.current.has(endMs) || focusTimerRef.current.lastCompletedEndMs === endMs;
+	}, []);
+	const markCompletionEndMsHandled = (0, import_react.useCallback)((endMs) => {
+		if (!endMs || endMs <= 0) return;
+		handledCompletionEndMsRef.current = endMs;
+		handledCompletionSetRef.current.add(endMs);
+		saveHandledCompletionSet(handledCompletionSetRef.current);
+	}, []);
+	const reconcileWithNativeTimer = (0, import_react.useCallback)(async (providedSnapshot, fromEvent = false) => {
+		if (!isAndroidNativeFocusTimerAvailable()) return;
+		const snapshot = providedSnapshot ?? await getNativeFocusTimerSnapshot();
+		if (!snapshot) {
+			initialNativeReconcileDoneRef.current = true;
+			return;
+		}
+		const wasFirstSync = !initialNativeReconcileDoneRef.current;
+		if (snapshot.pendingCompletionEndMs > 0) {
+			const pending = await consumePendingNativeFocusCompletion();
+			if (pending && !isCompletionEndMsHandled(pending.completedEndMs)) {
+				markCompletionEndMsHandled(pending.completedEndMs);
+				const prevSnap = focusTimerRef.current;
+				const completedMinutes = pending.completedMinutes || (pending.completedMode === "focus" ? snapshot.focusMinutes : pending.completedMode === "long_break" ? snapshot.longBreakMinutes : snapshot.shortBreakMinutes);
+				const nextHydrated = hydrateFocusTimerState({
+					...prevSnap,
+					mode: snapshot.mode,
+					preset: snapshot.preset,
+					focusMinutes: snapshot.focusMinutes,
+					shortBreakMinutes: snapshot.shortBreakMinutes,
+					longBreakMinutes: snapshot.longBreakMinutes,
+					completedFocusCycles: snapshot.completedFocusCycles,
+					isRunning: snapshot.isRunning,
+					remainingSeconds: snapshot.remainingSeconds,
+					targetEndMs: snapshot.isRunning && snapshot.targetEndMs > 0 ? snapshot.targetEndMs : null,
+					lastCompletedEndMs: pending.completedEndMs
+				});
+				focusTimerRef.current = nextHydrated;
+				setFocusTimer(nextHydrated);
+				handlePhaseCompletionEffects(prevSnap, pending.completedMode, pending.completedEndMs, completedMinutes, Math.max(0, Date.now() - pending.completedEndMs), nextHydrated, snapshot.isAlarmRinging);
+			}
+		}
+		if (snapshot.hasNativeSession) {
+			const prev = focusTimerRef.current;
+			const nextState = hydrateFocusTimerState({
+				...prev,
+				mode: snapshot.mode,
+				preset: snapshot.preset,
+				focusMinutes: snapshot.focusMinutes,
+				shortBreakMinutes: snapshot.shortBreakMinutes,
+				longBreakMinutes: snapshot.longBreakMinutes,
+				completedFocusCycles: snapshot.completedFocusCycles,
+				isRunning: snapshot.isRunning,
+				remainingSeconds: snapshot.remainingSeconds,
+				targetEndMs: snapshot.isRunning && snapshot.targetEndMs > 0 ? snapshot.targetEndMs : null,
+				lastCompletedEndMs: snapshot.lastCompletedEndMs > 0 ? snapshot.lastCompletedEndMs : prev.lastCompletedEndMs
+			});
+			focusTimerRef.current = nextState;
+			setFocusTimer(nextState);
+			if (snapshot.isAlarmRinging) {
+				const copy = getFocusCompletionCopy(snapshot.alarmMode || "focus");
+				setAlarmRinging({
+					active: true,
+					mode: snapshot.alarmMode || "focus",
+					title: snapshot.alarmTitle || copy.title,
+					body: snapshot.alarmBody || copy.body
+				});
+			} else setAlarmRinging((cur) => cur.active ? {
+				active: false,
+				mode: null,
+				title: "",
+				body: ""
+			} : cur);
+			if (wasFirstSync && !fromEvent && nextState.isRunning && nextState.targetEndMs && nextState.targetEndMs > Date.now()) syncNativeStart(nextState);
+		} else if (fromEvent || Date.now() - lastNativeCommandAtRef.current > 1200) {
+			setAlarmRinging((cur) => cur.active ? {
+				active: false,
+				mode: null,
+				title: "",
+				body: ""
+			} : cur);
+			const cur = focusTimerRef.current;
+			if (cur.isRunning) {
+				const phaseSecs = getPhaseDurationMinutes(cur) * 60;
+				const resetState = {
+					...cur,
+					isRunning: false,
+					remainingSeconds: phaseSecs,
+					targetEndMs: null
+				};
+				focusTimerRef.current = resetState;
+				setFocusTimer(resetState);
+				if (deepFocusPrefsRef.current.autoDeactivateOnTimerEnd && deepFocusStatusRef.current.nexusDeepFocusActive) deactivateDeepFocus({ reason: "session_ended" });
+			}
+		}
+		initialNativeReconcileDoneRef.current = true;
+	}, [
+		deactivateDeepFocus,
+		handlePhaseCompletionEffects,
+		isCompletionEndMsHandled,
+		markCompletionEndMsHandled,
+		syncNativeStart
+	]);
+	const evaluateFocusTimerTick = (0, import_react.useCallback)(() => {
+		if (isAndroidNativeFocusTimerAvailable() && !initialNativeReconcileDoneRef.current) return;
+		const current = focusTimerRef.current;
+		if (!current.isRunning || !current.targetEndMs) return;
+		const now = Date.now();
+		const remaining = computeRemainingSeconds(current.targetEndMs, current.remainingSeconds, now);
+		if (remaining > 0) {
+			if (current.remainingSeconds !== remaining) setFocusTimer((prev) => prev.isRunning && prev.targetEndMs === current.targetEndMs && prev.remainingSeconds !== remaining ? {
+				...prev,
+				remainingSeconds: remaining
+			} : prev);
+			return;
+		}
+		if (isCompletionEndMsHandled(current.targetEndMs)) return;
+		const transition = computePhaseCompletionTransition(current, now);
+		if (!transition) return;
+		markCompletionEndMsHandled(transition.completedEndMs);
+		focusTimerRef.current = transition.nextState;
+		setFocusTimer(transition.nextState);
+		const overdueMs = now - transition.completedEndMs;
+		if (isAndroidNativeFocusTimerAvailable()) {
+			consumePendingNativeFocusCompletion();
+			if (overdueMs >= 4e3) {
+				if (transition.nextState.isRunning && transition.nextState.targetEndMs) syncNativeStart(transition.nextState);
+				else {
+					lastNativeCommandAtRef.current = Date.now();
+					resetNativeFocusTimerService();
+				}
+			}
+		}
+		handlePhaseCompletionEffects(current, transition.completedMode, transition.completedEndMs, current.focusMinutes, overdueMs, transition.nextState);
+	}, [
+		handlePhaseCompletionEffects,
+		isCompletionEndMsHandled,
+		markCompletionEndMsHandled,
+		syncNativeStart
+	]);
 	(0, import_react.useEffect)(() => {
-		evaluateFocusTimerTick();
-		const intervalId = window.setInterval(evaluateFocusTimerTick, 500);
+		reconcileWithNativeTimer().then(() => {
+			evaluateFocusTimerTick();
+			checkMidnightRollover();
+		});
+		let unsubNative = null;
+		if (isAndroidNativeFocusTimerAvailable()) subscribeNativeFocusTimerChanges((snap) => {
+			reconcileWithNativeTimer(snap, true);
+		}).then((fn) => {
+			unsubNative = fn;
+		});
+		const intervalId = window.setInterval(() => {
+			evaluateFocusTimerTick();
+			checkMidnightRollover();
+		}, 500);
 		const onVisibility = () => {
 			if (document.visibilityState === "visible") {
-				evaluateFocusTimerTick();
+				reconcileWithNativeTimer().then(() => {
+					evaluateFocusTimerTick();
+					checkMidnightRollover();
+				});
 				refreshNotificationPermissions();
 				refreshDeepFocusStatus();
 			}
@@ -17142,7 +17560,10 @@ var NexusProvider = ({ children }) => {
 		let appStateHandle = null;
 		if (Capacitor.isNativePlatform()) App$1.addListener("appStateChange", ({ isActive }) => {
 			if (isActive) {
-				evaluateFocusTimerTick();
+				reconcileWithNativeTimer().then(() => {
+					evaluateFocusTimerTick();
+					checkMidnightRollover();
+				});
 				refreshNotificationPermissions();
 				refreshDeepFocusStatus();
 			}
@@ -17152,16 +17573,19 @@ var NexusProvider = ({ children }) => {
 		return () => {
 			window.clearInterval(intervalId);
 			document.removeEventListener("visibilitychange", onVisibility);
+			if (unsubNative) unsubNative();
 			if (appStateHandle) appStateHandle.remove().catch(() => {});
 		};
 	}, [
+		checkMidnightRollover,
 		evaluateFocusTimerTick,
+		reconcileWithNativeTimer,
 		refreshDeepFocusStatus,
 		refreshNotificationPermissions
 	]);
 	(0, import_react.useEffect)(() => {
 		const current = focusTimerRef.current;
-		if (current.isRunning && current.targetEndMs && current.targetEndMs > Date.now() && current.browserNotify) scheduleFocusCompletionNotification({
+		if (!isAndroidNativeFocusTimerAvailable() && current.isRunning && current.targetEndMs && current.targetEndMs > Date.now() && current.browserNotify) scheduleFocusCompletionNotification({
 			targetEndMs: current.targetEndMs,
 			mode: current.mode
 		});
@@ -17182,15 +17606,18 @@ var NexusProvider = ({ children }) => {
 					...a,
 					active: false
 				} : a);
+				if (isAndroidNativeFocusTimerAvailable()) dismissNativeFocusAlarm();
 			}
-			if (!next.isRunning || !next.targetEndMs || !next.browserNotify) cancelFocusCompletionNotification();
-			else if (patch.browserNotify === true && next.isRunning && next.targetEndMs > Date.now()) scheduleFocusCompletionNotification({
-				targetEndMs: next.targetEndMs,
-				mode: next.mode
-			});
+			if (!isAndroidNativeFocusTimerAvailable()) {
+				if (!next.isRunning || !next.targetEndMs || !next.browserNotify) cancelFocusCompletionNotification();
+				else if (patch.browserNotify === true && next.isRunning && next.targetEndMs > Date.now()) scheduleFocusCompletionNotification({
+					targetEndMs: next.targetEndMs,
+					mode: next.mode
+				});
+			} else if (next.isRunning && next.targetEndMs && next.targetEndMs > Date.now()) syncNativeStart(next);
 			return next;
 		});
-	}, []);
+	}, [syncNativeStart]);
 	const switchFocusMode = (0, import_react.useCallback)((mode) => {
 		dismissAlarm();
 		cancelFocusCompletionNotification();
@@ -17212,6 +17639,10 @@ var NexusProvider = ({ children }) => {
 			};
 			handledCompletionEndMsRef.current = null;
 			focusTimerRef.current = nextState;
+			if (isAndroidNativeFocusTimerAvailable()) {
+				lastNativeCommandAtRef.current = Date.now();
+				resetNativeFocusTimerService();
+			}
 			return nextState;
 		});
 	}, [dismissAlarm]);
@@ -17252,7 +17683,8 @@ var NexusProvider = ({ children }) => {
 				lastCompletedEndMs: null
 			};
 			focusTimerRef.current = nextState;
-			if (nextState.browserNotify) scheduleFocusCompletionNotification({
+			if (isAndroidNativeFocusTimerAvailable()) syncNativeStart(nextState);
+			else if (nextState.browserNotify) scheduleFocusCompletionNotification({
 				targetEndMs,
 				mode: nextState.mode
 			});
@@ -17264,11 +17696,16 @@ var NexusProvider = ({ children }) => {
 	}, [
 		activateDeepFocus,
 		dismissAlarm,
+		syncNativeStart,
 		toast
 	]);
 	const pauseFocusTimer = (0, import_react.useCallback)(() => {
 		dismissAlarm();
 		cancelFocusCompletionNotification();
+		if (isAndroidNativeFocusTimerAvailable()) {
+			lastNativeCommandAtRef.current = Date.now();
+			pauseNativeFocusTimerService();
+		}
 		setFocusTimer((prev) => {
 			const rem = prev.targetEndMs ? computeRemainingSeconds(prev.targetEndMs, prev.remainingSeconds) : prev.remainingSeconds;
 			const nextState = {
@@ -17284,6 +17721,10 @@ var NexusProvider = ({ children }) => {
 	const resetFocusTimer = (0, import_react.useCallback)(() => {
 		dismissAlarm();
 		cancelFocusCompletionNotification();
+		if (isAndroidNativeFocusTimerAvailable()) {
+			lastNativeCommandAtRef.current = Date.now();
+			resetNativeFocusTimerService();
+		}
 		if (deepFocusPrefsRef.current.autoDeactivateOnTimerEnd && deepFocusStatusRef.current.nexusDeepFocusActive) deactivateDeepFocus({ reason: "session_ended" });
 		setFocusTimer((prev) => {
 			const secs = getPhaseDurationMinutes(prev) * 60;
@@ -17299,9 +17740,46 @@ var NexusProvider = ({ children }) => {
 			return nextState;
 		});
 	}, [deactivateDeepFocus, dismissAlarm]);
+	const restartCurrentFocusSession = (0, import_react.useCallback)(() => {
+		dismissAlarm();
+		cancelFocusCompletionNotification();
+		setFocusTimer((prev) => {
+			const secs = getPhaseDurationMinutes(prev) * 60;
+			const keepRunning = prev.isRunning;
+			const nextTargetEndMs = keepRunning ? Date.now() + secs * 1e3 : null;
+			const nextState = {
+				...prev,
+				remainingSeconds: secs,
+				targetEndMs: nextTargetEndMs,
+				lastCompletedEndMs: null
+			};
+			handledCompletionEndMsRef.current = null;
+			focusTimerRef.current = nextState;
+			if (isAndroidNativeFocusTimerAvailable()) {
+				if (keepRunning) syncNativeStart(nextState);
+				else {
+					lastNativeCommandAtRef.current = Date.now();
+					resetNativeFocusTimerService();
+				}
+			} else if (keepRunning && nextState.browserNotify && nextTargetEndMs) scheduleFocusCompletionNotification({
+				targetEndMs: nextTargetEndMs,
+				mode: nextState.mode
+			});
+			return nextState;
+		});
+		toast("Current session restarted.", "info");
+	}, [
+		dismissAlarm,
+		syncNativeStart,
+		toast
+	]);
 	const skipFocusPhase = (0, import_react.useCallback)(() => {
 		dismissAlarm();
 		cancelFocusCompletionNotification();
+		if (isAndroidNativeFocusTimerAvailable()) {
+			lastNativeCommandAtRef.current = Date.now();
+			resetNativeFocusTimerService();
+		}
 		setFocusTimer((prev) => {
 			let nextMode;
 			if (prev.mode === "focus") nextMode = (prev.completedFocusCycles + 1) % 4 === 0 ? "long_break" : "short_break";
@@ -17328,6 +17806,10 @@ var NexusProvider = ({ children }) => {
 	const completeFocusSessionEarly = (0, import_react.useCallback)(() => {
 		dismissAlarm();
 		cancelFocusCompletionNotification();
+		if (isAndroidNativeFocusTimerAvailable()) {
+			lastNativeCommandAtRef.current = Date.now();
+			resetNativeFocusTimerService();
+		}
 		if (deepFocusPrefsRef.current.autoDeactivateOnTimerEnd && deepFocusStatusRef.current.nexusDeepFocusActive) deactivateDeepFocus({ reason: "session_ended" });
 		setFocusTimer((prev) => {
 			const totalSec = prev.focusMinutes * 60;
@@ -17716,10 +18198,16 @@ var NexusProvider = ({ children }) => {
 		startFocusTimer,
 		pauseFocusTimer,
 		resetFocusTimer,
+		restartCurrentFocusSession,
 		skipFocusPhase,
 		completeFocusSessionEarly,
 		alarmRinging,
 		dismissAlarm,
+		dailyFocusSessionsCount,
+		dailyFocusGoalSessions: dailyCounterState.dailyGoalSessions,
+		setDailyFocusGoal,
+		midnightPrompt,
+		resolveMidnightPrompt,
 		notificationPermission,
 		exactAlarmPermission,
 		refreshNotificationPermissions,
@@ -18698,6 +19186,65 @@ var GlobalSearchModal = () => {
 					})] }, groupName))
 				})
 			]
+		})
+	});
+};
+// src/components/ui/MidnightRolloverDialog.tsx
+var MidnightRolloverDialog = () => {
+	const { midnightPrompt, resolveMidnightPrompt } = useNexus();
+	if (!midnightPrompt) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/55 dark:bg-black/75 backdrop-blur-[2px]",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-labelledby": "nexus-midnight-title",
+		"aria-describedby": "nexus-midnight-desc",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "w-full max-w-md rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] shadow-2xl p-6 space-y-4",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex items-start gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "w-10 h-10 rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] flex items-center justify-center shrink-0",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CalendarClock, { className: "w-5 h-5" })
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "min-w-0",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							id: "nexus-midnight-title",
+							className: "text-base font-semibold text-[var(--nexus-text)]",
+							children: "A New Day Has Started"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							id: "nexus-midnight-desc",
+							className: "mt-1.5 text-sm text-[var(--nexus-muted)] leading-relaxed",
+							children: "Would you like to continue your current counter or start a new day?"
+						}),
+						midnightPrompt.previousCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "mt-2 text-xs font-medium text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] tabular-nums",
+							children: [
+								"Previous counter: ",
+								midnightPrompt.previousCount,
+								" completed",
+								" ",
+								midnightPrompt.previousCount === 1 ? "session" : "sessions"
+							]
+						})
+					]
+				})]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex items-center justify-end gap-2.5 pt-3 border-t border-[var(--nexus-border)]",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => resolveMidnightPrompt("start_new_day"),
+					className: "px-4 py-2 text-xs font-medium rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] text-[var(--nexus-text)] hover:bg-[var(--nexus-surface-subtle)] transition-colors",
+					children: "Start New Day"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => resolveMidnightPrompt("continue"),
+					className: "px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] hover:bg-[var(--nexus-accent-hover)] transition-colors",
+					children: "Continue"
+				})]
+			})]
 		})
 	});
 };
@@ -28842,6 +29389,7 @@ var QuickAddModal = () => {
 				category: taskCategory,
 				project: "General",
 				priority: taskPriority,
+				status: "todo",
 				isUrgent: taskPriority === "urgent" || taskPriority === "high",
 				isImportant: taskPriority === "urgent" || taskPriority === "high" || taskCategory === "Academic",
 				startDate: today,
@@ -36824,7 +37372,7 @@ var PHASE_LABELS = [
 	}
 ];
 var FocusView = () => {
-	const { db, focusTimer, setFocusTimerConfig, switchFocusMode, startFocusTimer, pauseFocusTimer, resetFocusTimer, skipFocusPhase, completeFocusSessionEarly, alarmRinging, dismissAlarm, notificationPermission, exactAlarmPermission, enableTimerNotifications, disableTimerNotifications, sendTestNotificationAction, openAndroidExactAlarmSettings, deepFocusStatus, emergencyExitDeepFocus, toast } = useNexus();
+	const { db, focusTimer, setFocusTimerConfig, switchFocusMode, startFocusTimer, pauseFocusTimer, resetFocusTimer, restartCurrentFocusSession, skipFocusPhase, completeFocusSessionEarly, alarmRinging, dismissAlarm, dailyFocusSessionsCount, dailyFocusGoalSessions, setDailyFocusGoal, notificationPermission, exactAlarmPermission, enableTimerNotifications, disableTimerNotifications, sendTestNotificationAction, openAndroidExactAlarmSettings, deepFocusStatus, emergencyExitDeepFocus, toast } = useNexus();
 	const today = toDateKey();
 	const [testingNotify, setTestingNotify] = (0, import_react.useState)(false);
 	const [isFullScreen, setIsFullScreen] = (0, import_react.useState)(false);
@@ -36956,12 +37504,16 @@ var FocusView = () => {
 	const phaseTitle = focusTimer.mode === "focus" ? "Focus Session" : focusTimer.mode === "long_break" ? "Long Break" : "Short Break";
 	const isBreakMode = focusTimer.mode !== "focus";
 	const todayStats = (0, import_react.useMemo)(() => {
-		const todays = db.focusSessions.filter((s) => s.date === today && s.mode === "focus");
 		return {
-			minutes: todays.reduce((sum, s) => sum + s.actualMinutes, 0),
-			count: todays.length
+			minutes: db.focusSessions.filter((s) => s.date === today && s.mode === "focus").reduce((sum, s) => sum + s.actualMinutes, 0),
+			count: dailyFocusSessionsCount
 		};
-	}, [db.focusSessions, today]);
+	}, [
+		db.focusSessions,
+		today,
+		dailyFocusSessionsCount
+	]);
+	const dailyGoalPct = Math.min(100, Math.round(dailyFocusSessionsCount / Math.max(1, dailyFocusGoalSessions) * 100));
 	const weeklyChart = (0, import_react.useMemo)(() => {
 		return getLastNDays(7, today).map((dk) => {
 			const minsSum = db.focusSessions.filter((s) => s.date === dk && s.mode === "focus").reduce((sum, s) => sum + s.actualMinutes, 0);
@@ -37153,6 +37705,13 @@ var FocusView = () => {
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
+										onClick: restartCurrentFocusSession,
+										title: "Restart active phase from full duration without resetting daily completed sessions",
+										className: "px-3.5 py-2.5 text-xs font-medium rounded-lg border border-[var(--nexus-border)] hover:border-[var(--nexus-accent)] inline-flex items-center gap-1.5 transition-colors",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Restart Session" })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
 										onClick: resetFocusTimer,
 										className: "px-3.5 py-2.5 text-xs font-medium rounded-lg border border-[var(--nexus-border)] inline-flex items-center gap-1.5",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Reset" })]
@@ -37253,7 +37812,7 @@ var FocusView = () => {
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 										className: "text-[11px] text-[var(--nexus-muted)] leading-relaxed",
-										children: isNative ? "Scheduled Android notifications deliver on completion even in the background or when locked (subject to OS permissions and battery optimization). Continuous in-app alarm playback runs while NEXUS is open; OS notification sound handles background alerts." : "Web audio alarm plays while this tab is open. Browser notifications alert when permission is allowed and the browser remains running."
+										children: isNative ? "A live Android countdown notification keeps running in the background or when the app is closed, with Pause, Resume, Reset, and Stop Alarm controls plus system Audio Focus for completion alarms." : "Web audio alarm plays while this tab is open. Browser notifications alert when permission is allowed and the browser remains running."
 									})
 								]
 							})]
@@ -37327,33 +37886,85 @@ var FocusView = () => {
 							})] })
 						]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-2 gap-4 pb-4 border-b border-[var(--nexus-border)]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-xs text-[var(--nexus-muted)]",
-								children: "Focus Today"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-xl font-semibold tabular-nums mt-0.5",
-								children: formatMinutesHuman(todayStats.minutes)
-							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-xs text-[var(--nexus-muted)]",
-								children: "Sessions Today"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-xl font-semibold tabular-nums mt-0.5",
-								children: todayStats.count
-							})] })]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "pt-4",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-4",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-2 gap-4",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-xs text-[var(--nexus-muted)]",
+									children: "Focus Today"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-xl font-semibold tabular-nums mt-0.5",
+									children: formatMinutesHuman(todayStats.minutes)
+								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-xs text-[var(--nexus-muted)]",
+									children: "Sessions Today"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "text-xl font-semibold tabular-nums mt-0.5",
+									children: [todayStats.count, /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "text-xs font-normal text-[var(--nexus-muted)]",
+										children: [
+											" ",
+											"/ ",
+											dailyFocusGoalSessions,
+											" goal"
+										]
+									})]
+								})] })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "pt-3 pb-4 border-y border-[var(--nexus-border)] space-y-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between gap-2 text-xs",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-medium text-[var(--nexus-text)]",
+										children: [
+											"Daily Session Goal (",
+											dailyGoalPct,
+											"%)"
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "inline-flex items-center gap-1.5",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												"aria-label": "Decrease daily session goal",
+												disabled: dailyFocusGoalSessions <= 1,
+												onClick: () => setDailyFocusGoal(dailyFocusGoalSessions - 1),
+												className: "w-6 h-6 rounded border border-[var(--nexus-border)] flex items-center justify-center text-[var(--nexus-muted)] hover:text-[var(--nexus-text)] disabled:opacity-40",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Minus, { className: "w-3 h-3" })
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-xs font-mono tabular-nums px-1 min-w-[2.2rem] text-center",
+												children: dailyFocusGoalSessions
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												"aria-label": "Increase daily session goal",
+												disabled: dailyFocusGoalSessions >= 20,
+												onClick: () => setDailyFocusGoal(dailyFocusGoalSessions + 1),
+												className: "w-6 h-6 rounded border border-[var(--nexus-border)] flex items-center justify-center text-[var(--nexus-muted)] hover:text-[var(--nexus-text)] disabled:opacity-40",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-3 h-3" })
+											})
+										]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "h-2 rounded-full bg-[var(--nexus-border)] overflow-hidden",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "h-full rounded-full bg-[var(--nexus-accent)] transition-all duration-300",
+										style: { width: `${dailyGoalPct}%` }
+									})
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "text-xs font-medium text-[var(--nexus-muted)] mb-2",
 								children: "7-Day Focus Minutes"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SimpleBarChart, {
 								data: weeklyChart,
 								unit: "m",
 								height: 135
-							})]
-						})]
+							})] })
+						]
 					})]
 				})]
 			}),
@@ -37529,25 +38140,35 @@ var FocusView = () => {
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex flex-wrap items-center justify-center gap-3",
-								children: [!focusTimer.isRunning ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.button, {
-									whileTap: prefersReducedMotion ? void 0 : { scale: .96 },
-									type: "button",
-									onClick: () => startFocusTimer(),
-									className: "px-8 py-3.5 text-sm font-semibold rounded-xl bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] hover:bg-[var(--nexus-accent-hover)] inline-flex items-center gap-2 shadow-lg transition-colors",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: progressPct > 0 ? "Resume" : "Start Focus" })]
-								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.button, {
-									whileTap: prefersReducedMotion ? void 0 : { scale: .96 },
-									type: "button",
-									onClick: pauseFocusTimer,
-									className: "px-8 py-3.5 text-sm font-semibold rounded-xl bg-[var(--nexus-text)] text-[var(--nexus-surface)] inline-flex items-center gap-2 shadow-lg transition-colors",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pause, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Pause" })]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.button, {
-									whileTap: prefersReducedMotion ? void 0 : { scale: .96 },
-									type: "button",
-									onClick: handleFullScreenEndSession,
-									className: "px-5 py-3.5 text-xs font-semibold rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] text-[var(--nexus-text)] hover:border-[var(--nexus-accent)] inline-flex items-center gap-2 transition-colors",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Square, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: focusTimer.mode === "focus" && elapsedSeconds >= 60 ? "End & Save Session" : "End Session" })]
-								})]
+								children: [
+									!focusTimer.isRunning ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.button, {
+										whileTap: prefersReducedMotion ? void 0 : { scale: .96 },
+										type: "button",
+										onClick: () => startFocusTimer(),
+										className: "px-8 py-3.5 text-sm font-semibold rounded-xl bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] hover:bg-[var(--nexus-accent-hover)] inline-flex items-center gap-2 shadow-lg transition-colors",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: progressPct > 0 ? "Resume" : "Start Focus" })]
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.button, {
+										whileTap: prefersReducedMotion ? void 0 : { scale: .96 },
+										type: "button",
+										onClick: pauseFocusTimer,
+										className: "px-8 py-3.5 text-sm font-semibold rounded-xl bg-[var(--nexus-text)] text-[var(--nexus-surface)] inline-flex items-center gap-2 shadow-lg transition-colors",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pause, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Pause" })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.button, {
+										whileTap: prefersReducedMotion ? void 0 : { scale: .96 },
+										type: "button",
+										onClick: restartCurrentFocusSession,
+										className: "px-4 py-3.5 text-xs font-semibold rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] text-[var(--nexus-text)] hover:border-[var(--nexus-accent)] inline-flex items-center gap-2 transition-colors",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Restart" })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.button, {
+										whileTap: prefersReducedMotion ? void 0 : { scale: .96 },
+										type: "button",
+										onClick: handleFullScreenEndSession,
+										className: "px-5 py-3.5 text-xs font-semibold rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] text-[var(--nexus-text)] hover:border-[var(--nexus-accent)] inline-flex items-center gap-2 transition-colors",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Square, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: focusTimer.mode === "focus" && elapsedSeconds >= 60 ? "End & Save Session" : "End Session" })]
+									})
+								]
 							})
 						]
 					}),
@@ -43828,6 +44449,71 @@ var StudyPlannerView = () => {
 		]
 	});
 };
+// src/utils/taskHelpers.ts
+function getTaskStatus(task) {
+	if (task.completed) return "completed";
+	if (task.status === "in_progress") return "in_progress";
+	return "todo";
+}
+function getTaskStatusLabel(status) {
+	if (status === "completed") return "Completed";
+	if (status === "in_progress") return "In Progress";
+	return "To Do";
+}
+function isTaskImportant(task) {
+	return task.isImportant === true || task.priority === "high" || task.priority === "urgent";
+}
+function mapSimplePriorityToFields(important, existingPriority, existingUrgent) {
+	if (important) return {
+		priority: existingPriority === "urgent" ? "urgent" : "high",
+		isImportant: true,
+		isUrgent: Boolean(existingUrgent || existingPriority === "urgent")
+	};
+	return {
+		priority: existingPriority === "low" ? "low" : "medium",
+		isImportant: false,
+		isUrgent: false
+	};
+}
+function applyTaskStatusFields(task, nextStatus, nowIso = (/* @__PURE__ */ new Date()).toISOString()) {
+	const completed = nextStatus === "completed";
+	return {
+		...task,
+		status: nextStatus,
+		completed,
+		completedAt: completed ? task.completedAt || nowIso : null,
+		updatedAt: nowIso
+	};
+}
+function createQuickTodoTask(title, todayKey = toDateKey()) {
+	const cleanTitle = title.trim();
+	const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+	return {
+		id: createId("tsk"),
+		title: cleanTitle,
+		description: "",
+		category: "Personal",
+		project: "",
+		priority: "medium",
+		status: "todo",
+		isQuickTodo: true,
+		startDate: "",
+		startTime: "",
+		dueDate: "",
+		dueTime: "",
+		estimatedMinutes: 0,
+		tags: [],
+		subtasks: [],
+		recurrence: "none",
+		completed: false,
+		completedAt: null,
+		notes: "",
+		isUrgent: false,
+		isImportant: false,
+		createdAt: todayKey,
+		updatedAt: nowIso
+	};
+}
 // src/components/views/TasksView.tsx
 var PRIORITY_RANK = {
 	urgent: 4,
@@ -43848,24 +44534,26 @@ function getQuadrant(task) {
 	if (urgent && !important) return "q3";
 	return "q4";
 }
-var EMPTY_TASK_FORM = (today) => ({
+var EMPTY_TASK_FORM = () => ({
 	title: "",
-	description: "",
-	category: "Academic",
-	project: "General",
-	priority: "medium",
-	startDate: today,
-	startTime: "",
-	dueDate: today,
+	dueDate: "",
 	dueTime: "",
-	estimatedMinutes: 45,
+	important: false,
+	status: "todo",
+	priority: "medium",
+	description: "",
+	category: "Personal",
+	project: "",
+	startDate: "",
+	startTime: "",
+	estimatedMinutes: 0,
 	tags: [],
 	subtasks: [],
 	recurrence: "none",
 	notes: "",
 	linkedCourseId: "",
 	isUrgent: false,
-	isImportant: true,
+	isImportant: false,
 	reminder: { ...DEFAULT_TASK_REMINDER }
 });
 var TasksView = () => {
@@ -43873,14 +44561,18 @@ var TasksView = () => {
 	const today = toDateKey();
 	const [viewTab, setViewTab] = (0, import_react.useState)("list");
 	const [draggingTaskId, setDraggingTaskId] = (0, import_react.useState)(null);
+	const [quickTodoTitle, setQuickTodoTitle] = (0, import_react.useState)("");
+	const [inlineEditId, setInlineEditId] = (0, import_react.useState)(null);
+	const [inlineEditTitle, setInlineEditTitle] = (0, import_react.useState)("");
+	const [showCompletedGroup, setShowCompletedGroup] = (0, import_react.useState)(true);
 	const [search, setSearch] = (0, import_react.useState)("");
-	const [filterCategory, setFilterCategory] = (0, import_react.useState)("all");
 	const [filterPriority, setFilterPriority] = (0, import_react.useState)("all");
 	const [filterStatus, setFilterStatus] = (0, import_react.useState)("all");
 	const [sortBy, setSortBy] = (0, import_react.useState)("dueDate");
 	const [modalOpen, setModalOpen] = (0, import_react.useState)(false);
 	const [editingTask, setEditingTask] = (0, import_react.useState)(null);
-	const [form, setForm] = (0, import_react.useState)(() => EMPTY_TASK_FORM(today));
+	const [showMoreOptions, setShowMoreOptions] = (0, import_react.useState)(false);
+	const [form, setForm] = (0, import_react.useState)(() => EMPTY_TASK_FORM());
 	const [tagsInput, setTagsInput] = (0, import_react.useState)("");
 	const [newSubtaskText, setNewSubtaskText] = (0, import_react.useState)("");
 	const [newCategoryName, setNewCategoryName] = (0, import_react.useState)("");
@@ -43888,68 +44580,76 @@ var TasksView = () => {
 	const filteredTasks = (0, import_react.useMemo)(() => {
 		const q = search.trim().toLowerCase();
 		return db.tasks.filter((t) => {
+			const status = getTaskStatus(t);
+			const important = isTaskImportant(t);
 			if (viewTab === "today" && t.dueDate !== today) return false;
 			if (viewTab === "upcoming" && (!t.dueDate || t.dueDate <= today || t.completed)) return false;
 			if (viewTab === "overdue" && (!t.dueDate || t.dueDate >= today || t.completed)) return false;
 			if (viewTab === "completed" && !t.completed) return false;
-			if (filterCategory !== "all" && t.category !== filterCategory) return false;
-			if (filterPriority !== "all" && t.priority !== filterPriority) return false;
-			if (filterStatus === "open" && t.completed) return false;
-			if (filterStatus === "done" && !t.completed) return false;
+			if (filterPriority === "important" && !important) return false;
+			if (filterPriority === "normal" && important) return false;
+			if (filterStatus !== "all" && status !== filterStatus) return false;
 			if (q) {
-				if (!(t.title.toLowerCase().includes(q) || t.description.toLowerCase().includes(q) || t.project.toLowerCase().includes(q) || t.tags.some((tag) => tag.toLowerCase().includes(q)))) return false;
+				if (!(t.title.toLowerCase().includes(q) || (t.description || "").toLowerCase().includes(q) || (t.project || "").toLowerCase().includes(q) || (t.category || "").toLowerCase().includes(q) || (t.tags || []).some((tag) => tag.toLowerCase().includes(q)))) return false;
 			}
 			return true;
 		}).sort((a, b) => {
 			if (sortBy === "priority") return PRIORITY_RANK[b.priority] - PRIORITY_RANK[a.priority];
-			if (sortBy === "createdAt") return b.createdAt.localeCompare(a.createdAt);
+			if (sortBy === "createdAt") return (b.updatedAt || b.createdAt).localeCompare(a.updatedAt || a.createdAt);
 			const da = a.dueDate || "9999-12-31";
 			const dbDate = b.dueDate || "9999-12-31";
-			return da.localeCompare(dbDate);
+			if (da !== dbDate) return da.localeCompare(dbDate);
+			return (b.updatedAt || b.createdAt).localeCompare(a.updatedAt || a.createdAt);
 		});
 	}, [
 		db.tasks,
 		viewTab,
 		today,
-		filterCategory,
 		filterPriority,
 		filterStatus,
 		search,
 		sortBy
 	]);
+	const activeListTasks = (0, import_react.useMemo)(() => filteredTasks.filter((t) => !t.completed), [filteredTasks]);
+	const completedListTasks = (0, import_react.useMemo)(() => filteredTasks.filter((t) => t.completed), [filteredTasks]);
 	const openCreateModal = () => {
 		setEditingTask(null);
-		setForm(EMPTY_TASK_FORM(today));
+		setForm(EMPTY_TASK_FORM());
 		setTagsInput("");
 		setNewSubtaskText("");
+		setShowMoreOptions(false);
 		setValidationErr("");
 		setModalOpen(true);
 	};
 	const openEditModal = (task) => {
-		const { urgent, important } = getTaskUrgencyImportance(task);
+		const important = isTaskImportant(task);
+		const status = getTaskStatus(task);
 		setEditingTask(task);
 		setForm({
 			title: task.title,
-			description: task.description,
-			category: task.category,
-			project: task.project,
+			dueDate: task.dueDate || "",
+			dueTime: task.dueTime || "",
+			important,
+			status,
 			priority: task.priority,
-			startDate: task.startDate,
+			description: task.description || "",
+			category: task.category || "Personal",
+			project: task.project || "",
+			startDate: task.startDate || "",
 			startTime: task.startTime || "",
-			dueDate: task.dueDate,
-			dueTime: task.dueTime,
-			estimatedMinutes: task.estimatedMinutes,
-			tags: task.tags,
-			subtasks: task.subtasks,
-			recurrence: task.recurrence,
-			notes: task.notes,
+			estimatedMinutes: task.estimatedMinutes || 0,
+			tags: task.tags || [],
+			subtasks: task.subtasks || [],
+			recurrence: task.recurrence || "none",
+			notes: task.notes || "",
 			linkedCourseId: task.linkedCourseId || "",
-			isUrgent: urgent,
-			isImportant: important,
+			isUrgent: Boolean(task.isUrgent),
+			isImportant: task.isImportant !== void 0 ? task.isImportant : important,
 			reminder: task.reminder || { ...DEFAULT_TASK_REMINDER }
 		});
-		setTagsInput(task.tags.join(", "));
+		setTagsInput((task.tags || []).join(", "));
 		setNewSubtaskText("");
+		setShowMoreOptions(false);
 		setValidationErr("");
 		setModalOpen(true);
 	};
@@ -43961,6 +44661,18 @@ var TasksView = () => {
 			setFocusedItemId(null);
 		}
 	}, [focusedItemId, db.tasks]);
+	const handleQuickTodoSubmit = (e) => {
+		e.preventDefault();
+		const title = quickTodoTitle.trim();
+		if (!title) return;
+		const created = createQuickTodoTask(title, today);
+		updateDb((prev) => ({
+			...prev,
+			tasks: [created, ...prev.tasks]
+		}));
+		setQuickTodoTitle("");
+		toast("Quick To-Do added.", "success");
+	};
 	const handleSaveTask = (e) => {
 		e.preventDefault();
 		if (!form.title.trim()) {
@@ -43969,26 +44681,63 @@ var TasksView = () => {
 		}
 		const parsedTags = tagsInput.split(",").map((s) => s.trim()).filter(Boolean);
 		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+		const mappedPriority = mapSimplePriorityToFields(form.important, editingTask?.priority ?? form.priority, showMoreOptions ? form.isUrgent : editingTask?.isUrgent);
+		const isCompleted = form.status === "completed";
 		if (editingTask) {
 			updateDb((prev) => ({
 				...prev,
 				tasks: prev.tasks.map((t) => t.id === editingTask.id ? {
 					...t,
-					...form,
 					title: form.title.trim(),
+					dueDate: form.dueDate,
+					dueTime: form.dueTime,
+					priority: mappedPriority.priority,
+					status: form.status,
+					completed: isCompleted,
+					completedAt: isCompleted ? t.completedAt || nowIso : null,
+					isImportant: mappedPriority.isImportant,
+					isUrgent: showMoreOptions ? form.isUrgent : mappedPriority.isUrgent,
+					description: form.description,
+					category: form.category || "Personal",
+					project: form.project,
+					startDate: form.startDate || form.dueDate || "",
+					startTime: form.startTime,
+					estimatedMinutes: form.estimatedMinutes,
 					tags: parsedTags,
+					subtasks: form.subtasks,
+					recurrence: form.recurrence,
+					notes: form.notes,
+					linkedCourseId: form.linkedCourseId,
+					reminder: form.reminder,
 					updatedAt: nowIso
-				} : t)
+				} : t),
+				projects: form.project && !prev.projects.includes(form.project) ? [...prev.projects, form.project] : prev.projects
 			}));
 			toast("Task updated.", "success");
 		} else {
 			const created = {
 				id: createId("tsk"),
-				...form,
 				title: form.title.trim(),
+				description: form.description,
+				category: form.category || "Personal",
+				project: form.project,
+				priority: mappedPriority.priority,
+				status: form.status,
+				startDate: form.startDate || form.dueDate || "",
+				startTime: form.startTime,
+				dueDate: form.dueDate,
+				dueTime: form.dueTime,
+				estimatedMinutes: form.estimatedMinutes,
 				tags: parsedTags,
-				completed: false,
-				completedAt: null,
+				subtasks: form.subtasks,
+				recurrence: form.recurrence,
+				completed: isCompleted,
+				completedAt: isCompleted ? nowIso : null,
+				notes: form.notes,
+				linkedCourseId: form.linkedCourseId || void 0,
+				isUrgent: showMoreOptions ? form.isUrgent : mappedPriority.isUrgent,
+				isImportant: mappedPriority.isImportant,
+				reminder: form.reminder,
 				createdAt: today,
 				updatedAt: nowIso
 			};
@@ -44001,31 +44750,29 @@ var TasksView = () => {
 		}
 		setModalOpen(false);
 	};
-	const handleToggleComplete = (task) => {
-		const nextDone = !task.completed;
+	const handleSetTaskStatus = (task, nextStatus) => {
+		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+		const wasDone = task.completed;
+		const nextDone = nextStatus === "completed";
 		updateDb((prev) => {
-			const updated = prev.tasks.map((t) => t.id === task.id ? {
-				...t,
-				completed: nextDone,
-				completedAt: nextDone ? (/* @__PURE__ */ new Date()).toISOString() : null,
-				updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-			} : t);
-			if (nextDone && task.recurrence !== "none" && task.dueDate) {
+			const updated = prev.tasks.map((t) => t.id === task.id ? applyTaskStatusFields(t, nextStatus, nowIso) : t);
+			if (!wasDone && nextDone && task.recurrence !== "none" && task.dueDate) {
 				const delta = task.recurrence === "daily" ? 1 : task.recurrence === "weekly" ? 7 : 30;
 				const nextDue = addDays(task.dueDate, delta);
 				if (!prev.tasks.some((other) => !other.completed && other.title === task.title && other.dueDate === nextDue)) updated.unshift({
 					...task,
 					id: createId("tsk"),
+					status: "todo",
 					dueDate: nextDue,
 					startDate: nextDue,
 					completed: false,
 					completedAt: null,
-					subtasks: task.subtasks.map((st) => ({
+					subtasks: (task.subtasks || []).map((st) => ({
 						...st,
 						completed: false
 					})),
 					createdAt: today,
-					updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+					updatedAt: nowIso
 				});
 			}
 			return {
@@ -44034,12 +44781,15 @@ var TasksView = () => {
 			};
 		});
 	};
+	const handleToggleComplete = (task) => {
+		handleSetTaskStatus(task, task.completed ? "todo" : "completed");
+	};
 	const handleToggleSubtask = (taskId, subtaskId) => {
 		updateDb((prev) => ({
 			...prev,
 			tasks: prev.tasks.map((t) => t.id === taskId ? {
 				...t,
-				subtasks: t.subtasks.map((st) => st.id === subtaskId ? {
+				subtasks: (t.subtasks || []).map((st) => st.id === subtaskId ? {
 					...st,
 					completed: !st.completed
 				} : st),
@@ -44047,26 +44797,23 @@ var TasksView = () => {
 			} : t)
 		}));
 	};
-	const handleDuplicate = (task) => {
-		const copy = {
-			...task,
-			id: createId("tsk"),
-			title: `${task.title} (Copy)`,
-			completed: false,
-			completedAt: null,
-			subtasks: task.subtasks.map((st) => ({
-				...st,
-				id: createId("st"),
-				completed: false
-			})),
-			createdAt: today,
-			updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-		};
+	const handleStartInlineEdit = (task) => {
+		setInlineEditId(task.id);
+		setInlineEditTitle(task.title);
+	};
+	const handleCommitInlineEdit = (task) => {
+		const clean = inlineEditTitle.trim();
+		setInlineEditId(null);
+		if (!clean || clean === task.title) return;
 		updateDb((prev) => ({
 			...prev,
-			tasks: [copy, ...prev.tasks]
+			tasks: prev.tasks.map((t) => t.id === task.id ? {
+				...t,
+				title: clean,
+				updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+			} : t)
 		}));
-		toast("Task duplicated.", "info");
+		toast("Task renamed.", "info");
 	};
 	const handleDelete = async (task) => {
 		if (!await confirm({
@@ -44109,12 +44856,6 @@ var TasksView = () => {
 			} : t)
 		}));
 	};
-	const priorityLabelColor = (p) => {
-		if (p === "urgent") return "text-red-700 dark:text-red-300 font-semibold";
-		if (p === "high") return "text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] font-medium";
-		if (p === "medium") return "text-[var(--nexus-accent-soft)]";
-		return "text-[var(--nexus-muted)]";
-	};
 	const calendarGrouped = (0, import_react.useMemo)(() => {
 		const map = {};
 		for (const t of filteredTasks) {
@@ -44124,6 +44865,138 @@ var TasksView = () => {
 		}
 		return Object.entries(map).sort(([a], [b]) => a.localeCompare(b));
 	}, [filteredTasks]);
+	const renderTaskRow = (task) => {
+		const status = getTaskStatus(task);
+		const important = isTaskImportant(task);
+		const overdue = !task.completed && Boolean(task.dueDate) && task.dueDate < today;
+		const subtasks = task.subtasks || [];
+		const doneSubs = subtasks.filter((s) => s.completed).length;
+		const isEditingInline = inlineEditId === task.id;
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "px-4 py-3 hover:bg-[var(--nexus-surface-subtle)]/35 transition-colors",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex items-start justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-start gap-3 min-w-0 flex-1",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => handleToggleComplete(task),
+						"aria-label": task.completed ? "Mark incomplete" : "Mark complete",
+						className: "mt-0.5 shrink-0",
+						children: task.completed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-5 h-5 text-[var(--nexus-accent)]" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Circle, { className: "w-5 h-5 text-[var(--nexus-muted)] hover:text-[var(--nexus-accent)]" })
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "min-w-0 flex-1",
+						children: [
+							isEditingInline ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex items-center gap-2",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "text",
+									autoFocus: true,
+									value: inlineEditTitle,
+									onChange: (e) => setInlineEditTitle(e.target.value),
+									onBlur: () => handleCommitInlineEdit(task),
+									onKeyDown: (e) => {
+										if (e.key === "Enter") {
+											e.preventDefault();
+											handleCommitInlineEdit(task);
+										} else if (e.key === "Escape") setInlineEditId(null);
+									},
+									className: "flex-1 min-w-0 px-2.5 py-1 text-sm rounded-md border border-[var(--nexus-accent)] bg-[var(--nexus-surface)] text-[var(--nexus-text)] focus:outline-none"
+								})
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onDoubleClick: () => handleStartInlineEdit(task),
+									onClick: () => openEditModal(task),
+									className: `text-sm font-medium text-left truncate max-w-full ${task.completed ? "line-through text-[var(--nexus-muted)]" : "text-[var(--nexus-text)] hover:text-[var(--nexus-accent)]"}`,
+									children: task.title
+								}), important && !task.completed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide rounded-full bg-[var(--nexus-accent)]/12 text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] shrink-0",
+									children: "Important"
+								})]
+							}),
+							(task.dueDate || task.dueTime || status === "in_progress") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--nexus-muted)] tabular-nums",
+								children: [status === "in_progress" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-medium text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)]",
+									children: "In Progress"
+								}), (task.dueDate || task.dueTime) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: overdue ? "text-red-700 dark:text-red-300 font-medium" : "",
+									children: [
+										overdue ? "Overdue · " : "",
+										task.dueDate ? formatShortDate(task.dueDate) : "Today",
+										task.dueTime ? ` · ${task.dueTime}` : ""
+									]
+								})]
+							}),
+							subtasks.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "mt-2.5 pl-1 space-y-1 border-t border-[var(--nexus-border)]/45 pt-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "text-[11px] font-medium text-[var(--nexus-muted)] tabular-nums",
+									children: [
+										"Subtasks (",
+										doneSubs,
+										"/",
+										subtasks.length,
+										")"
+									]
+								}), subtasks.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => handleToggleSubtask(task.id, st.id),
+									className: "flex items-center gap-2 text-xs text-left w-full",
+									children: [st.completed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5 text-[var(--nexus-accent)] shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Circle, { className: "w-3.5 h-3.5 text-[var(--nexus-muted)] shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: st.completed ? "line-through text-[var(--nexus-muted)]" : "text-[var(--nexus-text)]",
+										children: st.title
+									})]
+								}, st.id))]
+							})
+						]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-1 shrink-0",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							value: status,
+							onChange: (e) => handleSetTaskStatus(task, e.target.value),
+							"aria-label": "Change task status",
+							className: "hidden sm:inline-block px-2 py-1 text-[11px] rounded-md border border-[var(--nexus-border)] bg-[var(--nexus-surface)] text-[var(--nexus-muted)] hover:text-[var(--nexus-text)]",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "todo",
+									children: "To Do"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "in_progress",
+									children: "In Progress"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "completed",
+									children: "Completed"
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => openEditModal(task),
+							title: "Edit task",
+							"aria-label": `Edit ${task.title}`,
+							className: "p-1.5 rounded-lg text-[var(--nexus-muted)] hover:text-[var(--nexus-text)] hover:bg-[var(--nexus-surface-subtle)]",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "w-4 h-4" })
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => void handleDelete(task),
+							title: "Delete task",
+							"aria-label": `Delete ${task.title}`,
+							className: "p-1.5 rounded-lg text-[var(--nexus-muted)] hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/40",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-4 h-4" })
+						})
+					]
+				})]
+			})
+		}, task.id);
+	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-5",
 		children: [
@@ -44131,7 +45004,7 @@ var TasksView = () => {
 				className: "flex flex-col sm:flex-row sm:items-center justify-between gap-4",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
 					className: "text-xl font-semibold text-[var(--nexus-text)]",
-					children: "Task Management"
+					children: "Tasks"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 					className: "text-xs text-[var(--nexus-muted)] mt-0.5 tabular-nums",
 					children: [
@@ -44148,17 +45021,34 @@ var TasksView = () => {
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "New Task" })]
 				})]
 			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+				onSubmit: handleQuickTodoSubmit,
+				className: "flex items-center gap-2 rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-2.5 shadow-sm",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					type: "text",
+					value: quickTodoTitle,
+					onChange: (e) => setQuickTodoTitle(e.target.value),
+					placeholder: "Quick To-Do — type a title and press Enter...",
+					"aria-label": "Quick To-Do title",
+					className: "flex-1 min-w-0 px-3 py-2 text-sm rounded-lg border border-transparent bg-transparent text-[var(--nexus-text)] placeholder:text-[var(--nexus-muted)] focus:outline-none focus:border-[var(--nexus-border)]"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "submit",
+					disabled: !quickTodoTitle.trim(),
+					className: "px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] hover:bg-[var(--nexus-accent-hover)] disabled:opacity-45 transition-colors inline-flex items-center gap-1.5 shrink-0",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Add" })]
+				})]
+			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "flex items-center gap-1 p-1 rounded-lg bg-[var(--nexus-surface-subtle)]/55 overflow-x-auto",
 				children: [
-					["list", "List View"],
-					["kanban", "Kanban Board"],
-					["matrix", "Priority Matrix"],
-					["calendar", "Calendar View"],
+					["list", "List"],
 					["today", "Today"],
 					["upcoming", "Upcoming"],
 					["overdue", "Overdue"],
-					["completed", "Completed"]
+					["completed", "Completed"],
+					["kanban", "Board"],
+					["matrix", "Matrix"],
+					["calendar", "Calendar"]
 				].map(([key, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "button",
 					onClick: () => setViewTab(key),
@@ -44167,30 +45057,17 @@ var TasksView = () => {
 				}, key))
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "grid grid-cols-1 md:grid-cols-5 gap-3 bg-[var(--nexus-surface)] border border-[var(--nexus-border)] rounded-xl p-3.5",
+				className: "grid grid-cols-1 md:grid-cols-4 gap-3 bg-[var(--nexus-surface)] border border-[var(--nexus-border)] rounded-xl p-3",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "md:col-span-2 relative",
+						className: "relative",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-4 h-4 text-[var(--nexus-muted)] absolute left-3 top-1/2 -translate-y-1/2" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 							type: "text",
 							value: search,
 							onChange: (e) => setSearch(e.target.value),
-							placeholder: "Search title, project, or tag...",
+							placeholder: "Search tasks...",
 							className: "w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)] text-[var(--nexus-text)]"
 						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-						value: filterCategory,
-						onChange: (e) => setFilterCategory(e.target.value),
-						className: "px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]",
-						"aria-label": "Filter by category",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: "all",
-							children: "All Categories"
-						}), db.categories.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: c,
-							children: c
-						}, c))]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
 						value: filterPriority,
@@ -44203,20 +45080,36 @@ var TasksView = () => {
 								children: "All Priorities"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "urgent",
-								children: "Urgent"
+								value: "important",
+								children: "Important Only"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "high",
-								children: "High"
+								value: "normal",
+								children: "Normal Only"
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+						value: filterStatus,
+						onChange: (e) => setFilterStatus(e.target.value),
+						className: "px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]",
+						"aria-label": "Filter by status",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "all",
+								children: "All Statuses"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "medium",
-								children: "Medium"
+								value: "todo",
+								children: "To Do"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "low",
-								children: "Low"
+								value: "in_progress",
+								children: "In Progress"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "completed",
+								children: "Completed"
 							})
 						]
 					}),
@@ -44228,7 +45121,7 @@ var TasksView = () => {
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 								value: "dueDate",
-								children: "Sort: Due Date"
+								children: "Sort: Date & Time"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 								value: "priority",
@@ -44236,7 +45129,7 @@ var TasksView = () => {
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 								value: "createdAt",
-								children: "Sort: Created Date"
+								children: "Sort: Recently Updated"
 							})
 						]
 					})
@@ -44251,29 +45144,32 @@ var TasksView = () => {
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "text-xs text-[var(--nexus-muted)] mt-1",
-						children: "Create a task or adjust your active filters to view tasks here."
+						children: "Use Quick To-Do above or create a detailed task when needed."
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						onClick: openCreateModal,
 						className: "mt-4 px-4 py-2 text-xs font-medium rounded-lg bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)]",
-						children: "Create First Task"
+						children: "New Task"
 					})
 				]
 			}) : viewTab === "kanban" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "grid grid-cols-1 md:grid-cols-3 gap-4",
 				children: [
 					{
-						title: "To Do (Standard)",
-						items: filteredTasks.filter((t) => !t.completed && (t.priority === "low" || t.priority === "medium"))
+						status: "todo",
+						title: "To Do",
+						items: filteredTasks.filter((t) => getTaskStatus(t) === "todo")
 					},
 					{
-						title: "Priority & Urgent",
-						items: filteredTasks.filter((t) => !t.completed && (t.priority === "high" || t.priority === "urgent"))
+						status: "in_progress",
+						title: "In Progress",
+						items: filteredTasks.filter((t) => getTaskStatus(t) === "in_progress")
 					},
 					{
+						status: "completed",
 						title: "Completed",
-						items: filteredTasks.filter((t) => t.completed)
+						items: filteredTasks.filter((t) => getTaskStatus(t) === "completed")
 					}
 				].map((col) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-4 space-y-3",
@@ -44306,16 +45202,15 @@ var TasksView = () => {
 									className: "text-xs text-[var(--nexus-muted)] hover:text-[var(--nexus-accent)] shrink-0",
 									children: "Edit"
 								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							}), (isTaskImportant(task) || task.dueDate) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 								className: "mt-1.5 text-xs text-[var(--nexus-muted)] tabular-nums",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: `capitalize ${priorityLabelColor(task.priority)}`,
-										children: task.priority
+									isTaskImportant(task) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] font-medium",
+										children: "Important"
 									}),
-									" · ",
-									task.category,
-									task.dueDate ? ` · ${formatShortDate(task.dueDate)}` : ""
+									isTaskImportant(task) && task.dueDate ? " · " : "",
+									task.dueDate ? formatShortDate(task.dueDate) : ""
 								]
 							})]
 						}, task.id))
@@ -44323,27 +45218,9 @@ var TasksView = () => {
 				}, col.title))
 			}) : viewTab === "matrix" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "space-y-3",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--nexus-muted)] px-1",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Eisenhower Priority Matrix — drag tasks between quadrants or use quick quadrant controls." }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-						value: filterStatus,
-						onChange: (e) => setFilterStatus(e.target.value),
-						className: "px-2.5 py-1 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "all",
-								children: "All Statuses"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "open",
-								children: "Active Only"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "done",
-								children: "Completed Only"
-							})
-						]
-					})]
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Eisenhower Priority Matrix — drag tasks between quadrants or use quick quadrant controls." })
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "grid grid-cols-1 md:grid-cols-2 gap-4",
 					children: [
@@ -44422,9 +45299,9 @@ var TasksView = () => {
 										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--nexus-muted)]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 											className: "tabular-nums",
-											children: [task.category, task.dueDate ? ` · ${formatShortDate(task.dueDate)}` : ""]
+											children: task.dueDate ? formatShortDate(task.dueDate) : "Unscheduled"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
 											value: quad.key,
 											onChange: (e) => moveTaskToQuadrant(task.id, e.target.value),
@@ -44477,9 +45354,9 @@ var TasksView = () => {
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-center gap-3 text-xs text-[var(--nexus-muted)] shrink-0",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: `capitalize ${priorityLabelColor(task.priority)}`,
-										children: task.priority
+									isTaskImportant(task) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] font-medium",
+										children: "Important"
 									}),
 									task.dueTime && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: "tabular-nums",
@@ -44496,136 +45373,36 @@ var TasksView = () => {
 						}, task.id))
 					})]
 				}, dateKey))
-			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] divide-y divide-[var(--nexus-border)]/70",
-				children: filteredTasks.map((task) => {
-					const doneSubs = task.subtasks.filter((s) => s.completed).length;
-					const overdue = !task.completed && task.dueDate && task.dueDate < today;
-					return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "p-4 hover:bg-[var(--nexus-surface-subtle)]/35/40 transition-colors",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-start justify-between gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-start gap-3 min-w-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => handleToggleComplete(task),
-									"aria-label": task.completed ? "Mark incomplete" : "Mark complete",
-									className: "mt-0.5 shrink-0",
-									children: task.completed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-5 h-5 text-[var(--nexus-accent)]" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Circle, { className: "w-5 h-5 text-[var(--nexus-muted)] hover:text-[var(--nexus-accent)]" })
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "min-w-0",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: `text-sm font-medium ${task.completed ? "line-through text-[var(--nexus-muted)]" : "text-[var(--nexus-text)]"}`,
-											children: task.title
-										}),
-										task.description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-xs text-[var(--nexus-muted)] mt-0.5 line-clamp-2",
-											children: task.description
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--nexus-muted)] tabular-nums",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: `capitalize ${priorityLabelColor(task.priority)}`,
-													children: task.priority
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"aria-hidden": "true",
-													children: "·"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: task.category }),
-												task.project && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"aria-hidden": "true",
-													children: "·"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: task.project })] }),
-												task.dueDate && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"aria-hidden": "true",
-													children: "·"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: overdue ? "text-red-700 dark:text-red-300 font-medium" : "",
-													children: [
-														overdue ? "Overdue: " : "Due ",
-														formatShortDate(task.dueDate),
-														task.dueTime ? ` ${task.dueTime}` : ""
-													]
-												})] }),
-												task.estimatedMinutes > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"aria-hidden": "true",
-													children: "·"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [task.estimatedMinutes, "m"] })] }),
-												task.recurrence !== "none" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"aria-hidden": "true",
-													children: "·"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "inline-flex items-center gap-1 capitalize",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Repeat, { className: "w-3 h-3" }), task.recurrence]
-												})] }),
-												task.tags.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"aria-hidden": "true",
-													children: "·"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["#", task.tags.join(" #")] })] })
-											]
-										}),
-										task.subtasks.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "mt-3 pl-1 space-y-1.5 border-t border-[var(--nexus-border)]/50 pt-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-												className: "text-[11px] font-medium text-[var(--nexus-muted)] tabular-nums",
-												children: [
-													"Subtasks (",
-													doneSubs,
-													"/",
-													task.subtasks.length,
-													")"
-												]
-											}), task.subtasks.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => handleToggleSubtask(task.id, st.id),
-												className: "flex items-center gap-2 text-xs text-left w-full",
-												children: [st.completed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5 text-[var(--nexus-accent)] shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Circle, { className: "w-3.5 h-3.5 text-[var(--nexus-muted)] shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: st.completed ? "line-through text-[var(--nexus-muted)]" : "text-[var(--nexus-text)]",
-													children: st.title
-												})]
-											}, st.id))]
-										})
-									]
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-1 shrink-0",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => openEditModal(task),
-										title: "Edit task",
-										className: "p-1.5 rounded-lg text-[var(--nexus-muted)] hover:text-[var(--nexus-text)] hover:bg-[var(--nexus-surface-subtle)]",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "w-4 h-4" })
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => handleDuplicate(task),
-										title: "Duplicate task",
-										className: "p-1.5 rounded-lg text-[var(--nexus-muted)] hover:text-[var(--nexus-text)] hover:bg-[var(--nexus-surface-subtle)]",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-4 h-4" })
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => handleDelete(task),
-										title: "Delete task",
-										className: "p-1.5 rounded-lg text-[var(--nexus-muted)] hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/40",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-4 h-4" })
-									})
-								]
-							})]
-						})
-					}, task.id);
-				})
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-4",
+				children: [activeListTasks.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] divide-y divide-[var(--nexus-border)]/70 overflow-hidden",
+					children: activeListTasks.map(renderTaskRow)
+				}), completedListTasks.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)]/80 overflow-hidden",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => setShowCompletedGroup((v) => !v),
+						className: "w-full px-4 py-2.5 flex items-center justify-between text-xs font-semibold text-[var(--nexus-muted)] hover:text-[var(--nexus-text)] bg-[var(--nexus-surface-subtle)]/40",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "inline-flex items-center gap-1.5",
+							children: [showCompletedGroup ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+								"Completed (",
+								completedListTasks.length,
+								")"
+							] })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: showCompletedGroup ? "Hide" : "Show" })]
+					}), showCompletedGroup && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "divide-y divide-[var(--nexus-border)]/60 border-t border-[var(--nexus-border)]/60",
+						children: completedListTasks.map(renderTaskRow)
+					})]
+				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
 				open: modalOpen,
 				onClose: () => setModalOpen(false),
-				title: editingTask ? "Edit Task" : "Create New Task",
-				maxWidthClass: "max-w-2xl",
+				title: editingTask ? "Edit Task" : "New Task",
+				maxWidthClass: "max-w-lg",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 					onSubmit: handleSaveTask,
 					className: "space-y-4",
@@ -44636,361 +45413,384 @@ var TasksView = () => {
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 							className: "block text-xs font-medium text-[var(--nexus-text)] mb-1",
-							children: "Title *"
+							children: "Task Title *"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 							type: "text",
+							autoFocus: true,
 							value: form.title,
 							onChange: (e) => setForm({
 								...form,
 								title: e.target.value
 							}),
-							placeholder: "e.g., Complete Chapter 5 Problem Set",
+							placeholder: "What do you need to do?",
 							className: "w-full px-3 py-2 text-sm rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]",
 							required: true
 						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "block text-xs font-medium text-[var(--nexus-text)] mb-1",
-							children: "Description"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-							rows: 2,
-							value: form.description,
-							onChange: (e) => setForm({
-								...form,
-								description: e.target.value
-							}),
-							className: "w-full px-3 py-2 text-sm rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between mb-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: "text-xs font-medium text-[var(--nexus-text)]",
+								children: ["Date & Time ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-[var(--nexus-muted)] font-normal",
+									children: "(optional)"
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-2 text-[11px]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setForm({
+										...form,
+										dueDate: today
+									}),
+									className: "text-[var(--nexus-accent)] dark:text-[var(--nexus-accent-soft)] hover:underline",
+									children: "Today"
+								}), (form.dueDate || form.dueTime) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setForm({
+										...form,
+										dueDate: "",
+										dueTime: ""
+									}),
+									className: "text-[var(--nexus-muted)] hover:underline",
+									children: "Clear"
+								})]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-2 gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "date",
+								value: form.dueDate,
+								onChange: (e) => setForm({
+									...form,
+									dueDate: e.target.value
+								}),
+								"aria-label": "Task date",
+								className: "w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "time",
+								value: form.dueTime,
+								onChange: (e) => setForm({
+									...form,
+									dueTime: e.target.value
+								}),
+								"aria-label": "Task time",
+								className: "w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
+							})]
 						})] }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-1 sm:grid-cols-3 gap-3",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block text-xs font-medium mb-1",
-									children: "Category"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-									value: form.category,
-									onChange: (e) => setForm({
+							className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "block text-xs font-medium text-[var(--nexus-text)] mb-1",
+								children: "Priority"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-2 gap-1.5 p-1 rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface-subtle)]/40",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setForm({
 										...form,
-										category: e.target.value
+										important: false,
+										isImportant: false
 									}),
-									className: "w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]",
-									children: db.categories.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-										value: c,
-										children: c
-									}, c))
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block text-xs font-medium mb-1",
-									children: "Priority"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-									value: form.priority,
-									onChange: (e) => setForm({
+									className: `py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${!form.important ? "bg-[var(--nexus-surface)] text-[var(--nexus-text)] shadow-sm" : "text-[var(--nexus-muted)]"}`,
+									children: "Normal"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setForm({
 										...form,
-										priority: e.target.value
+										important: true,
+										isImportant: true
 									}),
-									className: "w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "low",
-											children: "Low"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "medium",
-											children: "Medium"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "high",
-											children: "High"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "urgent",
-											children: "Urgent"
-										})
-									]
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "block text-xs font-medium mb-1",
-										children: "Project"
+									className: `py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${form.important ? "bg-[var(--nexus-accent)] text-[var(--nexus-accent-contrast)] shadow-sm" : "text-[var(--nexus-muted)]"}`,
+									children: "Important"
+								})]
+							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "block text-xs font-medium text-[var(--nexus-text)] mb-1",
+								children: "Status"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "grid grid-cols-3 gap-1 p-1 rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface-subtle)]/40",
+								children: [
+									"todo",
+									"in_progress",
+									"completed"
+								].map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setForm({
+										...form,
+										status: st
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "text",
-										value: form.project,
-										onChange: (e) => setForm({
-											...form,
-											project: e.target.value
-										}),
-										list: "nexus-projects",
-										className: "w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("datalist", {
-										id: "nexus-projects",
-										children: db.projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: p }, p))
-									})
-								] })
-							]
+									className: `py-1.5 px-1.5 text-[11px] font-medium rounded-md transition-colors ${form.status === st ? "bg-[var(--nexus-surface)] text-[var(--nexus-text)] shadow-sm" : "text-[var(--nexus-muted)]"}`,
+									children: getTaskStatusLabel(st)
+								}, st))
+							})] })]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center gap-5 px-3 py-2 rounded-lg bg-[var(--nexus-surface-subtle)]/60 text-xs",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-medium text-[var(--nexus-muted)]",
-									children: "Eisenhower Matrix:"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-									className: "inline-flex items-center gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "checkbox",
-										checked: !!form.isUrgent,
-										onChange: (e) => setForm({
-											...form,
-											isUrgent: e.target.checked
-										})
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Urgent (time-sensitive)" })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-									className: "inline-flex items-center gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "checkbox",
-										checked: !!form.isImportant,
-										onChange: (e) => setForm({
-											...form,
-											isImportant: e.target.checked
-										})
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Important (high impact)" })]
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "text",
-								value: newCategoryName,
-								onChange: (e) => setNewCategoryName(e.target.value),
-								placeholder: "Add custom category...",
-								className: "flex-1 px-3 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							className: "pt-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
-								onClick: handleAddCustomCategory,
-								className: "px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--nexus-border)] hover:bg-[var(--nexus-surface-subtle)]",
-								children: "Add Category"
+								onClick: () => setShowMoreOptions((v) => !v),
+								className: "inline-flex items-center gap-1.5 text-xs font-medium text-[var(--nexus-muted)] hover:text-[var(--nexus-text)]",
+								children: [showMoreOptions ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "More options (category, subtasks, recurrence & reminders)" })]
+							}), showMoreOptions && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "mt-3 pt-3 border-t border-[var(--nexus-border)] space-y-3.5",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "block text-xs font-medium mb-1",
+										children: "Description"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+										rows: 2,
+										value: form.description,
+										onChange: (e) => setForm({
+											...form,
+											description: e.target.value
+										}),
+										className: "w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
+									})] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "grid grid-cols-2 gap-3",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block text-xs font-medium mb-1",
+											children: "Category"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+											value: form.category,
+											onChange: (e) => setForm({
+												...form,
+												category: e.target.value
+											}),
+											className: "w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]",
+											children: db.categories.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+												value: c,
+												children: c
+											}, c))
+										})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block text-xs font-medium mb-1",
+												children: "Project"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "text",
+												value: form.project,
+												onChange: (e) => setForm({
+													...form,
+													project: e.target.value
+												}),
+												list: "nexus-projects",
+												className: "w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("datalist", {
+												id: "nexus-projects",
+												children: db.projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: p }, p))
+											})
+										] })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "text",
+											value: newCategoryName,
+											onChange: (e) => setNewCategoryName(e.target.value),
+											placeholder: "Add custom category...",
+											className: "flex-1 px-3 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: handleAddCustomCategory,
+											className: "px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--nexus-border)] hover:bg-[var(--nexus-surface-subtle)]",
+											children: "Add Category"
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center gap-4 px-3 py-2 rounded-lg bg-[var(--nexus-surface-subtle)]/60 text-xs",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+											className: "inline-flex items-center gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "checkbox",
+												checked: form.isUrgent,
+												onChange: (e) => setForm({
+													...form,
+													isUrgent: e.target.checked
+												})
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Urgent (time-sensitive)" })]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+											className: "inline-flex items-center gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "checkbox",
+												checked: form.important,
+												onChange: (e) => setForm({
+													...form,
+													important: e.target.checked,
+													isImportant: e.target.checked
+												})
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Important (high impact)" })]
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "grid grid-cols-3 gap-3",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block text-xs font-medium mb-1",
+												children: "Recurrence"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+												value: form.recurrence,
+												onChange: (e) => setForm({
+													...form,
+													recurrence: e.target.value
+												}),
+												className: "w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+														value: "none",
+														children: "None"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+														value: "daily",
+														children: "Daily"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+														value: "weekly",
+														children: "Weekly"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+														value: "monthly",
+														children: "Monthly"
+													})
+												]
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block text-xs font-medium mb-1",
+												children: "Linked Course"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+												value: form.linkedCourseId,
+												onChange: (e) => setForm({
+													...form,
+													linkedCourseId: e.target.value
+												}),
+												className: "w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+													value: "",
+													children: "None"
+												}), db.courses.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+													value: c.id,
+													children: c.code ? `${c.code} — ${c.name}` : c.name
+												}, c.id))]
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block text-xs font-medium mb-1",
+												children: "Est. Minutes"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "number",
+												min: 0,
+												max: 600,
+												value: form.estimatedMinutes,
+												onChange: (e) => setForm({
+													...form,
+													estimatedMinutes: Number(e.target.value) || 0
+												}),
+												className: "w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
+											})] })
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "block text-xs font-medium mb-1",
+										children: "Tags (comma separated)"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "text",
+										value: tagsInput,
+										onChange: (e) => setTagsInput(e.target.value),
+										placeholder: "exam, reading",
+										className: "w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
+									})] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "border-t border-[var(--nexus-border)] pt-3",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block text-xs font-medium mb-2",
+												children: "Subtasks"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex gap-2 mb-2",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+													type: "text",
+													value: newSubtaskText,
+													onChange: (e) => setNewSubtaskText(e.target.value),
+													onKeyDown: (e) => {
+														if (e.key === "Enter") {
+															e.preventDefault();
+															if (newSubtaskText.trim()) {
+																const item = {
+																	id: createId("st"),
+																	title: newSubtaskText.trim(),
+																	completed: false
+																};
+																setForm({
+																	...form,
+																	subtasks: [...form.subtasks, item]
+																});
+																setNewSubtaskText("");
+															}
+														}
+													},
+													placeholder: "Add a subtask...",
+													className: "flex-1 px-3 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													onClick: () => {
+														if (!newSubtaskText.trim()) return;
+														setForm({
+															...form,
+															subtasks: [...form.subtasks, {
+																id: createId("st"),
+																title: newSubtaskText.trim(),
+																completed: false
+															}]
+														});
+														setNewSubtaskText("");
+													},
+													className: "px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--nexus-border)]",
+													children: "Add"
+												})]
+											}),
+											form.subtasks.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "space-y-1.5 max-h-32 overflow-y-auto",
+												children: form.subtasks.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded bg-[var(--nexus-surface-subtle)]/60 text-xs",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "inline-flex items-center gap-1.5",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3 h-3 text-[var(--nexus-muted)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: st.title })]
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														onClick: () => setForm({
+															...form,
+															subtasks: form.subtasks.filter((x) => x.id !== st.id)
+														}),
+														className: "text-[var(--nexus-muted)] hover:text-red-700",
+														children: "Remove"
+													})]
+												}, st.id))
+											})
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TaskReminderEditor, {
+										value: form.reminder,
+										onChange: (nextReminder) => setForm({
+											...form,
+											reminder: nextReminder
+										}),
+										recurrence: form.recurrence
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "block text-xs font-medium mb-1",
+										children: "Notes"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+										rows: 2,
+										value: form.notes,
+										onChange: (e) => setForm({
+											...form,
+											notes: e.target.value
+										}),
+										className: "w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
+									})] })
+								]
 							})]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-2 sm:grid-cols-5 gap-3",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block text-xs font-medium mb-1",
-									children: "Start Date"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "date",
-									value: form.startDate,
-									onChange: (e) => setForm({
-										...form,
-										startDate: e.target.value
-									}),
-									className: "w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block text-xs font-medium mb-1",
-									children: "Start Time"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "time",
-									value: form.startTime || "",
-									onChange: (e) => setForm({
-										...form,
-										startTime: e.target.value
-									}),
-									className: "w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block text-xs font-medium mb-1",
-									children: "Due Date"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "date",
-									value: form.dueDate,
-									onChange: (e) => setForm({
-										...form,
-										dueDate: e.target.value
-									}),
-									className: "w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block text-xs font-medium mb-1",
-									children: "Due Time"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "time",
-									value: form.dueTime,
-									onChange: (e) => setForm({
-										...form,
-										dueTime: e.target.value
-									}),
-									className: "w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block text-xs font-medium mb-1",
-									children: "Est. Minutes"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "number",
-									min: 5,
-									max: 600,
-									value: form.estimatedMinutes,
-									onChange: (e) => setForm({
-										...form,
-										estimatedMinutes: Number(e.target.value) || 30
-									}),
-									className: "w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
-								})] })
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-1 sm:grid-cols-3 gap-3",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block text-xs font-medium mb-1",
-									children: "Recurrence"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-									value: form.recurrence,
-									onChange: (e) => setForm({
-										...form,
-										recurrence: e.target.value
-									}),
-									className: "w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "none",
-											children: "None"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "daily",
-											children: "Daily"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "weekly",
-											children: "Weekly"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "monthly",
-											children: "Monthly"
-										})
-									]
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block text-xs font-medium mb-1",
-									children: "Linked Course"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-									value: form.linkedCourseId || "",
-									onChange: (e) => setForm({
-										...form,
-										linkedCourseId: e.target.value
-									}),
-									className: "w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-										value: "",
-										children: "None"
-									}), db.courses.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-										value: c.id,
-										children: c.code ? `${c.code} — ${c.name}` : c.name
-									}, c.id))]
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block text-xs font-medium mb-1",
-									children: "Tags (comma separated)"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "text",
-									value: tagsInput,
-									onChange: (e) => setTagsInput(e.target.value),
-									placeholder: "exam, priority",
-									className: "w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
-								})] })
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "border-t border-[var(--nexus-border)] pt-3",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block text-xs font-medium mb-2",
-									children: "Subtasks & Checklist"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex gap-2 mb-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "text",
-										value: newSubtaskText,
-										onChange: (e) => setNewSubtaskText(e.target.value),
-										onKeyDown: (e) => {
-											if (e.key === "Enter") {
-												e.preventDefault();
-												if (newSubtaskText.trim()) {
-													const item = {
-														id: createId("st"),
-														title: newSubtaskText.trim(),
-														completed: false
-													};
-													setForm({
-														...form,
-														subtasks: [...form.subtasks, item]
-													});
-													setNewSubtaskText("");
-												}
-											}
-										},
-										placeholder: "Add a subtask...",
-										className: "flex-1 px-3 py-1.5 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => {
-											if (!newSubtaskText.trim()) return;
-											setForm({
-												...form,
-												subtasks: [...form.subtasks, {
-													id: createId("st"),
-													title: newSubtaskText.trim(),
-													completed: false
-												}]
-											});
-											setNewSubtaskText("");
-										},
-										className: "px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--nexus-border)]",
-										children: "Add Step"
-									})]
-								}),
-								form.subtasks.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "space-y-1.5 max-h-32 overflow-y-auto",
-									children: form.subtasks.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded bg-[var(--nexus-surface-subtle)]/60 text-xs",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: st.title }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => setForm({
-												...form,
-												subtasks: form.subtasks.filter((x) => x.id !== st.id)
-											}),
-											className: "text-[var(--nexus-muted)] hover:text-red-700",
-											children: "Remove"
-										})]
-									}, st.id))
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TaskReminderEditor, {
-							value: form.reminder,
-							onChange: (nextReminder) => setForm({
-								...form,
-								reminder: nextReminder
-							}),
-							recurrence: form.recurrence
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "block text-xs font-medium mb-1",
-							children: "Notes"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-							rows: 2,
-							value: form.notes,
-							onChange: (e) => setForm({
-								...form,
-								notes: e.target.value
-							}),
-							className: "w-full px-3 py-2 text-xs rounded-lg border border-[var(--nexus-border)] bg-[var(--nexus-surface)]"
-						})] }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex justify-end gap-3 pt-2 border-t border-[var(--nexus-border)]",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -45692,6 +46492,7 @@ var NexusWorkspace = () => {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GlobalSearchModal, {}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QuickAddModal, {}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MidnightRolloverDialog, {}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToastStack, {}),
 			showOpening && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(OpeningSequence, {
 				userName: preferences.userName,

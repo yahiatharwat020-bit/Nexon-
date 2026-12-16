@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(DeepFocusPlugin.class);
         registerPlugin(NexusWidgetPlugin.class);
+        registerPlugin(NexusFocusTimerPlugin.class);
         super.onCreate(savedInstanceState);
         int burgundy = Color.parseColor("#421121");
         getWindow().getDecorView().setBackgroundColor(burgundy);

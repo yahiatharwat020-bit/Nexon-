@@ -29,6 +29,17 @@ import {
   saveDeepFocusPreferences,
 } from '../utils/deepFocus';
 import {
+  clampDailyGoal,
+  DailyFocusCounterState,
+  evaluateMidnightRollover,
+  getDisplayedDailyFocusCount,
+  loadDailyCounterState,
+  MidnightPromptInfo,
+  resolveMidnightContinue,
+  resolveMidnightStartNewDay,
+  saveDailyCounterState,
+} from '../utils/focusDailyCounter';
+import {
   cancelFocusCompletionNotification,
   ensureFocusNotificationChannel,
   ExactAlarmPermissionState,
@@ -50,6 +61,17 @@ import {
   getPhaseDurationMinutes,
   hydrateFocusTimerState,
 } from '../utils/focusTimerUtils';
+import {
+  consumePendingNativeFocusCompletion,
+  dismissNativeFocusAlarm,
+  getNativeFocusTimerSnapshot,
+  isAndroidNativeFocusTimerAvailable,
+  NativeFocusTimerSnapshot,
+  pauseNativeFocusTimerService,
+  resetNativeFocusTimerService,
+  startNativeFocusTimerService,
+  subscribeNativeFocusTimerChanges,
+} from '../utils/nativeFocusTimer';
 import { buildSampleDataset } from '../utils/sampleData';
 import {
   buildAllUpcomingReminders,
@@ -173,10 +195,16 @@ interface NexusContextValue {
   }) => void;
   pauseFocusTimer: () => void;
   resetFocusTimer: () => void;
+  restartCurrentFocusSession: () => void;
   skipFocusPhase: () => void;
   completeFocusSessionEarly: () => void;
   alarmRinging: AlarmRingingState;
   dismissAlarm: () => void;
+  dailyFocusSessionsCount: number;
+  dailyFocusGoalSessions: number;
+  setDailyFocusGoal: (goal: number) => void;
+  midnightPrompt: MidnightPromptInfo | null;
+  resolveMidnightPrompt: (choice: 'continue' | 'start_new_day') => void;
   notificationPermission: NotificationPermissionState;
   exactAlarmPermission: ExactAlarmPermissionState;
   refreshNotificationPermissions: () => Promise<NotificationPermissionState>;
@@ -198,6 +226,40 @@ interface NexusContextValue {
 }
 
 const NexusContext = createContext<NexusContextValue | null>(null);
+
+const HANDLED_COMPLETIONS_STORAGE_KEY = 'nexus_handled_focus_completions_v1';
+
+function loadHandledCompletionSet(seedMs?: number | null): Set<number> {
+  const set = new Set<number>();
+  try {
+    const raw = localStorage.getItem(HANDLED_COMPLETIONS_STORAGE_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) {
+        for (const item of arr) {
+          if (typeof item === 'number' && Number.isFinite(item) && item > 0) {
+            set.add(item);
+          }
+        }
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  if (typeof seedMs === 'number' && Number.isFinite(seedMs) && seedMs > 0) {
+    set.add(seedMs);
+  }
+  return set;
+}
+
+function saveHandledCompletionSet(set: Set<number>): void {
+  try {
+    const trimmed = Array.from(set).slice(-20);
+    localStorage.setItem(HANDLED_COMPLETIONS_STORAGE_KEY, JSON.stringify(trimmed));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [db, setDb] = useState<NexusDatabase>(DEFAULT_DATABASE);
@@ -290,6 +352,18 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const focusTimerRef = useRef<FocusTimerState>(focusTimer);
   focusTimerRef.current = focusTimer;
   const handledCompletionEndMsRef = useRef<number | null>(focusTimer.lastCompletedEndMs);
+  const handledCompletionSetRef = useRef<Set<number>>(
+    loadHandledCompletionSet(focusTimer.lastCompletedEndMs)
+  );
+  const initialNativeReconcileDoneRef = useRef<boolean>(!isAndroidNativeFocusTimerAvailable());
+  const lastNativeCommandAtRef = useRef<number>(0);
+
+  const [dailyCounterState, setDailyCounterState] = useState<DailyFocusCounterState>(() =>
+    loadDailyCounterState()
+  );
+  const dailyCounterStateRef = useRef<DailyFocusCounterState>(dailyCounterState);
+  dailyCounterStateRef.current = dailyCounterState;
+  const [midnightPrompt, setMidnightPrompt] = useState<MidnightPromptInfo | null>(null);
 
   // Initial IndexedDB load
   useEffect(() => {
@@ -730,6 +804,10 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const dismissAlarm = useCallback(() => {
     stopActiveAlarm();
     setAlarmRinging({ active: false, mode: null, title: '', body: '' });
+    if (isAndroidNativeFocusTimerAvailable()) {
+      lastNativeCommandAtRef.current = Date.now();
+      void dismissNativeFocusAlarm();
+    }
   }, []);
 
   const refreshNotificationPermissions = useCallback(async (): Promise<NotificationPermissionState> => {
@@ -857,9 +935,45 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [focusTimer]);
 
+  const resolveFocusTargetLabel = useCallback(
+    (state: FocusTimerState): string => {
+      const database = latestDbRef.current;
+      const taskTitle = database.tasks.find((t) => t.id === state.linkedTaskId)?.title;
+      if (taskTitle) return taskTitle;
+      const course = database.courses.find((c) => c.id === state.linkedCourseId);
+      if (course) return course.code ? `${course.code} — ${course.name}` : course.name;
+      if (state.linkedProject) return state.linkedProject;
+      return '';
+    },
+    []
+  );
+
+  const syncNativeStart = useCallback(
+    (state: FocusTimerState) => {
+      if (!isAndroidNativeFocusTimerAvailable() || !state.targetEndMs) return;
+      lastNativeCommandAtRef.current = Date.now();
+      void startNativeFocusTimerService({
+        mode: state.mode,
+        preset: state.preset,
+        targetLabel: resolveFocusTargetLabel(state),
+        focusMinutes: state.focusMinutes,
+        shortBreakMinutes: state.shortBreakMinutes,
+        longBreakMinutes: state.longBreakMinutes,
+        remainingSeconds: state.remainingSeconds,
+        targetEndMs: state.targetEndMs,
+        completedFocusCycles: state.completedFocusCycles,
+        autoBreak: state.autoBreak,
+        soundEnabled: state.soundEnabled,
+        alarmSound: state.alarmSound,
+      });
+    },
+    [resolveFocusTargetLabel]
+  );
+
   const recordCompletedFocus = useCallback(
     (state: FocusTimerState, actualMinutes: number) => {
       if (state.mode !== 'focus' || actualMinutes < 1) return;
+      const todayKey = toDateKey();
       const record: FocusSessionRecord = {
         id: createId('foc'),
         preset: state.preset,
@@ -871,7 +985,7 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         linkedProject: state.linkedProject || undefined,
         notes: state.notes,
         completedAt: new Date().toISOString(),
-        date: toDateKey(),
+        date: todayKey,
       };
       updateDb((prev) => ({
         ...prev,
@@ -881,7 +995,306 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [updateDb]
   );
 
+  const checkMidnightRollover = useCallback(() => {
+    if (loading) return;
+    const todayKey = toDateKey();
+    const curTimer = focusTimerRef.current;
+    const phaseMax = getPhaseDurationMinutes(curTimer) * 60;
+    const timerIsActive =
+      curTimer.isRunning || (curTimer.remainingSeconds > 0 && curTimer.remainingSeconds < phaseMax);
+
+    const { prompt, autoUpdatedState } = evaluateMidnightRollover(
+      dailyCounterStateRef.current,
+      latestDbRef.current.focusSessions,
+      timerIsActive,
+      todayKey
+    );
+
+    if (autoUpdatedState) {
+      dailyCounterStateRef.current = autoUpdatedState;
+      setDailyCounterState(autoUpdatedState);
+      saveDailyCounterState(autoUpdatedState);
+      setMidnightPrompt(null);
+      return;
+    }
+
+    if (prompt) {
+      setMidnightPrompt((prev) =>
+        prev &&
+        prev.previousDateKey === prompt.previousDateKey &&
+        prev.todayDateKey === prompt.todayDateKey &&
+        prev.previousCount === prompt.previousCount &&
+        prev.timerIsActive === prompt.timerIsActive
+          ? prev
+          : prompt
+      );
+    }
+  }, [loading]);
+
+  useEffect(() => {
+    if (!loading) {
+      checkMidnightRollover();
+    }
+  }, [loading, checkMidnightRollover]);
+
+  const resolveMidnightPrompt = useCallback((choice: 'continue' | 'start_new_day') => {
+    const todayKey = toDateKey();
+    const sessions = latestDbRef.current.focusSessions;
+    const nextState =
+      choice === 'continue'
+        ? resolveMidnightContinue(dailyCounterStateRef.current, sessions, todayKey)
+        : resolveMidnightStartNewDay(dailyCounterStateRef.current, sessions, todayKey);
+    dailyCounterStateRef.current = nextState;
+    setDailyCounterState(nextState);
+    saveDailyCounterState(nextState);
+    setMidnightPrompt(null);
+    toast(
+      choice === 'continue'
+        ? 'Continuing daily session counter into the new day.'
+        : 'Daily session counter reset for the new day.',
+      'info'
+    );
+  }, [toast]);
+
+  const setDailyFocusGoal = useCallback((goal: number) => {
+    const clamped = clampDailyGoal(goal);
+    setDailyCounterState((prev) => {
+      const next: DailyFocusCounterState = { ...prev, dailyGoalSessions: clamped };
+      dailyCounterStateRef.current = next;
+      saveDailyCounterState(next);
+      return next;
+    });
+  }, []);
+
+  const dailyFocusSessionsCount = useMemo(
+    () => getDisplayedDailyFocusCount(dailyCounterState, db.focusSessions),
+    [dailyCounterState, db.focusSessions]
+  );
+
+  const handlePhaseCompletionEffects = useCallback(
+    (
+      completedState: FocusTimerState,
+      completedMode: FocusTimerMode,
+      completedEndMs: number,
+      actualMinutes: number,
+      overdueMs: number,
+      nextState: FocusTimerState,
+      showAlarmBanner = true
+    ) => {
+      const copy = getFocusCompletionCopy(completedMode);
+
+      if (completedMode === 'focus') {
+        recordCompletedFocus({ ...completedState, mode: 'focus' }, actualMinutes);
+        toast(`Focus session complete (${actualMinutes} min logged).`, 'success');
+        pushNotification({
+          title: copy.title,
+          message: `Logged ${actualMinutes} minutes of focused work.`,
+          category: 'system',
+          targetSection: 'focus',
+        });
+
+        if (
+          deepFocusPrefsRef.current.autoDeactivateOnTimerEnd &&
+          deepFocusStatusRef.current.nexusDeepFocusActive
+        ) {
+          void deactivateDeepFocus({ reason: 'timer_complete' });
+        }
+      } else {
+        toast('Break time is over. Ready for your next focus session.', 'info');
+        pushNotification({
+          title: copy.title,
+          message: copy.body,
+          category: 'system',
+          targetSection: 'focus',
+        });
+      }
+
+      if (isAndroidNativeFocusTimerAvailable()) {
+        // Native foreground service handles audio playback + Audio Focus + high-priority notification
+        if (showAlarmBanner && completedState.soundEnabled && overdueMs <= 180_000) {
+          setAlarmRinging({
+            active: true,
+            mode: completedMode,
+            title: copy.title,
+            body: copy.body,
+          });
+        }
+        return;
+      }
+
+      if (completedState.soundEnabled) {
+        if (overdueMs <= 120_000) {
+          setAlarmRinging({
+            active: true,
+            mode: completedMode,
+            title: copy.title,
+            body: copy.body,
+          });
+          startRepeatingAlarm(completedState.alarmSound, () => {
+            setAlarmRinging((prev) => ({ ...prev, active: false }));
+          });
+        } else {
+          playAlarmPattern(completedState.alarmSound);
+        }
+      }
+
+      if (completedState.browserNotify) {
+        showWebCompletionNotification(completedMode);
+        if (nextState.isRunning && nextState.targetEndMs) {
+          void scheduleFocusCompletionNotification({
+            targetEndMs: nextState.targetEndMs,
+            mode: nextState.mode,
+          });
+        }
+      }
+      void completedEndMs;
+    },
+    [deactivateDeepFocus, pushNotification, recordCompletedFocus, toast]
+  );
+
+  const isCompletionEndMsHandled = useCallback((endMs: number): boolean => {
+    if (!endMs || endMs <= 0) return false;
+    return (
+      handledCompletionEndMsRef.current === endMs ||
+      handledCompletionSetRef.current.has(endMs) ||
+      focusTimerRef.current.lastCompletedEndMs === endMs
+    );
+  }, []);
+
+  const markCompletionEndMsHandled = useCallback((endMs: number) => {
+    if (!endMs || endMs <= 0) return;
+    handledCompletionEndMsRef.current = endMs;
+    handledCompletionSetRef.current.add(endMs);
+    saveHandledCompletionSet(handledCompletionSetRef.current);
+  }, []);
+
+  const reconcileWithNativeTimer = useCallback(
+    async (providedSnapshot?: NativeFocusTimerSnapshot | null, fromEvent = false) => {
+      if (!isAndroidNativeFocusTimerAvailable()) return;
+      const snapshot = providedSnapshot ?? (await getNativeFocusTimerSnapshot());
+      if (!snapshot) {
+        initialNativeReconcileDoneRef.current = true;
+        return;
+      }
+
+      const wasFirstSync = !initialNativeReconcileDoneRef.current;
+
+      // Consume any pending completion logged by NexusFocusTimerService while backgrounded/closed
+      if (snapshot.pendingCompletionEndMs > 0) {
+        const pending = await consumePendingNativeFocusCompletion();
+        if (pending && !isCompletionEndMsHandled(pending.completedEndMs)) {
+          markCompletionEndMsHandled(pending.completedEndMs);
+          const prevSnap = focusTimerRef.current;
+          const completedMinutes =
+            pending.completedMinutes ||
+            (pending.completedMode === 'focus'
+              ? snapshot.focusMinutes
+              : pending.completedMode === 'long_break'
+                ? snapshot.longBreakMinutes
+                : snapshot.shortBreakMinutes);
+          const nextHydrated = hydrateFocusTimerState({
+            ...prevSnap,
+            mode: snapshot.mode,
+            preset: snapshot.preset,
+            focusMinutes: snapshot.focusMinutes,
+            shortBreakMinutes: snapshot.shortBreakMinutes,
+            longBreakMinutes: snapshot.longBreakMinutes,
+            completedFocusCycles: snapshot.completedFocusCycles,
+            isRunning: snapshot.isRunning,
+            remainingSeconds: snapshot.remainingSeconds,
+            targetEndMs: snapshot.isRunning && snapshot.targetEndMs > 0 ? snapshot.targetEndMs : null,
+            lastCompletedEndMs: pending.completedEndMs,
+          });
+          focusTimerRef.current = nextHydrated;
+          setFocusTimer(nextHydrated);
+
+          handlePhaseCompletionEffects(
+            prevSnap,
+            pending.completedMode,
+            pending.completedEndMs,
+            completedMinutes,
+            Math.max(0, Date.now() - pending.completedEndMs),
+            nextHydrated,
+            snapshot.isAlarmRinging
+          );
+        }
+      }
+
+      if (snapshot.hasNativeSession) {
+        const prev = focusTimerRef.current;
+        const nextState = hydrateFocusTimerState({
+          ...prev,
+          mode: snapshot.mode,
+          preset: snapshot.preset,
+          focusMinutes: snapshot.focusMinutes,
+          shortBreakMinutes: snapshot.shortBreakMinutes,
+          longBreakMinutes: snapshot.longBreakMinutes,
+          completedFocusCycles: snapshot.completedFocusCycles,
+          isRunning: snapshot.isRunning,
+          remainingSeconds: snapshot.remainingSeconds,
+          targetEndMs: snapshot.isRunning && snapshot.targetEndMs > 0 ? snapshot.targetEndMs : null,
+          lastCompletedEndMs:
+            snapshot.lastCompletedEndMs > 0 ? snapshot.lastCompletedEndMs : prev.lastCompletedEndMs,
+        });
+
+        focusTimerRef.current = nextState;
+        setFocusTimer(nextState);
+
+        if (snapshot.isAlarmRinging) {
+          const copy = getFocusCompletionCopy(snapshot.alarmMode || 'focus');
+          setAlarmRinging({
+            active: true,
+            mode: snapshot.alarmMode || 'focus',
+            title: snapshot.alarmTitle || copy.title,
+            body: snapshot.alarmBody || copy.body,
+          });
+        } else {
+          setAlarmRinging((cur) => (cur.active ? { active: false, mode: null, title: '', body: '' } : cur));
+        }
+
+        // Only re-attach native foreground service after initial reconcile if native confirms it was running
+        if (wasFirstSync && !fromEvent && nextState.isRunning && nextState.targetEndMs && nextState.targetEndMs > Date.now()) {
+          syncNativeStart(nextState);
+        }
+      } else if (fromEvent || Date.now() - lastNativeCommandAtRef.current > 1200) {
+        // Native service was stopped/reset externally (e.g., notification Reset or Stop Alarm action)
+        setAlarmRinging((cur) => (cur.active ? { active: false, mode: null, title: '', body: '' } : cur));
+        const cur = focusTimerRef.current;
+        if (cur.isRunning) {
+          const phaseSecs = getPhaseDurationMinutes(cur) * 60;
+          const resetState: FocusTimerState = {
+            ...cur,
+            isRunning: false,
+            remainingSeconds: phaseSecs,
+            targetEndMs: null,
+          };
+          focusTimerRef.current = resetState;
+          setFocusTimer(resetState);
+          if (
+            deepFocusPrefsRef.current.autoDeactivateOnTimerEnd &&
+            deepFocusStatusRef.current.nexusDeepFocusActive
+          ) {
+            void deactivateDeepFocus({ reason: 'session_ended' });
+          }
+        }
+      }
+
+      initialNativeReconcileDoneRef.current = true;
+    },
+    [
+      deactivateDeepFocus,
+      handlePhaseCompletionEffects,
+      isCompletionEndMsHandled,
+      markCompletionEndMsHandled,
+      syncNativeStart,
+    ]
+  );
+
   const evaluateFocusTimerTick = useCallback(() => {
+    if (isAndroidNativeFocusTimerAvailable() && !initialNativeReconcileDoneRef.current) {
+      return;
+    }
+
     const current = focusTimerRef.current;
     if (!current.isRunning || !current.targetEndMs) return;
 
@@ -899,10 +1312,7 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return;
     }
 
-    if (
-      handledCompletionEndMsRef.current === current.targetEndMs ||
-      current.lastCompletedEndMs === current.targetEndMs
-    ) {
+    if (isCompletionEndMsHandled(current.targetEndMs)) {
       return;
     }
 
@@ -910,73 +1320,67 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (!transition) return;
 
     // Lock out duplicate triggers synchronously across interval, visibilitychange, and appStateChange
-    handledCompletionEndMsRef.current = transition.completedEndMs;
+    markCompletionEndMsHandled(transition.completedEndMs);
     focusTimerRef.current = transition.nextState;
     setFocusTimer(transition.nextState);
 
     const overdueMs = now - transition.completedEndMs;
-    const copy = getFocusCompletionCopy(transition.completedMode);
 
-    if (transition.completedMode === 'focus') {
-      recordCompletedFocus(current, current.focusMinutes);
-      toast(`Focus session complete (${current.focusMinutes} min logged).`, 'success');
-      pushNotification({
-        title: copy.title,
-        message: `Logged ${current.focusMinutes} minutes of focused work.`,
-        category: 'system',
-        targetSection: 'focus',
-      });
-
-      if (deepFocusPrefsRef.current.autoDeactivateOnTimerEnd && deepFocusStatusRef.current.nexusDeepFocusActive) {
-        void deactivateDeepFocus({ reason: 'timer_complete' });
-      }
-    } else {
-      toast('Break time is over. Ready for your next focus session.', 'info');
-      pushNotification({
-        title: copy.title,
-        message: copy.body,
-        category: 'system',
-        targetSection: 'focus',
-      });
-    }
-
-    if (current.soundEnabled) {
-      if (overdueMs <= 120_000) {
-        setAlarmRinging({
-          active: true,
-          mode: transition.completedMode,
-          title: copy.title,
-          body: copy.body,
-        });
-        startRepeatingAlarm(current.alarmSound, () => {
-          setAlarmRinging((prev) => ({ ...prev, active: false }));
-        });
-      } else {
-        playAlarmPattern(current.alarmSound);
+    if (isAndroidNativeFocusTimerAvailable()) {
+      void consumePendingNativeFocusCompletion();
+      // If native missed the alarm by >=4s (e.g. device powered off across targetEndMs), reconcile native prefs cleanly
+      if (overdueMs >= 4000) {
+        if (transition.nextState.isRunning && transition.nextState.targetEndMs) {
+          syncNativeStart(transition.nextState);
+        } else {
+          lastNativeCommandAtRef.current = Date.now();
+          void resetNativeFocusTimerService();
+        }
       }
     }
 
-    if (current.browserNotify) {
-      if (!Capacitor.isNativePlatform()) {
-        showWebCompletionNotification(transition.completedMode);
-      }
-      if (transition.nextState.isRunning && transition.nextState.targetEndMs) {
-        void scheduleFocusCompletionNotification({
-          targetEndMs: transition.nextState.targetEndMs,
-          mode: transition.nextState.mode,
-        });
-      }
-    }
-  }, [deactivateDeepFocus, pushNotification, recordCompletedFocus, toast]);
+    handlePhaseCompletionEffects(
+      current,
+      transition.completedMode,
+      transition.completedEndMs,
+      current.focusMinutes,
+      overdueMs,
+      transition.nextState
+    );
+  }, [
+    handlePhaseCompletionEffects,
+    isCompletionEndMsHandled,
+    markCompletionEndMsHandled,
+    syncNativeStart,
+  ]);
 
-  // Timestamp-accurate timer loop + immediate foreground reconciliation (visibilitychange + Capacitor appStateChange)
+  // Timestamp-accurate timer loop + immediate foreground/native reconciliation
   useEffect(() => {
-    evaluateFocusTimerTick();
+    void reconcileWithNativeTimer().then(() => {
+      evaluateFocusTimerTick();
+      checkMidnightRollover();
+    });
 
-    const intervalId = window.setInterval(evaluateFocusTimerTick, 500);
+    let unsubNative: (() => void) | null = null;
+    if (isAndroidNativeFocusTimerAvailable()) {
+      void subscribeNativeFocusTimerChanges((snap) => {
+        void reconcileWithNativeTimer(snap, true);
+      }).then((fn) => {
+        unsubNative = fn;
+      });
+    }
+
+    const intervalId = window.setInterval(() => {
+      evaluateFocusTimerTick();
+      checkMidnightRollover();
+    }, 500);
+
     const onVisibility = () => {
       if (document.visibilityState === 'visible') {
-        evaluateFocusTimerTick();
+        void reconcileWithNativeTimer().then(() => {
+          evaluateFocusTimerTick();
+          checkMidnightRollover();
+        });
         void refreshNotificationPermissions();
         void refreshDeepFocusStatus();
       }
@@ -987,7 +1391,10 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (Capacitor.isNativePlatform()) {
       void CapApp.addListener('appStateChange', ({ isActive }) => {
         if (isActive) {
-          evaluateFocusTimerTick();
+          void reconcileWithNativeTimer().then(() => {
+            evaluateFocusTimerTick();
+            checkMidnightRollover();
+          });
           void refreshNotificationPermissions();
           void refreshDeepFocusStatus();
         }
@@ -999,16 +1406,24 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return () => {
       window.clearInterval(intervalId);
       document.removeEventListener('visibilitychange', onVisibility);
+      if (unsubNative) unsubNative();
       if (appStateHandle) {
         void appStateHandle.remove().catch(() => {});
       }
     };
-  }, [evaluateFocusTimerTick, refreshDeepFocusStatus, refreshNotificationPermissions]);
+  }, [
+    checkMidnightRollover,
+    evaluateFocusTimerTick,
+    reconcileWithNativeTimer,
+    refreshDeepFocusStatus,
+    refreshNotificationPermissions,
+  ]);
 
-  // On initial mount, ensure any still-running timer has its native scheduled notification synced
+  // On initial mount (non-Android / web fallback), re-schedule local notification for an active timer
   useEffect(() => {
     const current = focusTimerRef.current;
     if (
+      !isAndroidNativeFocusTimerAvailable() &&
       current.isRunning &&
       current.targetEndMs &&
       current.targetEndMs > Date.now() &&
@@ -1019,6 +1434,7 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         mode: current.mode,
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const setFocusTimerConfig = useCallback((patch: Partial<FocusTimerState>) => {
@@ -1041,20 +1457,27 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (!next.soundEnabled) {
         stopActiveAlarm();
         setAlarmRinging((a) => (a.active ? { ...a, active: false } : a));
+        if (isAndroidNativeFocusTimerAvailable()) {
+          void dismissNativeFocusAlarm();
+        }
       }
 
-      if (!next.isRunning || !next.targetEndMs || !next.browserNotify) {
-        void cancelFocusCompletionNotification();
-      } else if (patch.browserNotify === true && next.isRunning && next.targetEndMs > Date.now()) {
-        void scheduleFocusCompletionNotification({
-          targetEndMs: next.targetEndMs,
-          mode: next.mode,
-        });
+      if (!isAndroidNativeFocusTimerAvailable()) {
+        if (!next.isRunning || !next.targetEndMs || !next.browserNotify) {
+          void cancelFocusCompletionNotification();
+        } else if (patch.browserNotify === true && next.isRunning && next.targetEndMs > Date.now()) {
+          void scheduleFocusCompletionNotification({
+            targetEndMs: next.targetEndMs,
+            mode: next.mode,
+          });
+        }
+      } else if (next.isRunning && next.targetEndMs && next.targetEndMs > Date.now()) {
+        syncNativeStart(next);
       }
 
       return next;
     });
-  }, []);
+  }, [syncNativeStart]);
 
   const switchFocusMode = useCallback((mode: FocusTimerMode) => {
     dismissAlarm();
@@ -1078,6 +1501,10 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       };
       handledCompletionEndMsRef.current = null;
       focusTimerRef.current = nextState;
+      if (isAndroidNativeFocusTimerAvailable()) {
+        lastNativeCommandAtRef.current = Date.now();
+        void resetNativeFocusTimerService();
+      }
       return nextState;
     });
   }, [dismissAlarm]);
@@ -1152,7 +1579,9 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         };
         focusTimerRef.current = nextState;
 
-        if (nextState.browserNotify) {
+        if (isAndroidNativeFocusTimerAvailable()) {
+          syncNativeStart(nextState);
+        } else if (nextState.browserNotify) {
           void scheduleFocusCompletionNotification({
             targetEndMs,
             mode: nextState.mode,
@@ -1170,12 +1599,16 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         });
       }
     },
-    [activateDeepFocus, dismissAlarm, toast]
+    [activateDeepFocus, dismissAlarm, syncNativeStart, toast]
   );
 
   const pauseFocusTimer = useCallback(() => {
     dismissAlarm();
     void cancelFocusCompletionNotification();
+    if (isAndroidNativeFocusTimerAvailable()) {
+      lastNativeCommandAtRef.current = Date.now();
+      void pauseNativeFocusTimerService();
+    }
     setFocusTimer((prev) => {
       const rem = prev.targetEndMs
         ? computeRemainingSeconds(prev.targetEndMs, prev.remainingSeconds)
@@ -1194,6 +1627,10 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const resetFocusTimer = useCallback(() => {
     dismissAlarm();
     void cancelFocusCompletionNotification();
+    if (isAndroidNativeFocusTimerAvailable()) {
+      lastNativeCommandAtRef.current = Date.now();
+      void resetNativeFocusTimerService();
+    }
     if (deepFocusPrefsRef.current.autoDeactivateOnTimerEnd && deepFocusStatusRef.current.nexusDeepFocusActive) {
       void deactivateDeepFocus({ reason: 'session_ended' });
     }
@@ -1212,9 +1649,48 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     });
   }, [deactivateDeepFocus, dismissAlarm]);
 
+  const restartCurrentFocusSession = useCallback(() => {
+    dismissAlarm();
+    void cancelFocusCompletionNotification();
+    setFocusTimer((prev) => {
+      const secs = getPhaseDurationMinutes(prev) * 60;
+      const keepRunning = prev.isRunning;
+      const nextTargetEndMs = keepRunning ? Date.now() + secs * 1000 : null;
+      const nextState: FocusTimerState = {
+        ...prev,
+        remainingSeconds: secs,
+        targetEndMs: nextTargetEndMs,
+        lastCompletedEndMs: null,
+      };
+      handledCompletionEndMsRef.current = null;
+      focusTimerRef.current = nextState;
+
+      if (isAndroidNativeFocusTimerAvailable()) {
+        if (keepRunning) {
+          syncNativeStart(nextState);
+        } else {
+          lastNativeCommandAtRef.current = Date.now();
+          void resetNativeFocusTimerService();
+        }
+      } else if (keepRunning && nextState.browserNotify && nextTargetEndMs) {
+        void scheduleFocusCompletionNotification({
+          targetEndMs: nextTargetEndMs,
+          mode: nextState.mode,
+        });
+      }
+
+      return nextState;
+    });
+    toast('Current session restarted.', 'info');
+  }, [dismissAlarm, syncNativeStart, toast]);
+
   const skipFocusPhase = useCallback(() => {
     dismissAlarm();
     void cancelFocusCompletionNotification();
+    if (isAndroidNativeFocusTimerAvailable()) {
+      lastNativeCommandAtRef.current = Date.now();
+      void resetNativeFocusTimerService();
+    }
     setFocusTimer((prev) => {
       let nextMode: FocusTimerMode;
       if (prev.mode === 'focus') {
@@ -1246,6 +1722,10 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const completeFocusSessionEarly = useCallback(() => {
     dismissAlarm();
     void cancelFocusCompletionNotification();
+    if (isAndroidNativeFocusTimerAvailable()) {
+      lastNativeCommandAtRef.current = Date.now();
+      void resetNativeFocusTimerService();
+    }
     if (deepFocusPrefsRef.current.autoDeactivateOnTimerEnd && deepFocusStatusRef.current.nexusDeepFocusActive) {
       void deactivateDeepFocus({ reason: 'session_ended' });
     }
@@ -1698,10 +2178,16 @@ export const NexusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     startFocusTimer,
     pauseFocusTimer,
     resetFocusTimer,
+    restartCurrentFocusSession,
     skipFocusPhase,
     completeFocusSessionEarly,
     alarmRinging,
     dismissAlarm,
+    dailyFocusSessionsCount,
+    dailyFocusGoalSessions: dailyCounterState.dailyGoalSessions,
+    setDailyFocusGoal,
+    midnightPrompt,
+    resolveMidnightPrompt,
     notificationPermission,
     exactAlarmPermission,
     refreshNotificationPermissions,

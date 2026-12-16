@@ -7,8 +7,11 @@ import {
   Check,
   Maximize2,
   Minimize2,
+  Minus,
   Pause,
   Play,
+  Plus,
+  RefreshCw,
   RotateCcw,
   ShieldCheck,
   ShieldOff,
@@ -20,6 +23,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { FocusTimerMode, useNexus } from '../../context/NexusContext';
 import { formatMinutesHuman, getLastNDays, toDateKey } from '../../utils/date';
+import { MAX_DAILY_FOCUS_GOAL, MIN_DAILY_FOCUS_GOAL } from '../../utils/focusDailyCounter';
 import { getPhaseDurationMinutes } from '../../utils/focusTimerUtils';
 import { ALARM_SOUND_OPTIONS, AlarmSoundId, testAlarmSound } from '../../utils/sound';
 import { SimpleBarChart } from '../ui/Charts';
@@ -52,10 +56,14 @@ export const FocusView: React.FC = () => {
     startFocusTimer,
     pauseFocusTimer,
     resetFocusTimer,
+    restartCurrentFocusSession,
     skipFocusPhase,
     completeFocusSessionEarly,
     alarmRinging,
     dismissAlarm,
+    dailyFocusSessionsCount,
+    dailyFocusGoalSessions,
+    setDailyFocusGoal,
     notificationPermission,
     exactAlarmPermission,
     enableTimerNotifications,
@@ -252,9 +260,14 @@ export const FocusView: React.FC = () => {
     const todays = db.focusSessions.filter((s) => s.date === today && s.mode === 'focus');
     return {
       minutes: todays.reduce((sum, s) => sum + s.actualMinutes, 0),
-      count: todays.length,
+      count: dailyFocusSessionsCount,
     };
-  }, [db.focusSessions, today]);
+  }, [db.focusSessions, today, dailyFocusSessionsCount]);
+
+  const dailyGoalPct = Math.min(
+    100,
+    Math.round((dailyFocusSessionsCount / Math.max(1, dailyFocusGoalSessions)) * 100)
+  );
 
   const weeklyChart = useMemo(() => {
     const days = getLastNDays(7, today);
@@ -474,6 +487,16 @@ export const FocusView: React.FC = () => {
 
               <button
                 type="button"
+                onClick={restartCurrentFocusSession}
+                title="Restart active phase from full duration without resetting daily completed sessions"
+                className="px-3.5 py-2.5 text-xs font-medium rounded-lg border border-[var(--nexus-border)] hover:border-[var(--nexus-accent)] inline-flex items-center gap-1.5 transition-colors"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Restart Session</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={resetFocusTimer}
                 className="px-3.5 py-2.5 text-xs font-medium rounded-lg border border-[var(--nexus-border)] inline-flex items-center gap-1.5"
               >
@@ -610,7 +633,7 @@ export const FocusView: React.FC = () => {
 
               <p className="text-[11px] text-[var(--nexus-muted)] leading-relaxed">
                 {isNative
-                  ? 'Scheduled Android notifications deliver on completion even in the background or when locked (subject to OS permissions and battery optimization). Continuous in-app alarm playback runs while NEXUS is open; OS notification sound handles background alerts.'
+                  ? 'A live Android countdown notification keeps running in the background or when the app is closed, with Pause, Resume, Reset, and Stop Alarm controls plus system Audio Focus for completion alarms.'
                   : 'Web audio alarm plays while this tab is open. Browser notifications alert when permission is allowed and the browser remains running.'}
               </p>
             </div>
@@ -686,8 +709,8 @@ export const FocusView: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5">
-            <div className="grid grid-cols-2 gap-4 pb-4 border-b border-[var(--nexus-border)]">
+          <div className="rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] p-5 space-y-4">
+            <div className="grid grid-cols-2 gap-4">
               <div>
                 <p className="text-xs text-[var(--nexus-muted)]">Focus Today</p>
                 <p className="text-xl font-semibold tabular-nums mt-0.5">
@@ -696,10 +719,55 @@ export const FocusView: React.FC = () => {
               </div>
               <div>
                 <p className="text-xs text-[var(--nexus-muted)]">Sessions Today</p>
-                <p className="text-xl font-semibold tabular-nums mt-0.5">{todayStats.count}</p>
+                <p className="text-xl font-semibold tabular-nums mt-0.5">
+                  {todayStats.count}
+                  <span className="text-xs font-normal text-[var(--nexus-muted)]">
+                    {' '}
+                    / {dailyFocusGoalSessions} goal
+                  </span>
+                </p>
               </div>
             </div>
-            <div className="pt-4">
+
+            {/* Compact Daily Session Counter & Goal Progress */}
+            <div className="pt-3 pb-4 border-y border-[var(--nexus-border)] space-y-2">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="font-medium text-[var(--nexus-text)]">
+                  Daily Session Goal ({dailyGoalPct}%)
+                </span>
+                <div className="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    aria-label="Decrease daily session goal"
+                    disabled={dailyFocusGoalSessions <= MIN_DAILY_FOCUS_GOAL}
+                    onClick={() => setDailyFocusGoal(dailyFocusGoalSessions - 1)}
+                    className="w-6 h-6 rounded border border-[var(--nexus-border)] flex items-center justify-center text-[var(--nexus-muted)] hover:text-[var(--nexus-text)] disabled:opacity-40"
+                  >
+                    <Minus className="w-3 h-3" />
+                  </button>
+                  <span className="text-xs font-mono tabular-nums px-1 min-w-[2.2rem] text-center">
+                    {dailyFocusGoalSessions}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Increase daily session goal"
+                    disabled={dailyFocusGoalSessions >= MAX_DAILY_FOCUS_GOAL}
+                    onClick={() => setDailyFocusGoal(dailyFocusGoalSessions + 1)}
+                    className="w-6 h-6 rounded border border-[var(--nexus-border)] flex items-center justify-center text-[var(--nexus-muted)] hover:text-[var(--nexus-text)] disabled:opacity-40"
+                  >
+                    <Plus className="w-3 h-3" />
+                  </button>
+                </div>
+              </div>
+              <div className="h-2 rounded-full bg-[var(--nexus-border)] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-[var(--nexus-accent)] transition-all duration-300"
+                  style={{ width: `${dailyGoalPct}%` }}
+                />
+              </div>
+            </div>
+
+            <div>
               <p className="text-xs font-medium text-[var(--nexus-muted)] mb-2">
                 7-Day Focus Minutes
               </p>
@@ -893,6 +961,16 @@ export const FocusView: React.FC = () => {
                     <span>Pause</span>
                   </motion.button>
                 )}
+
+                <motion.button
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+                  type="button"
+                  onClick={restartCurrentFocusSession}
+                  className="px-4 py-3.5 text-xs font-semibold rounded-xl border border-[var(--nexus-border)] bg-[var(--nexus-surface)] text-[var(--nexus-text)] hover:border-[var(--nexus-accent)] inline-flex items-center gap-2 transition-colors"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Restart</span>
+                </motion.button>
 
                 <motion.button
                   whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}

@@ -6,6 +6,7 @@ import { Sidebar } from './components/layout/Sidebar';
 import { TopBar } from './components/layout/TopBar';
 import { ConfirmDialog } from './components/ui/ConfirmDialog';
 import { GlobalSearchModal } from './components/ui/GlobalSearchModal';
+import { MidnightRolloverDialog } from './components/ui/MidnightRolloverDialog';
 import { OpeningSequence } from './components/ui/OpeningSequence';
 import { QuickAddModal } from './components/ui/QuickAddModal';
 import { AcademicsView } from './components/views/AcademicsView';
@@ -160,6 +161,7 @@ const NexusWorkspace: React.FC = () => {
       <GlobalSearchModal />
       <QuickAddModal />
       <ConfirmDialog />
+      <MidnightRolloverDialog />
       <ToastStack />
       {showOpening && (
         <OpeningSequence

@@ -15,6 +15,8 @@ export type NavSection =
 
 export type Priority = 'low' | 'medium' | 'high' | 'urgent';
 
+export type TaskStatus = 'todo' | 'in_progress' | 'completed';
+
 export type RecurrenceType = 'none' | 'daily' | 'weekly' | 'monthly';
 
 export interface Subtask {
@@ -40,6 +42,8 @@ export interface TaskItem {
   category: string;
   project: string;
   priority: Priority;
+  status?: TaskStatus;
+  isQuickTodo?: boolean;
   startDate: string; // YYYY-MM-DD or ''
   startTime?: string; // HH:mm or ''
   dueDate: string; // YYYY-MM-DD or ''

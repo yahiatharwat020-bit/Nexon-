@@ -96,6 +96,7 @@ export const QuickAddModal: React.FC = () => {
         category: taskCategory,
         project: 'General',
         priority: taskPriority,
+        status: 'todo',
         isUrgent: taskPriority === 'urgent' || taskPriority === 'high',
         isImportant: taskPriority === 'urgent' || taskPriority === 'high' || taskCategory === 'Academic',
         startDate: today,
